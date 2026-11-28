@@ -158,6 +158,13 @@ export const styles = css`
   :host([marker="radio"][selected]) .radio-marker::after {
     transform: scale(1);
   }
+  /* 강제 색 모드(Windows 고대비)는 배경색을 바탕색으로 덮는다 — 점을 배경으로만 그리면 고른 표식과 안 고른 표식이 같은
+     빈 원이 된다(WCAG 1.4.11). 시스템 글자색으로 칠한다. */
+  @media (forced-colors: active) {
+    .radio-marker::after {
+      background-color: CanvasText;
+    }
+  }
 
   /* 체크 아이콘 */
   .check-marker {

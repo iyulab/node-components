@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- **A selected radio shows its dot in forced-colors mode** (Windows high contrast). The dot was painted as a background,
+  which that mode replaces with the canvas colour, so a selected `u-radio` option — the default and card types — looked
+  unselected. It is drawn in `CanvasText` there.
+
 ## [3.4.0] - 2026-11-28
 
 ### Added

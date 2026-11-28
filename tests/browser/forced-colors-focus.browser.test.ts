@@ -1,7 +1,8 @@
 /// <reference types="@vitest/browser-playwright" />
 import { describe, it, expect, beforeEach, afterEach, afterAll } from 'vitest';
-import { cdp, page, userEvent } from 'vitest/browser';
+import { userEvent } from 'vitest/browser';
 import '../../src/index.js';
+import { forcedColors, shot, expectPaintMode, type Shot } from './forced-colors.js';
 
 /**
  * **강제 색 모드(Windows 고대비)에서도 포커스가 보인다** — 픽셀로 잰다.
@@ -14,33 +15,10 @@ import '../../src/index.js';
  * 덮으면 보이지 않는다. 포커스 링을 그리는 안쪽 상자 둘레의 띠(바깥 6px · 안쪽 3px — 캐럿이 사는 안쪽은 제외)를
  * Tab 전후로 비교한다.
  */
-async function forcedColors(active: boolean): Promise<void> {
-  await cdp().send('Emulation.setEmulatedMedia', {
-    features: [{ name: 'forced-colors', value: active ? 'active' : 'none' }],
-  });
-  await new Promise((r) => setTimeout(r, 50));
-}
-
-async function shot(): Promise<{ data: Uint8ClampedArray; width: number; scale: number }> {
-  const raw = (await page.screenshot({ save: false, base64: true } as never)) as unknown as { base64: string } | string;
-  const base64 = typeof raw === 'string' ? raw : raw.base64;
-  const img = new Image();
-  await new Promise((resolve, reject) => {
-    img.onload = resolve;
-    img.onerror = reject;
-    img.src = `data:image/png;base64,${base64}`;
-  });
-  const canvas = document.createElement('canvas');
-  canvas.width = img.width;
-  canvas.height = img.height;
-  const ctx = canvas.getContext('2d')!;
-  ctx.drawImage(img, 0, 0);
-  return { data: ctx.getImageData(0, 0, img.width, img.height).data, width: img.width, scale: img.width / window.innerWidth };
-}
-
 /** 사각형 둘레 띠(바깥 `out` · 안쪽 `inn` CSS px)에서 두 스크린샷이 다른 픽셀 수. */
-function bandDiff(a: Awaited<ReturnType<typeof shot>>, b: Awaited<ReturnType<typeof shot>>, r: DOMRect, out = 6, inn = 3): number {
+function bandDiff(a: Shot, b: Shot, at: DOMRect, out = 6, inn = 3): number {
   const s = a.scale;
+  const r = new DOMRect(at.x - a.left, at.y - a.top, at.width, at.height); // 스크린샷 좌표
   const x0 = Math.floor((r.left - out) * s), x1 = Math.ceil((r.right + out) * s);
   const y0 = Math.floor((r.top - out) * s), y1 = Math.ceil((r.bottom + out) * s);
   const ix0 = (r.left + inn) * s, ix1 = (r.right - inn) * s, iy0 = (r.top + inn) * s, iy1 = (r.bottom - inn) * s;
@@ -77,20 +55,26 @@ afterEach(() => stage.remove());
 afterAll(() => forcedColors(false));
 
 async function measure(c: Case, forced: boolean): Promise<number> {
+  // 색 모드를 켠 «뒤에» 새 상자를 붙이고 그 안에 그린다(`forced-colors.ts`).
+  await forcedColors(forced);
+  stage.remove();
+  stage = document.createElement('div');
+  stage.style.cssText = 'padding:24px;width:360px';
+  document.body.append(stage);
   stage.innerHTML = `<button id="before">before</button><div style="margin-top:16px">${c.html}</div>`;
   const host = stage.querySelector(c.name) as HTMLElement & { updateComplete?: Promise<unknown> };
   await host.updateComplete;
-  await forcedColors(forced);
   const before = stage.querySelector('#before') as HTMLButtonElement;
   before.focus();
   await new Promise((r) => setTimeout(r, 300));
   const ring = c.ring(host);
   if (!ring) throw new Error(`${c.name}: ring element not found`);
   const rect = ring.getBoundingClientRect();
-  const idle = await shot();
+  const idle = await shot(stage);
   await userEvent.tab();
   await new Promise((r) => setTimeout(r, 400));
-  const focused = await shot();
+  const focused = await shot(stage);
+  expectPaintMode(forced);
   return bandDiff(idle, focused, rect);
 }
 
