@@ -7,6 +7,9 @@
 - **`u-select` can say a remote search failed.** `search-error` (property `searchError`) is a line the popup reports instead
   of *No matches* while it is set and the select is not `loading` — with or without search text, so a first load that failed
   shows too. Set and clear it like `loading`; style it with `::part(search-error)`.
+- **A disabled button can say why.** `disabled-reason` on `u-button` and `u-icon-button` keeps the disabled button
+  reachable by Tab, shows the reason on hover and focus and makes it the accessible description, while clicks, keys and
+  form submission stay blocked. Without it a disabled button behaves as before.
 
 ### Fixed
 

@@ -180,13 +180,49 @@ export const styles = css`
   }
 
   /* === States === */
-  :host(:active) {
+  :host(:where(:not(:disabled)):active) {
     transform: translateY(1px);
   }
   :host(:disabled) {
     opacity: 0.5;
     pointer-events: none;
     cursor: not-allowed;
+  }
+  /* 이유가 있는 꺼짐은 포인터와 초점이 닿아야 이유를 보인다 — 누르기는 컴포넌트가 막는다. 흐림은 호스트가 아니라
+     면 · 테두리 · 글자에 준다: 호스트의 opacity 는 안의 도움말과 초점 링까지 흐린다. */
+  :host(:disabled[disabled-reason]:not([disabled-reason=""]):not([loading])) {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  :host(:disabled[disabled-reason]:not([disabled-reason=""]):not([loading])) .content,
+  :host(:disabled[disabled-reason]:not([disabled-reason=""]):not([loading])) .affix {
+    opacity: 0.5;
+  }
+  /* solid 의 글자는 면 위의 색이라 글자를 투명하게 하면 더 흐려진다 — 보통의 꺼진 단추처럼 바탕과 섞은 색을 쓴다. */
+  :host([appearance="solid"]:disabled[disabled-reason]:not([disabled-reason=""]):not([loading])) {
+    color: color-mix(in srgb, var(--btn-txt-color) 50%, var(--u-bg-color, #FFFFFF));
+    background-color: color-mix(in srgb, var(--btn-color) 50%, transparent);
+    --btn-border-color: transparent;
+  }
+  :host([appearance="solid"]:disabled[disabled-reason]:not([disabled-reason=""]):not([loading])) .content,
+  :host([appearance="solid"]:disabled[disabled-reason]:not([disabled-reason=""]):not([loading])) .affix {
+    opacity: 1;
+  }
+  :host([appearance="soft"]:disabled[disabled-reason]:not([disabled-reason=""]):not([loading])) {
+    background-color: color-mix(in srgb, var(--btn-color-surface) 50%, transparent);
+  }
+  :host([appearance="outlined"]:disabled[disabled-reason]:not([disabled-reason=""]):not([loading])) {
+    --btn-border-color: color-mix(in srgb, var(--btn-color-border) 50%, transparent);
+  }
+  :host(:disabled[disabled-reason]) button,
+  :host(:disabled[disabled-reason]) a {
+    cursor: not-allowed;
+  }
+  @media (forced-colors: active) {
+    :host(:disabled) button[aria-disabled="true"],
+    :host(:disabled) a[aria-disabled="true"] {
+      color: GrayText;
+    }
   }
   :host([loading]) {
     opacity: 0.8;
@@ -212,11 +248,11 @@ export const styles = css`
     background-color: var(--btn-color);
     --btn-border-color: var(--btn-color);
   }
-  :host([appearance="solid"]:hover) {
+  :host([appearance="solid"]:where(:not(:disabled)):hover) {
     background-color: var(--btn-color-hover);
     --btn-border-color: var(--btn-color-hover);
   }
-  :host([appearance="solid"]:active) {
+  :host([appearance="solid"]:where(:not(:disabled)):active) {
     background-color: var(--btn-color-active);
     --btn-border-color: var(--btn-color-active);
   }
@@ -227,10 +263,10 @@ export const styles = css`
     background-color: var(--btn-color-surface);
     --btn-border-color: transparent;
   }
-  :host([appearance="soft"]:hover) {
+  :host([appearance="soft"]:where(:not(:disabled)):hover) {
     background-color: var(--btn-color-surface-hover);
   }
-  :host([appearance="soft"]:active) {
+  :host([appearance="soft"]:where(:not(:disabled)):active) {
     background-color: var(--btn-color-surface-active);
   }
 
@@ -240,11 +276,11 @@ export const styles = css`
     --btn-border-color: var(--btn-color-border);
     background-color: transparent;
   }
-  :host([appearance="outlined"]:hover) {
+  :host([appearance="outlined"]:where(:not(:disabled)):hover) {
     --btn-border-color: var(--btn-color-border-hover);
     background-color: var(--btn-color-outline-hover);
   }
-  :host([appearance="outlined"]:active) {
+  :host([appearance="outlined"]:where(:not(:disabled)):active) {
     --btn-border-color: var(--btn-color-border-active);
     background-color: var(--btn-color-outline-active);
   }
@@ -255,10 +291,10 @@ export const styles = css`
     --btn-border-color: transparent;
     background-color: transparent;
   }
-  :host([appearance="plain"]:hover) {
+  :host([appearance="plain"]:where(:not(:disabled)):hover) {
     background-color: var(--u-bg-color-hover, #F5F5F5);
   }
-  :host([appearance="plain"]:active) {
+  :host([appearance="plain"]:where(:not(:disabled)):active) {
     background-color: var(--u-bg-color-active, #EEEEEE);
   }
   /* plain + 색을 «명시» 한 것(neutral 제외): 글자색이 색 축을 따른다 (link 와 같은 어법)
@@ -276,11 +312,11 @@ export const styles = css`
     color: var(--btn-color-strong);
   }
   /* 호버 면도 그 색의 soft 면이다 — 회색 호버는 «색이 유일한 신호» 를 누르는 순간 지운다. */
-  :host([appearance="plain"][color]:not([color="neutral"]):hover) {
+  :host([appearance="plain"][color]:not([color="neutral"]):where(:not(:disabled)):hover) {
     color: var(--btn-color-strong-hover);
     background-color: var(--btn-color-surface);
   }
-  :host([appearance="plain"][color]:not([color="neutral"]):active) {
+  :host([appearance="plain"][color]:not([color="neutral"]):where(:not(:disabled)):active) {
     color: var(--btn-color-strong-active);
     background-color: var(--btn-color-surface-hover);
   }
@@ -296,8 +332,8 @@ export const styles = css`
     background-color: transparent;
     --btn-padding-inline: 0;
   }
-  :host([appearance="link"]:hover),
-  :host([appearance="link"]:active) {
+  :host([appearance="link"]:where(:not(:disabled)):hover),
+  :host([appearance="link"]:where(:not(:disabled)):active) {
     color: var(--u-primary-color-strong, #1565C0);
     text-decoration: underline;
   }
@@ -307,10 +343,10 @@ export const styles = css`
   :host([appearance="link"][color]:not([color="primary"]):not([color="neutral"])) {
     color: var(--btn-color-strong);
   }
-  :host([appearance="link"][color]:not([color="primary"]):not([color="neutral"]):hover) {
+  :host([appearance="link"][color]:not([color="primary"]):not([color="neutral"]):where(:not(:disabled)):hover) {
     color: var(--btn-color-strong-hover);
   }
-  :host([appearance="link"][color]:not([color="primary"]):not([color="neutral"]):active) {
+  :host([appearance="link"][color]:not([color="primary"]):not([color="neutral"]):where(:not(:disabled)):active) {
     color: var(--btn-color-strong-active);
   }
 

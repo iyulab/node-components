@@ -1,7 +1,8 @@
-import { html, type PropertyValues, type TemplateResult } from "lit";
+import { html, nothing, type PropertyValues, type TemplateResult } from "lit";
 import { customElement, property } from "lit/decorators.js";
 import { ifDefined } from "lit/directives/if-defined.js";
 import '../spinner/USpinner.js';
+import '../tooltip/UTooltip.js';
 
 import { UElement } from "../UElement.js";
 import { styles } from "./UButton.styles.js";
@@ -116,6 +117,12 @@ export class UButton extends UElement {
   @property({ type: Boolean, reflect: true }) rounded = false;
   /** 비활성화 여부 */
   @property({ type: Boolean, reflect: true }) disabled = false;
+  /**
+   * 꺼진 이유 — `disabled`(또는 조상 `<fieldset disabled>`)이고 `loading` 이 아닐 때 호버 · 초점에 도움말로 보이고 접근성
+   * 설명이 된다. 그때 안쪽 단추는 네이티브 `disabled` 대신 `aria-disabled` 라 Tab 으로 닿으며, 누르기와 폼 제출은 꺼진
+   * 단추와 같이 막힌다(캡처 단계에서 `click` 을 듣는 코드는 이벤트를 본다). 비어 있으면 보통의 꺼진 단추다.
+   */
+  @property({ type: String, attribute: 'disabled-reason', reflect: true }) disabledReason?: string;
 
   /** UA 가 알려 준 비활성 상태 — 폼 컨트롤 기반 클래스와 같은 계약(사용자 `disabled` 와 따로 든다). */
   private formDisabled = false;
@@ -250,7 +257,14 @@ export class UButton extends UElement {
     inner.ariaControlsElements = targets.length ? targets : null;
   }
 
+  /** 지금 이유를 전해야 하는가 — 꺼져 있고, 불러오는 중이 아니고, 이유가 있다. */
+  private get activeReason(): string | undefined {
+    return this.effectivelyDisabled && !this.loading && this.disabledReason ? this.disabledReason : undefined;
+  }
+
   render() {
+    const reason = this.activeReason;
+    const inert = this.effectivelyDisabled || this.loading;
     const ariaLabel = readForwardedAria(this, 'aria-label');
     const pressed = readForwardedAria(this, 'aria-pressed');
     const expanded = readForwardedAria(this, 'aria-expanded');
@@ -258,16 +272,24 @@ export class UButton extends UElement {
     // 현재 위치(쪽 번호 · 단계 · 메뉴의 현재 항목) — 호스트에 둔 `aria-current` 가 포커스되는 요소에 있어야 읽힌다.
     const current = readForwardedAria(this, 'aria-current');
 
+    // 감싸는 컴포넌트(`u-icon-button`)가 이유를 자기 도움말에 보이면 도움말을 겹쳐 띄우지 않는다.
+    const tooltip = reason && this.dataset.reasonTooltip !== 'host'
+      ? html`<u-tooltip for=${this.href ? 'a' : 'button'} placement="top" offset="4">${reason}</u-tooltip>`
+      : nothing;
+
     if (this.href) {
       return html`
         <a part="link"
+          role=${ifDefined(reason ? 'link' : undefined)}
+          aria-disabled=${ifDefined(reason ? 'true' : undefined)}
+          aria-description=${ifDefined(reason)}
           aria-label=${ifDefined(ariaLabel)}
           aria-expanded=${ifDefined(expanded)}
           aria-haspopup=${ifDefined(haspopup)}
           aria-current=${ifDefined(current)}
-          ?disabled=${this.effectivelyDisabled || this.loading}
-          tabindex=${this.effectivelyDisabled || this.loading ? -1 : 0}
-          href=${ifDefined(this.effectivelyDisabled || this.loading ? undefined : this.href)}
+          ?disabled=${inert && !reason}
+          tabindex=${inert && !reason ? -1 : 0}
+          href=${ifDefined(inert ? undefined : this.href)}
           download=${ifDefined(this.download)}
           target=${ifDefined(this.target)}
           rel=${ifDefined(this.rel)}
@@ -275,6 +297,7 @@ export class UButton extends UElement {
           ${this.renderContent()}
         </a>
         ${this.renderMask()}
+        ${tooltip}
       `;
     }
 
@@ -285,12 +308,15 @@ export class UButton extends UElement {
         aria-expanded=${ifDefined(expanded)}
         aria-haspopup=${ifDefined(haspopup)}
         aria-current=${ifDefined(current)}
-        type=${this.type}
-        ?disabled=${this.effectivelyDisabled || this.loading}
+        aria-disabled=${ifDefined(reason ? 'true' : undefined)}
+        aria-description=${ifDefined(reason)}
+        type=${reason ? 'button' : this.type}
+        ?disabled=${inert && !reason}
       >
         ${this.renderContent()}
       </button>
       ${this.renderMask()}
+      ${tooltip}
     `;
   }
 

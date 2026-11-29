@@ -1,4 +1,4 @@
-import { html } from "lit";
+import { html, nothing } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { ifDefined } from "lit/directives/if-defined.js";
 
@@ -42,6 +42,11 @@ export class UIconButton extends UElement {
   @property({ type: Boolean, reflect: true }) rounded = false;
   /** 비활성화 여부 */
   @property({ type: Boolean, reflect: true }) disabled = false;
+  /**
+   * 꺼진 이유 — `disabled` 이고 `loading` 이 아닐 때 이름과 함께 도움말로 보이고 접근성 설명이 된다. 그때 단추는 Tab 으로
+   * 닿고 누르기는 막힌다(`u-button` 의 `disabled-reason` 과 같다).
+   */
+  @property({ type: String, attribute: 'disabled-reason', reflect: true }) disabledReason?: string;
   /** 로딩 상태 여부 */
   @property({ type: Boolean, reflect: true }) loading = false;
   /** 링크 URL (설정 시 앵커 태그로 렌더링) */
@@ -85,6 +90,7 @@ export class UIconButton extends UElement {
     const expanded = readForwardedAria(this, 'aria-expanded');
     const haspopup = readForwardedAria(this, 'aria-haspopup');
     const controls = readForwardedAria(this, 'aria-controls');
+    const reason = this.disabled && !this.loading ? this.disabledReason || undefined : undefined;
     return html`
       <u-button part="button"
         aria-label=${ifDefined(ariaLabel)}
@@ -93,6 +99,8 @@ export class UIconButton extends UElement {
         aria-haspopup=${ifDefined(haspopup)}
         aria-controls=${ifDefined(controls)}
         .disabled=${this.disabled}
+        .disabledReason=${this.disabledReason}
+        data-reason-tooltip="host"
         .loading=${this.loading}
         .appearance=${this.appearance}
         .rounded=${this.rounded}
@@ -112,6 +120,7 @@ export class UIconButton extends UElement {
         .offset=${this.tooltipOffset}
       >
         <slot @slotchange=${this.handleSlotChange}></slot>
+        ${reason ? html`<div class="reason">${reason}</div>` : nothing}
       </u-tooltip>
     `;
   }

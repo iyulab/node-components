@@ -37,6 +37,7 @@ Square icon-only button with a built-in tooltip (shown from the default slot). R
 | `appearance` | `'solid'\|'soft'\|'outlined'\|'plain'\|'link'` | `'plain'` | ✓ | Button appearance (see [`u-button`](./button.md)) |
 | `rounded` | `boolean` | `false` | ✓ | Circular shape |
 | `disabled` | `boolean` | `false` | ✓ | Disable the button |
+| `disabledReason` | `string` | — | ✓ | Attribute `disabled-reason`. Why the button is disabled — shown under its name in the tooltip and read as its description; the button stays reachable by Tab and does nothing, as on `u-button` |
 | `loading` | `boolean` | `false` | ✓ | Loading state |
 | `href` | `string` | — | — | Link URL (renders as `<a>`) |
 | `target` | `string` | — | — | Link `target` |

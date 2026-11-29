@@ -20,4 +20,7 @@ export const styles = css`
     font-size: inherit;
     padding: 0.4em;
   }
+  :host([disabled][disabled-reason]:not([disabled-reason=""]):not([loading])) {
+    cursor: not-allowed;
+  }
 `;

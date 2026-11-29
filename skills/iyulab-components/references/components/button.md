@@ -50,6 +50,7 @@ Versatile button with multiple appearances. Renders as an `<a>` element when `hr
 | `size` | `'sm'\|'md'\|'lg'` | `'md'` | ✓ | Button size (font-size `--u-density` × 6/7 · × 1 · × 8/7 — 12/14/16px at the default density; padding, spinner, and icon slots scale proportionally). |
 | `rounded` | `boolean` | `false` | ✓ | Pill-shaped border radius |
 | `disabled` | `boolean` | `false` | ✓ | Disable the button |
+| `disabledReason` | `string` | — | ✓ | Attribute `disabled-reason`. Why the button is disabled — shown on hover and focus and read as its description. See *Saying why a button is disabled* |
 | `loading` | `boolean` | `false` | ✓ | Show loading spinner; disables interaction |
 | `type` | `'button'\|'submit'\|'reset'` | `'button'` | — | Button `type` attribute |
 | `name` | `string` | — | ✓ | Form field name — submitted with the form |
@@ -80,6 +81,18 @@ as an empty attribute (`<UButton aria-expanded={open}>`), and an empty value is 
 <u-button aria-expanded="false" aria-controls="details">Details</u-button>
 <u-button aria-pressed="true">Bold</u-button>
 ```
+
+### Saying why a button is disabled
+
+```html
+<u-button disabled disabled-reason="Only the owner can adjust stock">Adjust stock</u-button>
+```
+
+With a `disabled-reason`, a disabled button (also by an ancestor `<fieldset disabled>`, not while `loading`) stays
+reachable: Tab focuses it, the reason shows as a tooltip on hover and focus (Escape dismisses it) and is its accessible
+description. It is `aria-disabled` rather than natively `disabled`; clicking, Enter, Space, `click()` and form submission
+do nothing, as on any disabled button. A listener registered for `click` in the capture phase still sees the event. Without
+a reason the button is natively disabled and skipped by Tab.
 
 ## CSS Parts
 
