@@ -34,7 +34,26 @@ picker.addEventListener('change', () => {
 and the status shows the folder name and file count. A folder implies `multiple`; browsers ignore `accept` in
 folder mode, so filter `value` in `change` if you need to.
 
-No drag-and-drop in this version — it is a minimal wrapper (trigger + status + clear), by design.
+## Drop zone and size limit
+
+```html
+<u-file-input name="receipts" multiple dropzone accept=".pdf,image/*" max-size="10000000"></u-file-input>
+```
+
+`dropzone` draws a box around the control that takes dropped files; a drop is handled like a choice (`value` is
+replaced, `input` and `change` fire; without `multiple` the first file is taken). While files are dragged over it the
+host has `:state(dragover)`. The zone adds no Tab stop — the trigger button stays the keyboard path. A disabled,
+read-only or `directory` control takes no drop (and the browser does not open the file either).
+
+A file that is not taken goes in no `value`: it is reported by the `reject` event and announced under the control.
+`max-size` (bytes) applies to choosing and dropping; `accept` is checked on drop (the picker window applies it itself).
+When nothing is left, the previous selection stays. List the chosen files with [`u-file-item`](./file-item.md).
+
+```ts
+picker.addEventListener('reject', (e) => {
+  for (const { file, reason } of e.detail.files) log(file.name, reason); // 'type' | 'size' | 'count'
+});
+```
 
 ---
 
@@ -46,6 +65,8 @@ No drag-and-drop in this version — it is a minimal wrapper (trigger + status +
 | `accept` | `string` | — | — | Passed through to the native `accept` attribute |
 | `multiple` | `boolean` | `false` | ✓ | Allow selecting more than one file |
 | `directory` | `boolean` | `false` | ✓ | Pick a folder — all files under it, each with `webkitRelativePath`; implies `multiple`, `accept` is not applied |
+| `dropzone` | `boolean` | `false` | ✓ | Take dropped files too (see *Drop zone and size limit*) |
+| `maxSize` | `number` | — | — | Attribute `max-size`. Largest file taken, in bytes; larger ones are reported by `reject` |
 | `disabled` | `boolean` | `false` | ✓ | Disable the control |
 | `readonly` | `boolean` | `false` | ✓ | Read-only (trigger and clear button inert) |
 | `required` | `boolean` | `false` | ✓ | Required field |
@@ -75,6 +96,9 @@ No drag-and-drop in this version — it is a minimal wrapper (trigger + status +
 | `status` | Status text — "No file chosen", the filename, "N files selected", or (folder mode) "folder (N files)" |
 | `clear-button` | Clear-selection button (a `u-icon`) |
 | `input` | The hidden native `<input type="file">` |
+| `dropzone` | The drop box around the control (`dropzone`) |
+| `hint` | The drop box's *or drop files here* line |
+| `rejected` | The status line naming files that were not taken (empty and hidden otherwise) |
 
 ## CSS Custom Properties
 
@@ -88,3 +112,4 @@ No drag-and-drop in this version — it is a minimal wrapper (trigger + status +
 | Event | Description |
 |-------|-------------|
 | `change` | Fires when the selection changes (picking files or clearing) |
+| `reject` | Files were chosen or dropped and not taken (`detail: { files: { file, reason }[] }`) |

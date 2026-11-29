@@ -7,6 +7,11 @@
 - **`u-select` can say a remote search failed.** `search-error` (property `searchError`) is a line the popup reports instead
   of *No matches* while it is set and the select is not `loading` — with or without search text, so a first load that failed
   shows too. Set and clear it like `loading`; style it with `::part(search-error)`.
+- **`u-file-input` can take dropped files.** `dropzone` draws a drop box (`:state(dragover)` while files are over it);
+  `max-size` limits a file's size. Files that are not taken (type on drop, size, a second file without `multiple`) are
+  reported by the `reject` event and announced under the control.
+- **`u-file-item`** shows one attached file — type badge, name, size, a link, actions and a remove button that reports
+  `remove`. `formatFileSize(bytes, locale?)` writes a size the same way elsewhere.
 - **A disabled button can say why.** `disabled-reason` on `u-button` and `u-icon-button` keeps the disabled button
   reachable by Tab, shows the reason on hover and focus and makes it the accessible description, while clicks, keys and
   form submission stay blocked. Without it a disabled button behaves as before.

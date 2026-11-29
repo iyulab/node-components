@@ -21,7 +21,7 @@ import { UDialog } from '@iyulab/components/react';
 
 `detail` 열이 `unknown` 이면: 표준 DOM 이벤트 이름(`change`·`input`·`copy` …)은 그 DOM 타입(`HTMLElementEventMap[이름]` — `Event`·`ClipboardEvent` 등, `detail` 없음), 그 밖의 이름은 `CustomEvent`(detail 타입 미지정)로 노출된다.
 
-**컴포넌트 31개 · 이벤트 49개**
+**컴포넌트 32개 · 이벤트 51개**
 
 ## `<u-alert>`
 
@@ -107,6 +107,13 @@ import { UDialog } from '@iyulab/components/react';
 | React prop | 이벤트 | detail | 설명 |
 |---|---|---|---|
 | `onChange` | `change` | `unknown` | 선택된 파일이 바뀔 때 발생(선택·지우기 공통) |
+| `onReject` | `reject` | `UFileInputRejectDetail` | 고르거나 놓은 파일 중 받지 않은 것이 있을 때 발생(`detail: { files: [{ file, reason }] }`) |
+
+## `<u-file-item>`
+
+| React prop | 이벤트 | detail | 설명 |
+|---|---|---|---|
+| `onRemove` | `remove` | `RemoveEventDetail` | 지우기를 눌렀을 때 발생 |
 
 ## `<u-form>`
 

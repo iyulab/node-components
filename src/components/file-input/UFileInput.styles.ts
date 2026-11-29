@@ -81,12 +81,53 @@ export const styles = css`
     color: var(--u-icon-color-active, #1565C0);
   }
 
+  .dropzone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--u-space-xs, 6px);
+    padding: var(--u-space-md, 12px);
+    border: 2px dashed var(--u-input-border-color, #E0E0E0);
+    border-radius: var(--u-radius-md, 4px);
+    transition: border-color var(--u-duration-normal, 220ms) var(--u-ease-standard, cubic-bezier(0.2, 0, 0, 1)), background-color var(--u-duration-normal, 220ms) var(--u-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+  }
+  .dropzone .container {
+    justify-content: center;
+    max-width: 100%;
+  }
+  .dropzone .status {
+    flex: 0 1 auto;
+  }
+  .hint {
+    color: var(--u-txt-color-weak, #616161);
+    font-size: 0.85em;
+  }
+  :host(:is(:state(dragover), :--dragover)) .dropzone {
+    border-color: var(--u-primary-color, #1976D2);
+    background-color: color-mix(in srgb, var(--u-primary-color, #1976D2) 8%, transparent);
+  }
+  .rejected:empty {
+    display: none;
+  }
+  .rejected {
+    margin-block-start: var(--u-space-xs, 6px);
+    color: var(--u-danger-color-strong, #C62828);
+    font-size: 0.85em;
+    overflow-wrap: anywhere;
+  }
+  :host([invalid]) .dropzone {
+    border-color: var(--u-input-border-color-invalid, #C62828);
+  }
+
   :host([invalid]) .trigger {
     border-color: var(--u-input-border-color-invalid, #C62828);
   }
   /* 강제 색 모드(Windows 고대비)는 box-shadow 를 지운다 - 포커스를 box-shadow 로만 그리면 그 모드에서 포커스가 보이지 않는다(WCAG 2.4.7).
      시스템 색 Highlight 의 outline 으로 같은 자리에 링을 그린다. */
   @media (forced-colors: active) {
+    :host(:is(:state(dragover), :--dragover)) .dropzone {
+      border-color: Highlight;
+    }
     .trigger:focus-visible {
       outline: 2px solid Highlight;
       outline-offset: 2px;

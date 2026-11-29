@@ -1,5 +1,5 @@
-import { html, PropertyValues } from "lit";
-import { customElement, property, query } from "lit/decorators.js";
+import { html, nothing, PropertyValues } from "lit";
+import { customElement, property, query, state } from "lit/decorators.js";
 import { ifDefined } from "lit/directives/if-defined.js";
 import '../field/UField.js';
 import '../icon/UIcon.js';
@@ -7,6 +7,8 @@ import '../icon/UIcon.js';
 import { UFormControlElement } from "../UFormControlElement.js";
 import { Locale } from "../../utilities/Locale.js";
 import { styles } from "./UFileInput.styles.js";
+import { formatFileSize } from "../../utilities/fileSize.js";
+import { setCustomState } from "../../utilities/customState.js";
 
 import { delegate } from "../../utilities/listenInShadow.js";
 /**
@@ -24,13 +26,20 @@ import { delegate } from "../../utilities/listenInShadow.js";
  * @csspart status - 선택 상태 텍스트("선택된 파일 없음" · 파일명 · "N개 파일 선택됨")
  * @csspart clear-button - 선택 해제 버튼(u-icon)
  * @csspart input - 숨겨진 네이티브 `<input type="file">`
+ * @csspart dropzone - `dropzone` 일 때 파일을 놓는 칸(트리거와 상태 줄을 담는다)
+ * @csspart hint - `dropzone` 의 «여기에 끌어 놓기» 안내
+ * @csspart rejected - 받지 않은 파일과 사유를 알리는 상태 줄
+ *
+ * `dropzone` 에 파일을 끌어 오는 동안 `:state(dragover)` 를 노출한다.
  *
  * @cssprop --u-file-input-display - 호스트의 display (기본값: inline-block)
  * @cssprop --u-file-input-width - 호스트의 width (기본값: auto)
  *
  * @event change - 선택된 파일이 바뀔 때 발생(선택·지우기 공통)
+ * @event reject - 고르거나 놓은 파일 중 받지 않은 것이 있을 때 발생(`detail: { files: [{ file, reason }] }`)
  */
 @customElement('u-file-input')
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- typed event listeners (the DOM's own `HTMLMediaElementEventMap` pattern): the merged addEventListener/removeEventListener overloads are implemented by EventTarget
 export class UFileInput extends UFormControlElement<File[] | null> {
   static styles = [ super.styles, styles ];
   protected static override fieldBox = true;
@@ -47,6 +56,16 @@ export class UFileInput extends UFormControlElement<File[] | null> {
    * 함의한다. 브라우저는 폴더 모드에서 `accept` 를 쓰지 않는다 — 걸러야 하면 `change` 에서 `value` 를 거른다.
    */
   @property({ type: Boolean, reflect: true }) directory: boolean = false;
+  /**
+   * 파일을 끌어 놓는 칸을 그린다 — 놓은 파일은 고른 것과 같게 처리한다(`value` 는 통째로 바뀐다. `multiple` 이 아니면
+   * 첫 파일). 칸은 포인터 보조 수단이라 Tab 정지점을 늘리지 않는다. 폴더(`directory`)는 놓기를 받지 않고 고르기만 한다.
+   */
+  @property({ type: Boolean, reflect: true }) dropzone: boolean = false;
+  /** 파일 하나의 최대 크기(바이트) — 넘는 파일은 고르기에서도 놓기에서도 받지 않고 `reject` 로 알린다. */
+  @property({ type: Number, attribute: 'max-size' }) maxSize?: number;
+
+  /** 방금 받지 않은 파일 — 상태 줄이 알린다. 다음 고르기 · 놓기 · 지우기가 걷는다. */
+  @state() private refused: UFileInputRejection[] = [];
 
   @query('.trigger', true) triggerEl?: HTMLButtonElement;
   @query('input[type="file"]', true) inputEl?: HTMLInputElement;
@@ -112,28 +131,21 @@ export class UFileInput extends UFormControlElement<File[] | null> {
     const hasFiles = files.length > 0;
     const status = this.statusText(files);
 
-    return html`
-      <u-field part="field"
-        ?required=${this.required}
-        ?disabled=${this.effectivelyDisabled}
-        ?invalid=${this.invalid}
-        .label=${this.label}
-        .description=${this.description}
-        .descriptionDisplay=${this.descriptionDisplay}
-        .validationMessage=${this.validationMessage}
-      >
+    const blocked = this.effectivelyDisabled || this.readonly;
+
+    const container = html`
         <div class="container" part="container">
           <button class="trigger" part="trigger"
             type="button"
             aria-label=${ifDefined(this.triggerAriaLabel)}
-            ?disabled=${this.effectivelyDisabled || this.readonly}
+            ?disabled=${blocked}
             @click=${this.handleTriggerClick}
           >${this.triggerText}</button>
 
           <span class="status" part="status" ?data-empty=${!hasFiles}>${status}</span>
 
           <u-icon class="clear-btn" part="clear-button"
-            ?hidden=${!hasFiles || this.effectivelyDisabled || this.readonly}
+            ?hidden=${!hasFiles || blocked}
             role="button"
             tabindex="0"
             aria-label=${Locale.getValue('clear')}
@@ -150,10 +162,32 @@ export class UFileInput extends UFormControlElement<File[] | null> {
             accept=${ifDefined(this.accept)}
             ?multiple=${this.multiple || this.directory}
             ?webkitdirectory=${this.directory}
-            ?disabled=${this.effectivelyDisabled || this.readonly}
+            ?disabled=${blocked}
             @change=${this.handleInputChange}
           />
-        </div>
+        </div>`;
+
+    return html`
+      <u-field part="field"
+        ?required=${this.required}
+        ?disabled=${this.effectivelyDisabled}
+        ?invalid=${this.invalid}
+        .label=${this.label}
+        .description=${this.description}
+        .descriptionDisplay=${this.descriptionDisplay}
+        .validationMessage=${this.validationMessage}
+      >
+        ${this.dropzone
+          ? html`<div class="dropzone" part="dropzone"
+              @dragenter=${this.handleDragOver}
+              @dragover=${this.handleDragOver}
+              @dragleave=${this.handleDragLeave}
+              @drop=${this.handleDrop}>
+              ${container}
+              ${blocked || this.directory ? nothing : html`<span class="hint" part="hint">${Locale.getValue(this.multiple ? 'dropFiles' : 'dropFile')}</span>`}
+            </div>`
+          : container}
+        <div class="rejected" part="rejected" role="status">${this.refused.map((r) => html`<div>${this.refusalText(r)}</div>`)}</div>
       </u-field>
     `;
   }
@@ -169,6 +203,7 @@ export class UFileInput extends UFormControlElement<File[] | null> {
 
   public reset(): void {
     this.value = null;
+    this.refused = [];
     this.invalid = false;
     if (this.inputEl) this.inputEl.value = '';
   }
@@ -189,13 +224,78 @@ export class UFileInput extends UFormControlElement<File[] | null> {
 
   private handleInputChange = (e: Event) => {
     const input = e.target as HTMLInputElement;
-    this.value = input.files && input.files.length > 0 ? Array.from(input.files) : null;
+    const chosen = input.files ? Array.from(input.files) : [];
+    const accepted = this.screen(chosen, false);
+    // 전부 걸렸으면 앞서 고른 값을 남긴다. 안쪽 입력은 비워 같은 파일을 다시 골라도 `change` 가 나게 한다.
+    if (chosen.length > 0 && accepted.length === 0) {
+      e.stopPropagation();
+      input.value = '';
+      return;
+    }
+    this.value = accepted.length > 0 ? accepted : null;
 
     if (!this.novalidate) {
       this.validate();
     }
     this.relay(e);
   }
+
+  /**
+   * 받을 파일을 가르고 걸린 것을 알린다. 형식(`accept`)은 놓기에만 본다 — 고르기 창의 거르기는 브라우저의 것이다.
+   */
+  private screen(files: File[], dropped: boolean): File[] {
+    const accepted: File[] = [];
+    const refused: UFileInputRejection[] = [];
+    for (const file of files) {
+      if (dropped && !matchesAccept(file, this.accept)) refused.push({ file, reason: 'type' });
+      else if (this.maxSize !== undefined && file.size > this.maxSize) refused.push({ file, reason: 'size' });
+      else if (!this.multiple && !this.directory && accepted.length > 0) refused.push({ file, reason: 'count' });
+      else accepted.push(file);
+    }
+    this.refused = refused;
+    if (refused.length > 0) this.fire<UFileInputRejectDetail>('reject', { detail: { files: refused }, cancelable: false });
+    return accepted;
+  }
+
+  private refusalText({ file, reason }: UFileInputRejection): string {
+    const key = reason === 'type' ? 'fileRejectedType' : reason === 'size' ? 'fileRejectedSize' : 'fileRejectedCount';
+    return Locale.getValue(key, { name: file.name, max: formatFileSize(this.maxSize ?? 0) });
+  }
+
+  /** 지금 놓기를 받는가 — 비활성 · 읽기 전용 · 폴더 칸은 받지 않는다. */
+  private get takesDrop(): boolean {
+    return !this.effectivelyDisabled && !this.readonly && !this.directory;
+  }
+
+  private handleDragOver = (e: DragEvent) => {
+    if (!e.dataTransfer?.types.includes('Files')) return;
+    // 받지 않는 칸도 기본 동작은 막는다 — 막지 않으면 브라우저가 놓은 파일을 열어 화면을 떠난다.
+    e.preventDefault();
+    e.dataTransfer.dropEffect = this.takesDrop ? 'copy' : 'none';
+    setCustomState(this.internals, 'dragover', this.takesDrop);
+  };
+
+  private handleDragLeave = (e: DragEvent) => {
+    // 칸 안의 자식으로 옮겨 갈 때도 `dragleave` 가 난다.
+    if (e.relatedTarget instanceof Node && (e.currentTarget as Node).contains(e.relatedTarget)) return;
+    setCustomState(this.internals, 'dragover', false);
+  };
+
+  private handleDrop = (e: DragEvent) => {
+    if (!e.dataTransfer?.types.includes('Files')) return;
+    e.preventDefault();
+    setCustomState(this.internals, 'dragover', false);
+    if (!this.takesDrop) return;
+    const accepted = this.screen(Array.from(e.dataTransfer.files), true);
+    if (accepted.length === 0) return;
+    if (this.inputEl) this.inputEl.value = '';
+    this.value = accepted;
+    if (!this.novalidate) {
+      this.validate();
+    }
+    this.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true }));
+    this.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+  };
 
   private handleClearButtonClick = (e: PointerEvent) => {
     e.stopImmediatePropagation();
@@ -216,6 +316,45 @@ export class UFileInput extends UFormControlElement<File[] | null> {
     e.preventDefault();
     this.handleClearButtonClick(e as unknown as PointerEvent);
   }
+}
+
+/** Whether `file` is one the `accept` list allows — extensions (`.pdf`), `type/*` and exact MIME types. */
+function matchesAccept(file: File, accept: string | undefined): boolean {
+  const tokens = (accept ?? '').split(',').map((t) => t.trim().toLowerCase()).filter(Boolean);
+  if (tokens.length === 0) return true;
+  const name = file.name.toLowerCase();
+  const type = file.type.toLowerCase();
+  return tokens.some((t) =>
+    t.startsWith('.') ? name.endsWith(t) : t.endsWith('/*') ? type.startsWith(t.slice(0, -1)) : type === t);
+}
+
+/** One file `<u-file-input>` did not take, and why. */
+export interface UFileInputRejection {
+  file: File;
+  /** `type` — not allowed by `accept` (drop only); `size` — larger than `maxSize`; `count` — a second file without `multiple`. */
+  reason: 'type' | 'size' | 'count';
+}
+
+/** Detail of `<u-file-input>`'s `reject` event. */
+export interface UFileInputRejectDetail {
+  files: UFileInputRejection[];
+}
+
+/** Custom events `<u-file-input>` dispatches (its `change`/`input` are the native form-control events). */
+export interface UFileInputEventMap {
+  /** Files that were chosen or dropped and not taken. */
+  'reject': CustomEvent<UFileInputRejectDetail>;
+}
+
+/** Typed listeners for {@link UFileInputEventMap} — element-scoped, the DOM's own pattern (`HTMLMediaElementEventMap`). */
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- typed event listeners (the DOM's own `HTMLMediaElementEventMap` pattern): the merged addEventListener/removeEventListener overloads are implemented by EventTarget
+export interface UFileInput {
+  addEventListener<K extends keyof UFileInputEventMap>(type: K, listener: (this: UFileInput, ev: UFileInputEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
+  addEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: UFileInput, ev: HTMLElementEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
+  addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+  removeEventListener<K extends keyof UFileInputEventMap>(type: K, listener: (this: UFileInput, ev: UFileInputEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
+  removeEventListener<K extends keyof HTMLElementEventMap>(type: K, listener: (this: UFileInput, ev: HTMLElementEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
+  removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
 }
 
 declare global {
