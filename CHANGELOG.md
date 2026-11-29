@@ -1,5 +1,19 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **`u-select` can say a remote search failed.** `search-error` (property `searchError`) is a line the popup reports instead
+  of *No matches* while it is set and the select is not `loading` — with or without search text, so a first load that failed
+  shows too. Set and clear it like `loading`; style it with `::part(search-error)`.
+
+### Fixed
+
+- **`u-command-palette` no longer says *No matches* when a search failed.** A source that failed was reported only visually
+  while the status line announced that nothing was found. The failure lines are now a live region, and *No matches* is not
+  said while any source has failed.
+
 ## [3.4.2] - 2026-11-29
 
 ### Fixed

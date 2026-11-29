@@ -44,9 +44,10 @@ Options of different kinds can be grouped under headings with [`u-option-group`]
 | `chars` | `number` | — | ✓ | Characters the field holds. An unsized field draws at N characters + its clear button and arrow + padding, so it no longer widens and narrows with the chosen option (a longer one ends in an ellipsis; the open list shows it in full); a sized one (`--u-select-width`, `block`) uses it as the text floor, so a narrower box overflows. Same axis as `u-input`'s `chars`. N characters are measured as drawn — tabular figures and letter spacing count, which CSS `ch` leaves out |
 | `multiple` | `boolean` | `false` | ✓ | Allow multiple selections |
 | `searchable` | `boolean` | `false` | ✓ | Filter options by text |
-| `filter` | `'local'\|'none'` | `'local'` | ✓ | Who filters by the search text. `local` shows options whose text or value contains it; `none` hides nothing — for remote search, where the `query-change` event drives a server query and you replace the options with its results. When the text matches nothing (and not `loading`), the popup says *No matches* |
+| `filter` | `'local'\|'none'` | `'local'` | ✓ | Who filters by the search text. `local` shows options whose text or value contains it; `none` hides nothing — for remote search, where the `query-change` event drives a server query and you replace the options with its results. When the text matches nothing (and neither `loading` nor `searchError`), the popup says *No matches* |
 | `clearable` | `boolean` | `false` | ✓ | Show clear button |
 | `loading` | `boolean` | `false` | ✓ | Loading state |
+| `searchError` | `string` | — | — | Attribute `search-error`. The line the popup reports instead of *No matches* when a remote search failed — shown in a live region while set and not `loading`, with or without search text. You set and clear it, like `loading`: clear it on the next `query-change` |
 | `placeholder` | `string` | — | — | Placeholder text |
 | `minCount` | `number` | — | — | Minimum required selections |
 | `maxCount` | `number` | — | — | Maximum allowed selections |
@@ -59,6 +60,25 @@ Options of different kinds can be grouped under headings with [`u-option-group`]
 | `description` | `string` | — | — | Helper text |
 | `descriptionDisplay` | `'inline' \| 'hint'` | — | — | Attribute `description-display`. This field only — `hint` puts the description in a tooltip beside the label, `inline` under the control. Empty: the app-wide `UField.descriptionDisplay` |
 | `validationMessage` | `string` | — | — | Error text shown while `invalid` — replaces the message the browser computed (`validation-message="…"` in a template). Text only: it does not make the value invalid; `setCustomValidity()` does that |
+
+## Remote search
+
+With `filter="none"` the options are yours. Report the three outcomes apart — searching, failed, nothing found:
+
+```ts
+select.addEventListener('query-change', async (e) => {
+  select.searchError = '';
+  select.loading = true;
+  try {
+    render(await searchItems(e.detail.query));
+  } catch {
+    render([]);
+    select.searchError = 'Could not search items. Type again to retry.';
+  } finally {
+    select.loading = false;
+  }
+});
+```
 
 ## Events
 
@@ -102,6 +122,7 @@ again. On an option, arrows, `Home`/`End`, `Enter`/`Space` (select) and `Escape`
 | `popover` | Dropdown list container |
 | `search-input` | The edit field inside the trigger (the combobox, when `searchable`) — closed, it holds the chosen option's text (single selection) |
 | `no-matches` | *No matches* status line in the dropdown (empty and hidden otherwise) |
+| `search-error` | The `searchError` line in the dropdown (empty and hidden otherwise) |
 
 ## CSS Custom Properties
 

@@ -180,6 +180,8 @@ export class UCommandPalette extends UOverlayElement {
     const active = rows.find((r) => r.key === this.activeKey);
     const settled = this.results.length > 0 && this.results.every((r) => r.status !== 'loading');
     const loading = this.results.some((r) => r.status === 'loading');
+    // 실패한 검색이 있으면 «없음» 이라 말하지 않는다 — 찾지 못한 것이지 없는 것이 아니다.
+    const failed = this.results.filter((r) => r.status === 'error');
     return html`
       <div class="container">
         <div class="panel" part="panel">
@@ -206,9 +208,9 @@ export class UCommandPalette extends UOverlayElement {
             ?hidden=${rows.length === 0}>
             ${this.results.map((state) => this.renderGroup(state))}
           </div>
-          ${this.results.filter((r) => r.status === 'error').map((r) => html`
-            <div class="error" part="status">${Locale.getValue('searchFailed', { source: r.source.label })}</div>`)}
-          <div class="status" part="status" role="status">${settled && rows.length === 0
+          <div class="errors" role="status">${failed.map((r) => html`
+            <div class="error" part="status">${Locale.getValue('searchFailed', { source: r.source.label })}</div>`)}</div>
+          <div class="status" part="status" role="status">${settled && rows.length === 0 && failed.length === 0
             ? Locale.getValue('noMatches')
             : loading && rows.length === 0 ? Locale.getValue('loading') : ''}</div>
         </div>

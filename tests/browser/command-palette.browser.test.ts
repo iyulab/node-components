@@ -105,6 +105,26 @@ describe('u-command-palette', () => {
     expect(labels(el)).toEqual(['Orders', 'Customers', 'Invoices']);
   });
 
+  it('when every source fails it does not say nothing was found, and the failure is announced', async () => {
+    const failing: CommandSource = { id: 'records', label: 'Records', search: () => Promise.reject(new Error('503')) };
+    const el = await mount([failing]);
+    await open(el);
+    await wait(50);
+    expect(status(el)).toBe('');
+    const line = el.shadowRoot!.querySelector('.errors')!;
+    expect(line.getAttribute('role')).toBe('status');
+    expect(line.textContent!.trim()).toBe("Couldn't search Records");
+  });
+
+  it('a failure beside an empty source: the failure is what it reports, not «No matches»', async () => {
+    const failing: CommandSource = { id: 'records', label: 'Records', search: () => Promise.reject(new Error('503')) };
+    const el = await mount([failing, staticSource('screens', 'Screens', [])]);
+    await open(el);
+    await wait(50);
+    expect(status(el)).toBe('');
+    expect(el.shadowRoot!.querySelector('.errors')!.textContent!.trim()).toBe("Couldn't search Records");
+  });
+
   it('nothing found says so', async () => {
     const el = await mount([staticSource('screens', 'Screens', SCREENS)], 'debounce="0"');
     await open(el);

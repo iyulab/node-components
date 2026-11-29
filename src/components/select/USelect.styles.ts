@@ -301,10 +301,12 @@ export const styles = css`
   }
 
   /* 결과 0건 — 비어 있을 때는 자리를 차지하지 않는다(상태 영역은 늘 있어야 바뀐 문구가 읽힌다). */
-  .no-matches:empty {
+  .no-matches:empty,
+  .search-error:empty {
     display: none;
   }
-  .no-matches {
+  .no-matches,
+  .search-error {
     padding: var(--u-field-padding-block, 0.3em) var(--u-field-padding-inline, 0.6em);
     color: var(--u-txt-color-weak, #616161);
   }

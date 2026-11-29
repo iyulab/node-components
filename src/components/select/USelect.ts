@@ -46,6 +46,7 @@ import { setCustomState } from "../../utilities/customState.js";
  * @csspart popover - 옵션 목록이 표시되는 팝오버 요소
  * @csspart search-input - 검색 가능일 때 트리거 안의 검색 입력(콤보박스 자신)
  * @csspart no-matches - 검색어에 맞는 옵션이 없을 때의 «일치하는 항목 없음» 상태 줄
+ * @csspart search-error - `search-error` 의 문구를 보이는 상태 줄
  * 
  * @cssprop --u-select-display - 호스트의 display (기본값: inline-block). 폼/그리드 셀에서
  *   컨테이너 폭을 채우려면 `block`으로 지정한다.
@@ -117,6 +118,11 @@ export class USelect extends UFormControlElement<string | string[]> {
   @property({ type: Boolean, reflect: true }) clearable: boolean = false;
   /** 로딩 상태 표시 여부 */
   @property({ type: Boolean, reflect: true }) loading: boolean = false;
+  /**
+   * 원격 검색이 실패했을 때 팝업이 «일치하는 항목 없음» 대신 알릴 문구(상태 영역). 값이 있고 `loading` 이 아니면 검색어가
+   * 비어 있어도 보인다. `loading` 처럼 앱이 켜고 끈다 — 다음 `query-change` 에서 비운다.
+   */
+  @property({ type: String, attribute: 'search-error' }) searchError?: string;
   /** 최소 선택 개수 (다중 선택 시) */
   @property({ type: Number, attribute: 'min-count' }) minCount?: number;
   /** 최대 선택 개수 (다중 선택 시) */
@@ -199,8 +205,8 @@ export class USelect extends UFormControlElement<string | string[]> {
 
   protected willUpdate(changedProperties: PropertyValues): void {
     super.willUpdate(changedProperties);
-    // 거르는 주체가 바뀌거나 원격 검색이 끝나면(`loading` 해제) 지금 검색어를 다시 적용한다 — «0건» 알림도 함께.
-    if (changedProperties.has('filter') || changedProperties.has('loading')) this.applyFilter();
+    // 거르는 주체가 바뀌거나 원격 검색의 상태(`loading` · `searchError`)가 바뀌면 지금 검색어를 다시 적용한다 — «0건» 알림도 함께.
+    if (['filter', 'loading', 'searchError'].some(k => changedProperties.has(k))) this.applyFilter();
   }
 
   protected updated(changedProperties: PropertyValues): void {
@@ -315,6 +321,7 @@ export class USelect extends UFormControlElement<string | string[]> {
         offset="1"
       >
         <div class="no-matches" part="no-matches" role="status">${this.noMatches ? Locale.getValue('noMatches') : ''}</div>
+        <div class="search-error" part="search-error" role="status">${this.loading ? '' : this.searchError ?? ''}</div>
         <div class="listbox" role="listbox" id=${this.listboxId}
           aria-multiselectable=${ifDefined(this.multiple ? 'true' : undefined)}>
           <slot @slotchange=${this.handleSlotChange}></slot>
@@ -695,7 +702,7 @@ export class USelect extends UFormControlElement<string | string[]> {
           && !Locale.matchesSearch(option.value, query, options);
       }
     }
-    this.noMatches = !!this.query && !this.loading && !this.options.some((o) => !o.hidden);
+    this.noMatches = !!this.query && !this.loading && !this.searchError && !this.options.some((o) => !o.hidden);
     this.updateActiveOption();
   }
 

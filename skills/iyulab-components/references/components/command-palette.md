@@ -87,7 +87,7 @@ document.addEventListener('keydown', (e) => {
 | `listbox` | The result list |
 | `group-label` | A group heading |
 | `option` | One item |
-| `status` | The searching / no-results / source-error lines |
+| `status` | The searching / no-results / source-error lines. A source that failed is reported in a live region, and *No matches* is not said while one has |
 
 ## CSS Custom Properties
 
