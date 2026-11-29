@@ -6,6 +6,7 @@ import { UButton, type ButtonAppearance } from "../button/UButton.js";
 import { UIconButton } from "../icon-button/UIconButton.js";
 import { styles } from "./UButtonGroup.styles.js";
 import { enumeratedValues } from "../../utilities/enumerated.js";
+import { GroupDisabled } from "../../utilities/groupDisabled.js";
 
 /**
  * 여러 버튼을 묶어 그룹으로 표시하는 컴포넌트입니다.
@@ -44,12 +45,19 @@ export class UButtonGroup extends UElement {
     `;
   }
 
+  /** 묶음의 비활성이 버튼에 얹히되 버튼 자신의 `disabled` 는 지킨다. */
+  private readonly groupDisabled = new GroupDisabled<UButton | UIconButton>();
+  private members: Array<UButton | UIconButton> = [];
+
   private propagate(): void {
     const slot = this.shadowRoot?.querySelector('slot');
     const buttons = slot?.assignedElements({ flatten: true }).filter(
       (el): el is UButton | UIconButton => el instanceof UButton || el instanceof UIconButton
-    );
-    if (!buttons?.length) return;
+    ) ?? [];
+    // 묶음에서 빠진 버튼은 얹은 비활성을 거두고 자기 상태로 돌아간다.
+    for (const button of this.members) if (!buttons.includes(button)) this.groupDisabled.apply(button, false);
+    this.members = buttons;
+    if (!buttons.length) return;
 
     const appearance = this.appearance;
     const vertical = this.vertical;
@@ -59,7 +67,7 @@ export class UButtonGroup extends UElement {
 
     buttons.forEach((button, index) => {
       button.appearance = appearance;
-      button.disabled = this.disabled;
+      this.groupDisabled.apply(button, this.disabled);
 
       const radius = this.getRadius(index, lastIndex, vertical);
       const margin = (index > 0 && !isPlain) ? '-1px' : '';

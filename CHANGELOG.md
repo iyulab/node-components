@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- **A `u-select` that is enabled again lets its options be picked.** Options took the select's disabled state only when they
+  were collected, so a select first drawn disabled (a form locked while saving) left every option disabled after it was
+  unlocked — and an author's `<u-option disabled>` was overwritten with the select's state. Options now follow `disabled`
+  (and an ancestor `<fieldset disabled>`) as it changes, and return to their own `disabled`.
+- **`u-button-group` keeps a button's own `disabled`.** A `<u-button disabled>` inside an enabled group was enabled by the
+  group; a disabled group still blocks every button, and enabling it returns each to its own state.
+
 ## [3.4.1] - 2026-11-29
 
 ### Changed

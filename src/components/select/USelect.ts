@@ -16,6 +16,7 @@ import "../chip/UChip.js";
 import type { UChip } from "../chip/UChip.js";
 import { UOption } from "../option/UOption.js";
 import { UOptionGroup, collectOptions } from "../option-group/UOptionGroup.js";
+import { GroupDisabled } from "../../utilities/groupDisabled.js";
 // 부수효과 import — 이 모듈이 그리는 `<u-popover>` 을 등록한다(타입으로만 가져오면 빌드가 import 를 지운다 — 데코레이터 메타데이터가 우연히 붙잡고 있었다).
 import "../popover/UPopover.js";
 import type { UPopover } from "../popover/UPopover.js";
@@ -209,6 +210,9 @@ export class USelect extends UFormControlElement<string | string[]> {
       this.onChangeValue();
       this.syncSearchInput();
     }
+    if (['disabled', 'formDisabled'].some(k => changedProperties.has(k))) {
+      for (const option of this.options) this.groupDisabled.apply(option, this.effectivelyDisabled);
+    }
     // `open`은 `@state()`(비공개) — 공개 속성으로 반사하지 않고 `:state(open)`으로만
     // 노출한다. 팝오버가 열려 있을 때 트리거를 다르게 그리고 싶은 소비자는
     // `u-select:state(open)::part(container)` 형태로 훅을 건다.
@@ -386,6 +390,9 @@ export class USelect extends UFormControlElement<string | string[]> {
     (this.searchable ? this.searchInputEl : this.containerEl)?.blur();
   }
 
+  /** select 의 비활성이 옵션에 얹히되 옵션 자신의 `disabled` 는 지킨다. */
+  private readonly groupDisabled = new GroupDisabled<UOption>();
+
   private setup(options: UOption[]) {
     for (const option of options) {
       option.removeEventListener('click', this.handleOptionClick);
@@ -393,7 +400,7 @@ export class USelect extends UFormControlElement<string | string[]> {
       option.addEventListener('click', this.handleOptionClick);
       option.addEventListener('keydown', this.handleOptionKeydown);
       option.marker = this.multiple ? 'check' : undefined;
-      option.disabled = this.effectivelyDisabled;
+      this.groupDisabled.apply(option, this.effectivelyDisabled);
       option.selected = this.multiple 
         ? this.valueAsArray.includes(option.value) 
         : option.value === this.value;
@@ -439,8 +446,11 @@ export class USelect extends UFormControlElement<string | string[]> {
   private collectOptions(): void {
     const slot = this.renderRoot.querySelector<HTMLSlotElement>('.listbox slot');
     if (!slot) return;
-    this.cleanup(this.options);
+    const before = this.options;
+    this.cleanup(before);
     this.options = collectOptions(slot.assignedElements({ flatten: true }));
+    // 목록에서 빠진 옵션은 이 select 가 얹은 비활성을 거두고 자기 상태로 돌아간다.
+    for (const option of before) if (!this.options.includes(option)) this.groupDisabled.apply(option, false);
     this.setup(this.options);
     this.applyFilter();
   }
