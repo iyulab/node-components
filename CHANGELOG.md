@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **The Korean loading label is «불러오는 중»** (was «로딩 중») — the name an unlabelled spinner or progress indicator
+  takes in a `ko` page, matching the other packages' wording. A `ko` table registered by the app still wins.
+
 ### Fixed
 
 - **A selected radio shows its dot in forced-colors mode** (Windows high contrast). The dot was painted as a background,

@@ -70,7 +70,7 @@ describe('progress', () => {
     expect((await nodes('progressbar'))[0]?.name).toBe('Saving changes');
     Locale.set('ko');
     await mount('<u-spinner></u-spinner>');
-    expect((await nodes('progressbar'))[0]?.name).toBe('로딩 중');
+    expect((await nodes('progressbar'))[0]?.name).toBe('불러오는 중');
   });
 
   it('a spinner\'s visible text is read once — as the name, not again as text', async () => {

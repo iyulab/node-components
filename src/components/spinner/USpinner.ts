@@ -54,7 +54,7 @@ export class USpinner extends UElement {
     this.nameFrom('');
   }
 
-  /** 이름으로 쓰는 보이는 글자(없으면 로케일의 «로딩 중»). */
+  /** 이름으로 쓰는 보이는 글자(없으면 로케일의 «불러오는 중»). */
   private slotText = '';
 
   private nameFrom(text: string): void {
