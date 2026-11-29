@@ -30,6 +30,11 @@ export const styles = css`
   :host([open]) {
     transform: scale(1);
   }
+  /* 비대화형 도움말은 글이라 클릭을 먹지 않는다 — 초점으로 열린 도움말은 초점이 남은 동안 떠 있어 밑의 컨트롤을
+     가렸다. 포인터는 앵커를 떠나는 순간 도움말을 닫으므로 포인터를 받아 얻는 것도 없다. */
+  :host(:not([interactive])) {
+    pointer-events: none;
+  }
 
   /* 툴팁을 offset만큼 감싸는 보이지 않는 영역 */
   :host([interactive])::before {

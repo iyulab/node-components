@@ -13,6 +13,9 @@
 
 ### Fixed
 
+- **An open tooltip no longer swallows clicks meant for what it covers.** A tooltip opened by keyboard focus stays while
+  the focus does, and took the first click on the control under it. A tooltip that is not `interactive` now lets pointer
+  events through.
 - **`u-command-palette` no longer says *No matches* when a search failed.** A source that failed was reported only visually
   while the status line announced that nothing was found. The failure lines are now a live region, and *No matches* is not
   said while any source has failed.
