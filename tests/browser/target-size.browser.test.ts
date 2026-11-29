@@ -738,6 +738,11 @@ const FIXTURES: Record<string, Fixture | Fixture[]> = {
     html: '<u-chip removable>tag</u-chip>',
     targets: () => parts(document.querySelector('u-chip')!, 'remove'),
   },
+  // 이름 링크(`href`)는 글 속 링크라 타깃 크기의 대상이 아니다 — 지우기만 잰다.
+  'u-file-item': {
+    html: '<u-file-item name="report.pdf" size="10" removable></u-file-item>',
+    targets: () => parts(document.querySelector('u-file-item')!, 'remove'),
+  },
   // ⚠`open` 이어야 닫기 버튼이 화면에 있다 — 종전 픽스처는 닫힌 대화상자를 띄워 **보이지 않는 버튼의 박스**를 재고 통과했다
   //   (hit-test 축이 찾았다: 중심을 누르면 `body` 가 받았다).
   'u-dialog': {
@@ -1000,7 +1005,7 @@ describe('WCAG 2.2 SC 2.5.8 — 타깃 크기(최소) 게이트', () => {
       //   그때 이 줄을 함께 고치는 것이 그 작업의 완료 신호다.
       expect(
         `판정 ${judged}(${states}상태) · 미판정 ${unjudged.length}(${unjudged.join(' ')}) · 대상아님 ${NOT_A_TARGET.size}`,
-      ).toBe('판정 29(55상태) · 미판정 0() · 대상아님 25');
+      ).toBe('판정 30(56상태) · 미판정 0() · 대상아님 25');
     });
   });
 
