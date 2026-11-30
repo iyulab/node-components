@@ -65,4 +65,9 @@ export const styles = css`
     --btn-padding-block: 0px;
     --btn-padding-inline: 0px;
   }
+  /* 받는 영역의 하한 — 단추 자신의 여백이 아니라 이 값이 24px 를 지킨다(SC 2.5.8). 호스트 하한 토큰은 건드리지 않아 더 큰 값은 그대로 이긴다. */
+  .remove::part(button) {
+    min-inline-size: 24px;
+    min-block-size: 24px;
+  }
 `;

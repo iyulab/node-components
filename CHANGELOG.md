@@ -13,6 +13,14 @@
   `step`, `step-skip` and `finish` (`completed` · `dismissed` · `cancelled`). Words come from the locale table (14 languages).
   Scripts per screen, practice data and remembering that a user finished stay with the app.
 
+### Fixed
+
+- **A lone `u-icon-button` is the square its documentation describes.** Its own padding and the padding of the button
+  inside it added up, so it measured 78 × 68 px at the default density — wider than tall, and taller than a text
+  button beside it (37 px). It is now a square of a text button's height (37 × 37 px at the default density, 32 and 47 at
+  12 px and 18 px), the glyph unchanged. An app that sizes the button with `font-size` on it still scales it; one that
+  laid out around the old width sees it shrink. `--btn-padding-inline` set on the button still wins.
+
 ## [3.5.0] - 2026-11-30
 
 ### Added
