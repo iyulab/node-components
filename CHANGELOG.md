@@ -1,5 +1,18 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **`u-tour`, a guided tour for a screen.** One target at a time is lit — the page around it is dimmed, the target stays
+  clickable — with an instruction card beside it. A step is `{ target?, title?, content?, placement?, padding?, timeout?, advance? }`
+  and moves on when the user presses «Next», clicks the target (`advance: 'click'`), an app condition becomes true
+  (`advance: () => boolean`) or an element appears or goes away (`advance: { appears } / { gone }`). A target that is not
+  shown is waited for (`timeout`, default 3 s) and the step is skipped (`step-skip`) if it never appears. The tour sits above
+  open dialogs and drawers, follows scrolling, keeps focus on the card and the lit target, ends on Esc, and reports
+  `step`, `step-skip` and `finish` (`completed` · `dismissed` · `cancelled`). Words come from the locale table (14 languages).
+  Scripts per screen, practice data and remembering that a user finished stay with the app.
+
 ## [3.5.0] - 2026-11-30
 
 ### Added

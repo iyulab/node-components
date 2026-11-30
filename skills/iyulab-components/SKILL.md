@@ -107,6 +107,7 @@ set on the host yourself always wins and is never overwritten.
 - [`u-command-palette`](./references/components/command-palette.md) — Find-anything dialog (Ctrl/⌘ K style): a search field over results grouped by source, async sources with cancellation
 - [`u-popover`](./references/components/popover.md) — Anchored floating panel with flexible trigger/dismiss policies
 - [`u-tooltip`](./references/components/tooltip.md) — Hover/focus tooltip anchored to a target element
+- [`u-tour`](./references/components/tour.md) — Guided tour: lights one target at a time with an instruction card; steps advance on «Next», a click on the target or an app condition
 
 ### Navigation
 
