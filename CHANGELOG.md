@@ -15,6 +15,7 @@
 
 ### Fixed
 
+- **A tooltip can be read with the pointer (WCAG 1.4.13).** A tooltip that is not `interactive` closed the moment the pointer left its anchor, so the pointer could not be moved onto it to read it. It now stays open while the pointer is over the anchor or the tooltip, or between them, and closes when the pointer leaves that area, leaves the window or presses Escape. It still lets the pointer through, so a click goes to the control underneath. Touch and `tracking` tooltips close as before.
 - **A lone `u-icon-button` is the square its documentation describes.** Its own padding and the padding of the button
   inside it added up, so it measured 78 × 68 px at the default density — wider than tall, and taller than a text
   button beside it (37 px). It is now a square of a text button's height (37 × 37 px at the default density, 32 and 47 at

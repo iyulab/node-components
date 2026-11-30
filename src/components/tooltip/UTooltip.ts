@@ -181,8 +181,56 @@ export class UTooltip extends UFloatingElement {
       }
     }
 
+    // 포인터가 앵커를 떠났다고 곧바로 닫지 않는다 — 도움말 위로 옮겨 읽을 수 있어야 한다(WCAG 1.4.13 «hoverable»).
+    // 비대화형 도움말은 포인터를 통과시키므로(아래 컨트롤의 클릭을 먹지 않게) 도움말 «위에 있는가» 를 이벤트가 아니라
+    // 좌표로 본다. 터치와 마우스 커서를 따라가는 도움말에는 옮겨 갈 자리가 없다.
+    if (!this.interactive && !this.tracking && event instanceof PointerEvent && event.pointerType !== 'touch'
+        && event.type === 'pointerleave' && this.targetEl instanceof Element) {
+      this.holdWhilePointerBetween(this.targetEl);
+      return;
+    }
+
     this.hide();
   };
+
+  private bridge?: AbortController;
+
+  /**
+   * 포인터가 앵커와 도움말 «사이와 위» 에 머무는 동안 열어 둔다 — 두 상자를 감싸는 영역을 벗어나면 닫는다. 포인터가 창을
+   * 떠나거나 창이 초점을 잃어도 닫는다. 앵커에 다시 들어오면 `show()` 가 이 보류를 거둔다.
+   */
+  private holdWhilePointerBetween(anchor: Element): void {
+    this.releaseBridge();
+    const control = new AbortController();
+    this.bridge = control;
+    const { signal } = control;
+    const close = () => { this.releaseBridge(); this.hide(); };
+    const inside = (x: number, y: number): boolean => {
+      const a = anchor.getBoundingClientRect();
+      const t = (this.shadowRoot?.querySelector('.base') ?? this).getBoundingClientRect();
+      if (t.width === 0 && t.height === 0) return false;
+      return x >= Math.min(a.left, t.left) && x <= Math.max(a.right, t.right)
+        && y >= Math.min(a.top, t.top) && y <= Math.max(a.bottom, t.bottom);
+    };
+    document.addEventListener('pointermove', (e) => { if (!inside(e.clientX, e.clientY)) close(); }, { signal });
+    document.documentElement.addEventListener('pointerleave', close, { signal });
+    window.addEventListener('blur', close, { signal });
+  }
+
+  private releaseBridge(): void {
+    this.bridge?.abort();
+    this.bridge = undefined;
+  }
+
+  override async show(target: Parameters<UFloatingElement['show']>[0]): Promise<boolean> {
+    this.releaseBridge();
+    return super.show(target);
+  }
+
+  override async hide(): Promise<boolean> {
+    this.releaseBridge();
+    return super.hide();
+  }
 
   private handleAnchorPointerMove = (event: PointerEvent) => {
     if (!this.tracking || !this.open) return;
