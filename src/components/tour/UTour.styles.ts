@@ -94,6 +94,16 @@ export const styles = css`
     overflow-wrap: anywhere;
   }
 
+  /* «다음» 을 막는 이유 — 알림 영역이라 이유가 없을 때도 자리(상자)는 있되 높이를 차지하지 않는다. */
+  .needs {
+    color: var(--u-txt-color-weak, #616161);
+    font-size: 0.9em;
+    overflow-wrap: anywhere;
+  }
+  .needs:empty {
+    display: none;
+  }
+
   .footer {
     display: flex;
     flex-wrap: wrap;

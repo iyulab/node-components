@@ -21,7 +21,7 @@ import { UDialog } from '@iyulab/components/react';
 
 `detail` 열이 `unknown` 이면: 표준 DOM 이벤트 이름(`change`·`input`·`copy` …)은 그 DOM 타입(`HTMLElementEventMap[이름]` — `Event`·`ClipboardEvent` 등, `detail` 없음), 그 밖의 이름은 `CustomEvent`(detail 타입 미지정)로 노출된다.
 
-**컴포넌트 33개 · 이벤트 54개**
+**컴포넌트 33개 · 이벤트 55개**
 
 ## `<u-alert>`
 
@@ -224,7 +224,8 @@ import { UDialog } from '@iyulab/components/react';
 | React prop | 이벤트 | detail | 설명 |
 |---|---|---|---|
 | `onStep` | `step` | `UTourStepDetail` | 단계가 보였다(대상이 있는 단계는 대상이 보인 뒤). `detail: { index, step }` |
-| `onStepSkip` | `step-skip` | `UTourStepDetail` | 대상이 끝내 보이지 않아 단계를 건너뛰었다. `detail: { index, step }` |
+| `onStepSkip` | `step-skip` | `UTourStepDetail` | 대상이 끝내 보이지 않거나 `skip` 조건이 참이라 단계를 건너뛰었다. `detail: { index, step }` |
+| `onStepMissing` | `step-missing` | `UTourStepDetail` | 대상이 끝내 보이지 않아 `missing` 안내를 보였다(건너뛰지 않았다). `detail: { index, step }` |
 | `onFinish` | `finish` | `UTourFinishDetail` | 둘러보기가 끝났다. `detail: { reason, index }` — reason 은 completed(끝까지 함) · dismissed(사용자가 닫음) · cancelled(코드가 끝냄) |
 
 ## `<u-tree>`

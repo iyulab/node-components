@@ -37,10 +37,32 @@ export interface TourStep {
   placement?: Placement;
   /** 강조 상자가 대상보다 바깥으로 나오는 여유(px). 기본 6. */
   padding?: number;
-  /** 대상이 보이기를 기다리는 시간(ms). 기본 3000 — 지나면 `step-skip` 을 내고 건너뛴다. `0` 이면 기다리지 않는다. */
+  /**
+   * 대상이 보이기를 기다리는 시간(ms). 기본 3000 — 지나면 `step-skip` 을 내고 건너뛴다(`missing` 이 있으면 건너뛰지 않고 그 안내를 보인다).
+   * `0` 이면 기다리지 않는다.
+   */
   timeout?: number;
   /** 단계가 넘어가는 조건. 기본 `'next'`. */
   advance?: TourAdvance;
+  /**
+   * «다음» · «끝내기» 를 누를 수 있는가 — 거짓인 동안 그 단추가 꺼진다. `advance` 의 함수 조건과 다르다: 그것은 처음 참이 되는 순간
+   * 넘어가지만, 이것은 사용자가 여러 칸을 채우고 스스로 «다음» 을 누르게 한다. «다음» 이 있는 단계(`advance` 기본값)에만 쓰인다.
+   * 입력 · 변경 · DOM 변화와 250ms 주기로 다시 보고, 앱 상태가 바뀐 곳에서는 `check()` 를 부른다. 던지면 거짓으로 본다.
+   */
+  ready?: () => boolean;
+  /** `ready` 가 거짓인 동안 카드에 보이는 이유(글자 또는 Lit 렌더 값) — 보조기술에는 알림으로 읽힌다. 예: «출장 목적과 기간을 넣어 주세요». */
+  needs?: unknown;
+  /**
+   * 단계에 **들어올 때** 한 번 본다 — 참이면 대상이 화면에 있어도 기다림 없이 건너뛴다(`step-skip`). 이미 된 단계를 넘기는 데 쓴다.
+   * 가던 방향으로 건너뛴다. 던지면 거짓으로 본다.
+   */
+  skip?: () => boolean;
+  /**
+   * 대상이 끝내 보이지 않을 때 건너뛰는 대신 보이는 안내(글자 또는 Lit 렌더 값) — 카드가 내용 자리에 이것을 보이고 «다음» 은 사라지며
+   * «이전» · «둘러보기 종료» 는 남는다(`step-missing`). 대상이 다시 보이면 그 단계가 이어진다. 없으면 종전대로 건너뛴다.
+   * 예: «창이 닫혔습니다 — "이전" 으로 돌아가세요».
+   */
+  missing?: unknown;
 }
 
 /** `finish` 의 사유 — 끝까지 했다 · 사용자가 Esc 나 종료로 닫았다 · 코드가(또는 요소가 사라져) 끝냈다. */
@@ -86,6 +108,11 @@ function find(selector: string): Element | null {
   }
 }
 
+/** 앱이 준 조건 함수를 부른다 — 던지면 `fallback`. */
+function safely(fn: () => boolean, fallback: boolean): boolean {
+  try { return Boolean(fn()); } catch { return fallback; }
+}
+
 function deepActiveElement(): HTMLElement | null {
   let el: Element | null = document.activeElement;
   while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
@@ -114,7 +141,10 @@ function deepActiveElement(): HTMLElement | null {
  * @csspart next - «다음» · «끝내기» 단추
  *
  * @event step - 단계가 보였다(대상이 있는 단계는 대상이 보인 뒤). `detail: { index, step }`
- * @event step-skip - 대상이 끝내 보이지 않아 단계를 건너뛰었다. `detail: { index, step }`
+ * @event step-skip - 대상이 끝내 보이지 않거나 `skip` 조건이 참이라 단계를 건너뛰었다. `detail: { index, step }`
+ * @event step-missing - 대상이 끝내 보이지 않아 `missing` 안내를 보였다(건너뛰지 않았다). `detail: { index, step }`
+ *
+ * @csspart needs - `ready` 가 거짓인 동안 «다음» 을 막는 이유(알림 영역 — 이유가 없으면 비어 있다)
  * @event finish - 둘러보기가 끝났다. `detail: { reason, index }` — reason 은 completed(끝까지 함) · dismissed(사용자가 닫음) · cancelled(코드가 끝냄)
  */
 @customElement('u-tour')
@@ -155,6 +185,10 @@ export class UTour extends UElement {
   private restoreFocus: HTMLElement | null = null;
 
   @state() private announcement = '';
+  /** `ready` 가 거짓인가 — «다음» 이 꺼지고 `needs` 가 보인다. */
+  @state() private blocked = false;
+  /** 대상이 끝내 안 보여 `missing` 안내를 보이는 중인가. */
+  @state() private missingActive = false;
 
   private get step(): TourStep | undefined {
     return this.steps[this.shownIndex];
@@ -257,8 +291,13 @@ export class UTour extends UElement {
     this.stepAnnounced = false;
     this.advancing = false;
     this.targetEl = null;
-    // 이 단계가 보이는 순간부터 조건을 본다 — 조건이 함수 · 선택자면 안전망 주기를 건다.
-    if (this.advanceKind === 'condition') this.pollTimer = window.setInterval(this.schedule, POLL_MS);
+    this.blocked = false;
+    this.missingActive = false;
+    const step = this.step;
+    // 들어올 때 한 번 — 이미 된 단계는 대상이 있어도 기다림 없이 가던 방향으로 건너뛴다.
+    if (step?.skip && safely(step.skip, false)) { this.skip(); return; }
+    // 이 단계가 보이는 순간부터 조건을 본다 — 조건이 함수 · 선택자면(또 «다음» 을 `ready` 가 막으면) 안전망 주기를 건다.
+    if (this.advanceKind === 'condition' || step?.ready) this.pollTimer = window.setInterval(this.schedule, POLL_MS);
     OverlayManager.openLayer(this, () => this.end('dismissed')); // 단계가 연 대화상자보다 위로 — Esc 는 이 층이 먼저 받는다.
     this.requestUpdate();
     this.evaluate();
@@ -312,6 +351,7 @@ export class UTour extends UElement {
   private evaluate(): void {
     const step = this.step;
     if (!this.running || !step || this.advancing) return;
+    this.blocked = step.ready ? !safely(step.ready, false) : false;
     if (this.conditionMet(step)) {
       this.advancing = true;
       const token = this.token;
@@ -320,16 +360,32 @@ export class UTour extends UElement {
     }
     const target = this.resolveTarget(step);
     if (step.target !== undefined && !target) {
+      if (this.missingActive) return; // 안내를 보이는 중 — 대상이 돌아오는지만 계속 본다.
       if (this.shown) this.hideForWait();
       if (this.waitTimer === undefined) {
         const token = this.token;
-        this.waitTimer = window.setTimeout(() => { if (token === this.token) this.skip(); }, step.timeout ?? DEFAULT_TIMEOUT);
+        this.waitTimer = window.setTimeout(() => {
+          if (token !== this.token) return;
+          if (step.missing !== undefined) this.showMissing();
+          else this.skip();
+        }, step.timeout ?? DEFAULT_TIMEOUT);
         if (this.pollTimer === undefined) this.pollTimer = window.setInterval(this.schedule, POLL_MS);
       }
       return;
     }
     if (this.waitTimer !== undefined) { window.clearTimeout(this.waitTimer); this.waitTimer = undefined; }
+    if (this.missingActive) { this.missingActive = false; this.stepAnnounced = false; } // 대상이 돌아왔다 — 단계를 다시 알린다.
     if (!this.shown || this.targetEl !== target) void this.show(target);
+  }
+
+  /** 대상이 끝내 안 보였다 — 건너뛰지 않고 대상 없는 카드에 `missing` 안내를 보인다. */
+  private showMissing(): void {
+    const index = this.shownIndex;
+    const step = this.step;
+    if (!step) return;
+    this.missingActive = true;
+    this.fire<UTourStepDetail>('step-missing', { detail: { index, step }, cancelable: false });
+    void this.show(null);
   }
 
   private conditionMet(step: TourStep): boolean {
@@ -399,11 +455,13 @@ export class UTour extends UElement {
     const step = this.step;
     if (!step) return;
     if (!this.stepAnnounced) {
-      this.stepAnnounced = true;
+      // 대상이 없어 안내를 보이는 동안은 «단계가 보였다» 가 아니다 — 대상이 돌아와 단계가 보일 때 `step` 을 낸다.
+      const missing = this.missingActive;
+      if (!missing) this.stepAnnounced = true;
       const body = this.renderRoot.querySelector('.body')?.textContent?.trim() ?? '';
       const position = Locale.getValue('tourStepOf', { n: this.shownIndex + 1, total: this.steps.length });
       this.announcement = body ? `${position}. ${body}` : position;
-      this.fire<UTourStepDetail>('step', { detail: { index: this.shownIndex, step }, cancelable: false });
+      if (!missing) this.fire<UTourStepDetail>('step', { detail: { index: this.shownIndex, step }, cancelable: false });
     }
   }
 
@@ -525,6 +583,7 @@ export class UTour extends UElement {
     const total = this.steps.length;
     const last = this.shownIndex === total - 1;
     const manual = this.advanceKind === 'next';
+    const missing = this.missingActive;
     const title = step.title?.trim();
     return html`<div class="layer" part="layer" style=${`z-index: ${OverlayManager.tourZIndex}`} ?hidden=${!this.shown}>
       ${SIDES.map((side) => html`<div class="scrim" part="scrim" data-side=${side}></div>`)}
@@ -534,11 +593,12 @@ export class UTour extends UElement {
         aria-labelledby=${title ? 'title' : nothing}>
         <div class="progress" part="progress" aria-hidden="true">${this.shownIndex + 1} / ${total}</div>
         ${title ? html`<div class="title" part="title" id="title">${title}</div>` : nothing}
-        <div class="body" part="body">${step.content}</div>
+        <div class="body" part="body">${missing ? step.missing : step.content}</div>
+        ${step.needs === undefined ? nothing : html`<div class="needs" part="needs" role="status">${this.blocked && !missing ? step.needs : nothing}</div>`}
         <div class="footer" part="footer">
-          ${last && manual ? nothing : html`<u-button class="end" part="end" size="sm" appearance="plain" ${delegate('click', this.onEnd)}>${Locale.getValue('tourEnd')}</u-button>`}
+          ${last && manual && !missing ? nothing : html`<u-button class="end" part="end" size="sm" appearance="plain" ${delegate('click', this.onEnd)}>${Locale.getValue('tourEnd')}</u-button>`}
           ${this.shownIndex > 0 ? html`<u-button class="previous" part="previous" size="sm" appearance="outlined" ${delegate('click', this.onPrevious)}>${Locale.getValue('tourPrevious')}</u-button>` : nothing}
-          ${manual ? html`<u-button class="next" part="next" size="sm" ${delegate('click', this.onNext)}>${Locale.getValue(last ? 'tourFinish' : 'tourNext')}</u-button>` : nothing}
+          ${manual && !missing ? html`<u-button class="next" part="next" size="sm" ?disabled=${this.blocked} ${delegate('click', this.onNext)}>${Locale.getValue(last ? 'tourFinish' : 'tourNext')}</u-button>` : nothing}
         </div>
       </div>
       <div class="live" aria-live="polite" aria-atomic="true">${this.announcement}</div>
@@ -550,8 +610,10 @@ export class UTour extends UElement {
 export interface UTourEventMap {
   /** 단계가 보였다. */
   'step': CustomEvent<UTourStepDetail>;
-  /** 대상이 끝내 보이지 않아 단계를 건너뛰었다. */
+  /** 대상이 끝내 보이지 않거나 `skip` 조건이 참이라 단계를 건너뛰었다. */
   'step-skip': CustomEvent<UTourStepDetail>;
+  /** 대상이 끝내 보이지 않아 `missing` 안내를 보였다. */
+  'step-missing': CustomEvent<UTourStepDetail>;
   /** 둘러보기가 끝났다. */
   'finish': CustomEvent<UTourFinishDetail>;
 }

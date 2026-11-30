@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { html } from 'lit';
 import { userEvent } from 'vitest/browser';
 import '../../src/index.js';
 import type { UTour, TourStep, UTourFinishDetail } from '../../src/components/tour/UTour.js';
@@ -258,6 +259,142 @@ describe('u-tour — 대상이 없을 때', () => {
     await expect.poll(() => inner(tour, '.layer').hidden).toBe(false);
     expect(hit(q('#t'))).toBe(q('#t'));
     expect(rec.steps).toEqual([0]); // 같은 단계를 다시 알리지 않는다
+  });
+});
+
+describe('u-tour — 입력을 채워 가며 배우는 단계(ready · skip · missing)', () => {
+  const FORM = PAGE + '<input id="name" aria-label="Name">';
+
+  it('🔴ready 가 거짓이면 «다음» 이 꺼지고 이유가 보이며, 참이 돼도 스스로 넘어가지 않는다(advance 함수와 다르다)', async () => {
+    const { tour, rec } = await mount(FORM, [
+      { target: '#name', title: 'Name', content: 'Type a name', ready: () => q<HTMLInputElement>('#name').value.length > 0, needs: 'Fill in the name first' },
+      { target: '#b', content: 'two' },
+    ]);
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    expect(inner(tour, '.next').hasAttribute('disabled')).toBe(true);
+    const needs = inner(tour, '.needs');
+    expect(needs.getAttribute('role')).toBe('status');
+    expect(needs.textContent!.trim()).toBe('Fill in the name first');
+
+    await userEvent.fill(q('#name'), 'Kim');
+    await expect.poll(() => inner(tour, '.next').hasAttribute('disabled')).toBe(false);
+    expect(inner(tour, '.needs').textContent!.trim()).toBe('');
+    await settle();
+    expect(tour.index).toBe(0); // 조건이 참이 됐어도 사용자가 «다음» 을 누를 때까지 머문다
+    expect(rec.steps).toEqual([0]);
+
+    await userEvent.click(inner(tour, '.next'));
+    await expect.poll(() => rec.steps).toEqual([0, 1]);
+  });
+
+  it('ready 를 값 없이(주기 확인) 바꿔도 따라가고, 던지면 거짓으로 본다', async () => {
+    let ok = false;
+    const { tour, rec } = await mount(PAGE, [{ target: '#a', content: 'x', ready: () => ok }, { target: '#b', content: 'y', ready: () => { throw new Error('boom'); } }]);
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    expect(inner(tour, '.next').hasAttribute('disabled')).toBe(true);
+    ok = true; // check() 를 부르지 않는다 — 250ms 주기가 본다
+    await expect.poll(() => inner(tour, '.next').hasAttribute('disabled'), { timeout: 3000 }).toBe(false);
+    await userEvent.click(inner(tour, '.next'));
+    await expect.poll(() => rec.steps).toEqual([0, 1]);
+    expect(inner(tour, '.next').hasAttribute('disabled')).toBe(true);
+  });
+
+  it('🔴skip 이 참이면 대상이 화면에 있어도 기다림 없이 건너뛰고 step-skip 을 낸다 · 되돌아갈 때는 가던 방향으로', async () => {
+    const { tour, rec } = await mount(PAGE, [
+      { target: '#a', content: 'one' },
+      { target: '#b', content: 'already done', skip: () => true },
+      { target: '#c', content: 'three' },
+    ]);
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    await userEvent.click(inner(tour, '.next'));
+    await expect.poll(() => rec.steps).toEqual([0, 2]);
+    expect(rec.skips).toEqual([1]);
+    expect(tour.index).toBe(2);
+
+    await userEvent.click(inner(tour, '.previous')); // 1 은 건너뛰고 0 으로
+    await expect.poll(() => rec.steps).toEqual([0, 2, 0]);
+    expect(rec.skips).toEqual([1, 1]);
+  });
+
+  it('skip 은 들어올 때 한 번만 본다 — 단계에 머무는 동안 참이 돼도 쫓겨나지 않는다', async () => {
+    let done = false;
+    const { tour, rec } = await mount(PAGE, [{ target: '#a', content: 'one', skip: () => done }, { target: '#b', content: 'two' }]);
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    done = true;
+    tour.check();
+    await settle();
+    expect(tour.index).toBe(0);
+    expect(rec.skips).toEqual([]);
+  });
+
+  it('🔴missing 이 있으면 대상이 끝내 없어도 건너뛰지 않고 안내를 보이며(다음 없음 · 이전 있음), 대상이 돌아오면 단계가 이어진다', async () => {
+    const { tour, rec } = await mount(PAGE, [
+      { target: '#a', content: 'one' },
+      { target: '#gone', title: 'Inside', content: 'Press Save in the window', missing: 'The window closed — go back with Previous', timeout: 150 },
+      { target: '#c', content: 'three' },
+    ]);
+    const missing: number[] = [];
+    tour.addEventListener('step-missing', (e) => missing.push(e.detail.index));
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    await userEvent.click(inner(tour, '.next'));
+    await expect.poll(() => missing).toEqual([1]);
+
+    expect(inner(tour, '.layer').hidden).toBe(false);
+    expect(inner(tour, '.body').textContent!.trim()).toBe('The window closed — go back with Previous');
+    expect(tour.shadowRoot!.querySelector('.next')).toBeNull();
+    expect(tour.shadowRoot!.querySelector('.previous')).not.toBeNull();
+    expect(tour.shadowRoot!.querySelector('.end')).not.toBeNull();
+    await settle();
+    await settle();
+    expect(tour.index).toBe(1); // 건너뛰지 않았다 — 한참 뒤에도 그 자리다
+    expect(rec.skips).toEqual([]);
+    expect(rec.steps).toEqual([0]); // «단계가 보였다» 가 아니다
+
+    const gone = document.createElement('button');
+    gone.id = 'gone';
+    gone.textContent = 'Gone';
+    document.body.prepend(gone);
+    await expect.poll(() => rec.steps).toEqual([0, 1]);
+    expect(inner(tour, '.body').textContent!.trim()).toBe('Press Save in the window');
+    expect(tour.shadowRoot!.querySelector('.next')).not.toBeNull();
+    expect(hit(gone)).toBe(gone);
+  });
+
+  it('missing 안내에서 «이전» 은 앞 단계로 간다', async () => {
+    const { tour, rec } = await mount(PAGE, [
+      { target: '#a', content: 'one' },
+      { target: '#gone', content: 'x', missing: 'closed', timeout: 100 },
+    ]);
+    const missing: number[] = [];
+    tour.addEventListener('step-missing', (e) => missing.push(e.detail.index));
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    await userEvent.click(inner(tour, '.next'));
+    await expect.poll(() => missing).toEqual([1]);
+    await userEvent.click(inner(tour, '.previous'));
+    await expect.poll(() => rec.steps).toEqual([0, 0]);
+    expect(tour.index).toBe(0);
+  });
+
+  it('🔴카드 안 보조 단추(content 의 Lit 단추)가 Tab 순환에 든다', async () => {
+    const { tour, rec } = await mount(FORM, [{ target: '#name', content: html`Practice: <button id="helper" type="button">Fill a sample</button>` }]);
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    await expect.poll(() => deep()).toBe(inner(tour, '.card'));
+    const helper = inner(tour, '#helper');
+    const seen = new Set<Element | null>();
+    for (let i = 0; i < 6; i++) {
+      await userEvent.tab();
+      seen.add(deep());
+    }
+    expect(seen.has(helper)).toBe(true);
+    expect(seen.has(q('#name'))).toBe(true);
+    expect([...seen].every((el) => el === q('#name') || within(tour, el))).toBe(true); // 밖으로 나가지 않는다
   });
 });
 

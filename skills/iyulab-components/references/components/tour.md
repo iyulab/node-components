@@ -44,6 +44,10 @@ tour.start();
 | `padding` | `number` | `6` | Space between the target and the highlight, in px |
 | `timeout` | `number` | `3000` | How long to wait for a target to be shown, in ms (`0` = do not wait) |
 | `advance` | see below | `'next'` | What moves the tour on |
+| `ready` | `() => boolean` | — | Whether «Next» / «Finish» can be pressed — while it returns `false` that button is disabled. For a step where the user fills several things and then presses «Next» themselves (unlike an `advance` function, which moves on the moment it turns true). Only meaningful for `advance: 'next'`. A throwing function counts as `false` |
+| `needs` | `string \| TemplateResult` | — | The reason shown on the card (and read out as a status) while `ready` is `false` — «Enter the purpose and dates first» |
+| `skip` | `() => boolean` | — | Looked at **once, when the step is entered**: if `true` the step is skipped at once even though its target is on screen (`step-skip`), in the direction of travel. For a step that is already done. A throwing function counts as `false` |
+| `missing` | `string \| TemplateResult` | — | What to show when the target never appears, **instead of skipping**: the card keeps this text in place of `content`, «Next» goes away and «Previous» / «End tour» stay (`step-missing`). If the target comes back the step carries on. Without `missing` the step is skipped |
 
 `advance`:
 
@@ -61,6 +65,14 @@ A step whose `advance` is not `'next'` has no «Next» button — the user is me
 the tour waits up to `timeout` — a dialog may be opening — and lights the target when it appears. If it never does, the tour emits
 `step-skip` and goes to the next step (the previous one when going back). A target that goes away in the middle of a step is waited
 for the same way. An `advance` condition that becomes true wins over waiting.
+
+**Do not skip, tell the user instead.** A step that lives inside something the user can close (a dialog) should not run on through the
+rest of that dialog's steps when it is closed. Give it a `missing` text — «The window closed — go back with Previous» — and the tour
+stays on that step with the guidance instead of skipping (`step-missing`; `step` is only emitted once the target is shown).
+
+**Practice steps.** For «fill it in, then continue» steps use `ready` + `needs` (the user presses «Next» when the condition holds),
+and `skip` for a step the user has already done (a document that already exists). Buttons you put in `content` (a «fill sample
+values» helper) are inside the card, so Tab reaches them.
 
 ## Properties
 
@@ -86,7 +98,8 @@ for the same way. An `advance` condition that becomes true wins over waiting.
 | Event | Cancelable | Detail | Description |
 |-------|------------|--------|-------------|
 | `step` | — | `{ index, step }` | A step is shown (for a step with a target: once the target is shown). Emitted once per step, not again when a target comes back |
-| `step-skip` | — | `{ index, step }` | The target never appeared and the step was skipped |
+| `step-skip` | — | `{ index, step }` | The step was skipped — its target never appeared, or its `skip` condition was true |
+| `step-missing` | — | `{ index, step }` | The target never appeared and the step shows its `missing` guidance (it was not skipped) |
 | `finish` | — | `{ reason, index }` | The tour ended. `reason`: `completed` (last step done), `dismissed` (the user pressed «End tour» or Esc), `cancelled` (`cancel()`, `open = false`, removal) |
 
 ## Layering, keyboard and assistive technology
@@ -112,6 +125,7 @@ for the same way. An `advance` condition that becomes true wins over waiting.
 | `progress` | The «N / M» text |
 | `title` | Card heading |
 | `body` | Card text |
+| `needs` | The reason «Next» is disabled (a status region — empty when `ready` is true) |
 | `footer` | Button row |
 | `end` | The «End tour» button |
 | `previous` | The «Previous» button |
