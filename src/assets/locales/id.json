@@ -83,5 +83,11 @@
   "nextPage": "Halaman berikutnya",
   "pageN": "Halaman {n}",
   "rowsPerPage": "Baris per halaman",
-  "rangeOfTotal": "{start}–{end} dari {total}"
+  "rangeOfTotal": "{start}–{end} dari {total}",
+  "tour": "Tur terpandu",
+  "tourStepOf": "Langkah {n} dari {total}",
+  "tourPrevious": "Sebelumnya",
+  "tourNext": "Berikutnya",
+  "tourFinish": "Selesai",
+  "tourEnd": "Akhiri tur"
 }

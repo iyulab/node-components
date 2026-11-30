@@ -50,6 +50,14 @@ export class OverlayManager {
   public static get notificationZIndex(): number {
     return this.OVERLAY_BASE + this.OVERLAY_BAND + 1;
   }
+  /**
+   * 둘러보기(`u-tour`)가 쓰는 층의 z-index — **오버레이 띠의 맨 위 값**이라 열린 대화상자 · 서랍(깊이가 띠 폭에 닿기 전까지)
+   * 위에 서고, 알림(`notificationZIndex`)보다는 아래다. 둘러보기는 단계가 대화상자를 여는 일이 흔해서, 대화상자가
+   * 둘러보기 «뒤에» 열려도 그 안의 대상이 강조 아래로 가라앉지 않아야 한다.
+   */
+  public static get tourZIndex(): number {
+    return this.OVERLAY_BASE + this.OVERLAY_BAND;
+  }
   /** body scroll lock 참조 카운트 */
   private static lockCount = 0;
   /** scroll lock 이전 body overflow 값 */

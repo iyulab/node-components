@@ -83,5 +83,11 @@
   "nextPage": "次のページ",
   "pageN": "{n} ページ",
   "rowsPerPage": "1 ページの行数",
-  "rangeOfTotal": "{total} 件中 {start}–{end}"
+  "rangeOfTotal": "{total} 件中 {start}–{end}",
+  "tour": "ガイドツアー",
+  "tourStepOf": "ステップ {n}／{total}",
+  "tourPrevious": "前へ",
+  "tourNext": "次へ",
+  "tourFinish": "完了",
+  "tourEnd": "ツアーを終了"
 }

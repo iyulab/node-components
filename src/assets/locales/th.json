@@ -83,5 +83,11 @@
   "nextPage": "หน้าถัดไป",
   "pageN": "หน้า {n}",
   "rowsPerPage": "จำนวนแถวต่อหน้า",
-  "rangeOfTotal": "{start}–{end} จาก {total}"
+  "rangeOfTotal": "{start}–{end} จาก {total}",
+  "tour": "ทัวร์แนะนำ",
+  "tourStepOf": "ขั้นตอนที่ {n} จาก {total}",
+  "tourPrevious": "ก่อนหน้า",
+  "tourNext": "ถัดไป",
+  "tourFinish": "เสร็จสิ้น",
+  "tourEnd": "จบการแนะนำ"
 }

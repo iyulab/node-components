@@ -83,5 +83,11 @@
   "nextPage": "下一頁",
   "pageN": "第 {n} 頁",
   "rowsPerPage": "每頁列數",
-  "rangeOfTotal": "第 {start}–{end} 筆，共 {total} 筆"
+  "rangeOfTotal": "第 {start}–{end} 筆，共 {total} 筆",
+  "tour": "操作導覽",
+  "tourStepOf": "第 {n} 步，共 {total} 步",
+  "tourPrevious": "上一步",
+  "tourNext": "下一步",
+  "tourFinish": "完成",
+  "tourEnd": "結束導覽"
 }

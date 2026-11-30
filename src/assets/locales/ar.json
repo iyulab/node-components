@@ -83,5 +83,11 @@
   "nextPage": "الصفحة التالية",
   "pageN": "الصفحة {n}",
   "rowsPerPage": "عدد الصفوف في الصفحة",
-  "rangeOfTotal": "{start}–{end} من {total}"
+  "rangeOfTotal": "{start}–{end} من {total}",
+  "tour": "جولة إرشادية",
+  "tourStepOf": "الخطوة {n} من {total}",
+  "tourPrevious": "السابق",
+  "tourNext": "التالي",
+  "tourFinish": "إنهاء",
+  "tourEnd": "إنهاء الجولة"
 }

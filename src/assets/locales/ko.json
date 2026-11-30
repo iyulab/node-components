@@ -83,5 +83,11 @@
   "nextPage": "다음 페이지",
   "pageN": "{n}페이지",
   "rowsPerPage": "페이지당 행 수",
-  "rangeOfTotal": "{total}건 중 {start}–{end}"
+  "rangeOfTotal": "{total}건 중 {start}–{end}",
+  "tour": "둘러보기",
+  "tourStepOf": "{total}단계 중 {n}단계",
+  "tourPrevious": "이전",
+  "tourNext": "다음",
+  "tourFinish": "끝내기",
+  "tourEnd": "둘러보기 종료"
 }

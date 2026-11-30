@@ -83,5 +83,11 @@
   "nextPage": "Page suivante",
   "pageN": "Page {n}",
   "rowsPerPage": "Lignes par page",
-  "rangeOfTotal": "{start}–{end} sur {total}"
+  "rangeOfTotal": "{start}–{end} sur {total}",
+  "tour": "Visite guidée",
+  "tourStepOf": "Étape {n} sur {total}",
+  "tourPrevious": "Précédent",
+  "tourNext": "Suivant",
+  "tourFinish": "Terminer",
+  "tourEnd": "Quitter la visite"
 }

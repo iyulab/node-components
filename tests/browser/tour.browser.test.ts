@@ -1,0 +1,400 @@
+import { describe, it, expect, afterEach } from 'vitest';
+import { userEvent } from 'vitest/browser';
+import '../../src/index.js';
+import type { UTour, TourStep, UTourFinishDetail } from '../../src/components/tour/UTour.js';
+import type { UDialog } from '../../src/components/dialog/UDialog.js';
+import { Locale } from '../../src/utilities/Locale.js';
+import { axTree } from './ax.js';
+import { forcedColors, expectPaintMode } from './forced-colors.js';
+
+/**
+ * `u-tour` — 대상 하나를 밝히고(둘레는 막고 구멍 안은 실제로 눌린다) 그 옆에 카드를 붙이는 둘러보기.
+ * 구멍 · 막은 곳은 `elementFromPoint` 로, 눌림은 실제 클릭으로, 이름과 알림은 Chromium 접근성 트리로 잰다.
+ */
+afterEach(async () => {
+  document.querySelectorAll<UTour>('u-tour').forEach((t) => t.cancel());
+  document.body.replaceChildren();
+  window.scrollTo(0, 0);
+  Locale.set('en');
+  await forcedColors(false);
+});
+
+interface Recorded {
+  steps: number[];
+  skips: number[];
+  finishes: UTourFinishDetail[];
+}
+
+const PAGE = `
+  <div style="padding: 24px; display: flex; flex-direction: column; gap: 40px; align-items: flex-start">
+    <button id="a">Alpha</button>
+    <button id="b">Beta</button>
+    <button id="c">Gamma</button>
+  </div>`;
+
+async function mount(page = PAGE, steps?: TourStep[]) {
+  document.body.innerHTML = `${page}<u-tour></u-tour>`;
+  const tour = document.querySelector('u-tour') as UTour;
+  await tour.updateComplete;
+  const rec: Recorded = { steps: [], skips: [], finishes: [] };
+  tour.addEventListener('step', (e) => rec.steps.push(e.detail.index));
+  tour.addEventListener('step-skip', (e) => rec.skips.push(e.detail.index));
+  tour.addEventListener('finish', (e) => rec.finishes.push(e.detail));
+  if (steps) tour.steps = steps;
+  return { tour, rec };
+}
+
+const q = <T extends HTMLElement = HTMLElement>(sel: string) => document.querySelector<T>(sel)!;
+const inner = <T extends HTMLElement = HTMLElement>(tour: UTour, sel: string) => tour.shadowRoot!.querySelector<T>(sel)!;
+const center = (el: Element) => {
+  const r = el.getBoundingClientRect();
+  return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+};
+const hit = (el: Element) => {
+  const { x, y } = center(el);
+  return document.elementFromPoint(x, y);
+};
+const deep = (): Element | null => {
+  let el: Element | null = document.activeElement;
+  while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+  return el;
+};
+/** `el` 이 `root` 의 섀도 트리 안(안쪽 컴포넌트의 섀도 포함)에 있는가. */
+const within = (root: Element, el: Element | null) => {
+  let node: Node | null = el;
+  while (node) {
+    if (node === root) return true;
+    node = node.parentNode ?? (node instanceof ShadowRoot ? node.host : null);
+  }
+  return false;
+};
+const settle = () => new Promise((r) => setTimeout(r, 120));
+
+describe('u-tour — 구멍과 막', () => {
+  it('🔴대상은 구멍 안이라 눌리고, 그 밖은 막혀 있다(층이 클릭을 삼킨다)', async () => {
+    const { tour, rec } = await mount(PAGE, [{ target: '#a', title: 'Alpha', content: 'Press it.' }, { content: 'Done' }]);
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+
+    // 구멍 안 — 대상이 그대로 맞는다.
+    expect(hit(q('#a'))).toBe(q('#a'));
+    // 구멍 밖 — 맞는 것은 아래 단추가 아니라 둘러보기 층(섀도 밖에서는 호스트)이다.
+    expect(hit(q('#b'))).toBe(tour);
+    expect(hit(q('#c'))).toBe(tour);
+
+    // 실제 클릭이 대상에 닿는다(구멍이 막혔다면 Playwright 의 가림 검사가 이 클릭을 기다리다 시간 초과한다).
+    let clicks = 0;
+    q('#a').addEventListener('click', () => clicks++);
+    await userEvent.click(q('#a'));
+    expect(clicks).toBe(1);
+  });
+
+  it('강조 테두리는 대상보다 padding 만큼 크고 클릭을 통과시킨다', async () => {
+    const { tour, rec } = await mount(PAGE, [{ target: '#a', padding: 10, content: 'x' }]);
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    const ring = inner(tour, '.highlight').getBoundingClientRect();
+    const t = q('#a').getBoundingClientRect();
+    expect([ring.left, ring.top, ring.width, ring.height].map(Math.round)).toEqual([t.left - 10, t.top - 10, t.width + 20, t.height + 20].map(Math.round));
+    expect(getComputedStyle(inner(tour, '.highlight')).pointerEvents).toBe('none');
+  });
+
+  it('대상이 없는 단계는 가운데 카드이고 화면 전체를 막는다', async () => {
+    const { tour, rec } = await mount(PAGE, [{ title: 'Welcome', content: 'Hello' }]);
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    expect(hit(q('#a'))).toBe(tour);
+    expect(hit(q('#c'))).toBe(tour);
+    const card = inner(tour, '.card').getBoundingClientRect();
+    expect(Math.abs(card.left + card.width / 2 - window.innerWidth / 2)).toBeLessThan(2);
+    expect(Math.abs(card.top + card.height / 2 - window.innerHeight / 2)).toBeLessThan(2);
+  });
+
+  it('스크롤하면 강조와 카드가 대상을 따라간다', async () => {
+    const { tour, rec } = await mount(
+      `<div style="height: 1600px; padding-top: 200px"><button id="a">Alpha</button></div>`,
+      [{ target: '#a', content: 'x' }],
+    );
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    window.scrollTo(0, 80);
+    await expect.poll(() => {
+      const ring = inner(tour, '.highlight').getBoundingClientRect();
+      return Math.round(ring.top - (q('#a').getBoundingClientRect().top - 6));
+    }).toBe(0);
+    const card = inner(tour, '.card').getBoundingClientRect();
+    const target = q('#a').getBoundingClientRect();
+    expect(card.top).toBeGreaterThanOrEqual(target.bottom - 1);
+  });
+});
+
+describe('u-tour — 단계가 넘어가는 조건', () => {
+  it('기본은 «다음» — 마지막 단계의 «끝내기» 는 completed 로 끝낸다', async () => {
+    const { tour, rec } = await mount(PAGE, [{ target: '#a', content: 'one' }, { target: '#b', content: 'two' }]);
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    expect(inner(tour, '.progress').textContent!.trim()).toBe('1 / 2');
+    await userEvent.click(inner(tour, '.next'));
+    await expect.poll(() => rec.steps).toEqual([0, 1]);
+    expect(tour.index).toBe(1);
+    expect(inner(tour, '.next').textContent!.trim()).toBe('Finish');
+    await userEvent.click(inner(tour, '.next'));
+    await expect.poll(() => rec.finishes).toEqual([{ reason: 'completed', index: 1 }]);
+    expect(tour.open).toBe(false);
+    expect(tour.shadowRoot!.querySelector('.layer')).toBeNull();
+    expect(hit(q('#b'))).toBe(q('#b')); // 막이 걷혔다
+  });
+
+  it('«이전» 은 앞 단계로 간다(첫 단계에는 없다)', async () => {
+    const { tour, rec } = await mount(PAGE, [{ target: '#a', content: 'one' }, { target: '#b', content: 'two' }]);
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    expect(tour.shadowRoot!.querySelector('.previous')).toBeNull();
+    await userEvent.click(inner(tour, '.next'));
+    await expect.poll(() => rec.steps).toEqual([0, 1]);
+    await userEvent.click(inner(tour, '.previous'));
+    await expect.poll(() => rec.steps).toEqual([0, 1, 0]);
+  });
+
+  it('🔴advance: click — 사용자가 대상을 실제로 눌러야 넘어가고, 대상의 자기 핸들러가 먼저 돈다', async () => {
+    const { tour, rec } = await mount(PAGE, [
+      { target: '#a', content: 'Press Alpha', advance: 'click' },
+      { target: '#b', content: 'Now Beta' },
+    ]);
+    const log: string[] = [];
+    q('#a').addEventListener('click', () => log.push(`handler(step ${tour.index})`));
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    expect(tour.shadowRoot!.querySelector('.next')).toBeNull(); // «다음» 이 없다 — 사용자가 직접 한다
+    await settle();
+    expect(tour.index).toBe(0);
+    await userEvent.click(q('#a'));
+    await expect.poll(() => rec.steps).toEqual([0, 1]);
+    expect(log).toEqual(['handler(step 0)']); // 핸들러가 단계가 바뀌기 전에 돌았다
+  });
+
+  it('🔴advance: 함수 — 앱 조건이 참이 되면(DOM 이 안 바뀌어도 check · 주기 확인으로) 넘어간다', async () => {
+    let saved = false;
+    const { tour, rec } = await mount(PAGE, [
+      { target: '#a', content: 'Save it', advance: () => saved },
+      { target: '#b', content: 'Saved' },
+    ]);
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    await settle();
+    expect(tour.index).toBe(0);
+    saved = true;
+    tour.check();
+    await expect.poll(() => rec.steps).toEqual([0, 1]);
+  });
+
+  it('조건이 처음부터 참이면 곧바로 넘어간다 · 주기 확인도 잡는다', async () => {
+    let flag = false;
+    const { tour, rec } = await mount(PAGE, [
+      { target: '#a', content: 'x', advance: () => true },
+      { target: '#b', content: 'y', advance: () => flag },
+      { target: '#c', content: 'z' },
+    ]);
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([1]);
+    flag = true; // check() 를 부르지 않는다 — 250ms 주기가 본다
+    await expect.poll(() => rec.steps, { timeout: 3000 }).toEqual([1, 2]);
+  });
+
+  it('{ appears } · { gone } — 보이는 요소가 생기거나 없어지면 넘어간다', async () => {
+    const { tour, rec } = await mount(PAGE + '<div id="panel"></div>', [
+      { target: '#a', content: 'open the panel', advance: { appears: '#panel button' } },
+      { target: '#panel button', content: 'close the panel', advance: { gone: '#panel button' } },
+      { target: '#c', content: 'end' },
+    ]);
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    q('#panel').innerHTML = '<button id="inpanel">In panel</button>';
+    await expect.poll(() => rec.steps).toEqual([0, 1]);
+    q('#panel').innerHTML = '';
+    await expect.poll(() => rec.steps).toEqual([0, 1, 2]);
+  });
+});
+
+describe('u-tour — 대상이 없을 때', () => {
+  it('🔴대상이 아직 없으면 화면을 막지 않고 기다렸다가, 생기면 그때 밝힌다', async () => {
+    const { tour, rec } = await mount(PAGE, [{ target: '#a', content: 'one' }, { target: '#late', content: 'late one' }]);
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    await userEvent.click(inner(tour, '.next'));
+    await settle();
+    expect(rec.steps).toEqual([0]); // 아직 보이지 않았다
+    expect(hit(q('#b'))).toBe(q('#b')); // 기다리는 동안 아래 화면은 막히지 않는다
+    const late = document.createElement('button');
+    late.id = 'late';
+    late.textContent = 'Late';
+    document.body.prepend(late);
+    await expect.poll(() => rec.steps).toEqual([0, 1]);
+    expect(hit(late)).toBe(late);
+  });
+
+  it('🔴끝내 없으면 timeout 뒤 step-skip 을 내고 다음 단계로 간다', async () => {
+    const { tour, rec } = await mount(PAGE, [
+      { target: '#a', content: 'one' },
+      { target: '#nope', content: 'never', timeout: 200 },
+      { target: '#c', content: 'three' },
+    ]);
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    await userEvent.click(inner(tour, '.next'));
+    await expect.poll(() => rec.skips).toEqual([1]);
+    await expect.poll(() => rec.steps).toEqual([0, 2]);
+    expect(tour.index).toBe(2);
+  });
+
+  it('단계 도중 대상이 사라지면 다시 기다리고, 돌아오면 이어서 밝힌다', async () => {
+    const { tour, rec } = await mount(PAGE + '<div id="slot"><button id="t">Temp</button></div>', [{ target: '#t', content: 'x', timeout: 2000 }]);
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    q('#slot').innerHTML = '';
+    await expect.poll(() => inner(tour, '.layer').hidden).toBe(true);
+    expect(hit(q('#b'))).toBe(q('#b'));
+    q('#slot').innerHTML = '<button id="t">Temp</button>';
+    await expect.poll(() => inner(tour, '.layer').hidden).toBe(false);
+    expect(hit(q('#t'))).toBe(q('#t'));
+    expect(rec.steps).toEqual([0]); // 같은 단계를 다시 알리지 않는다
+  });
+});
+
+describe('u-tour — 초점 · 키보드', () => {
+  it('🔴단계가 보이면 카드로 초점이 오고, Tab 은 카드와 대상 사이만 돈다', async () => {
+    const { tour, rec } = await mount(PAGE, [{ target: '#a', title: 'Alpha', content: 'x' }, { target: '#b', content: 'y' }]);
+    q('#c').focus();
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    await expect.poll(() => deep()).toBe(inner(tour, '.card'));
+
+    const seen: Array<'card' | 'target' | 'outside'> = [];
+    const where = () => {
+      const el = deep();
+      return el === q('#a') ? 'target' : within(tour, el) ? 'card' : 'outside';
+    };
+    for (let i = 0; i < 6; i++) {
+      await userEvent.tab();
+      seen.push(where());
+    }
+    expect(seen).not.toContain('outside');
+    expect(seen).toContain('target');
+    expect(seen).toContain('card');
+  });
+
+  it('🔴Esc 는 둘러보기를 dismissed 로 끝내고 시작 때 초점이 있던 요소로 돌려준다', async () => {
+    const { tour, rec } = await mount(PAGE, [{ target: '#a', content: 'x' }, { target: '#b', content: 'y' }]);
+    q('#c').focus();
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    await userEvent.keyboard('{Escape}');
+    await expect.poll(() => rec.finishes).toEqual([{ reason: 'dismissed', index: 0 }]);
+    expect(deep()).toBe(q('#c'));
+  });
+
+  it('«둘러보기 종료» 단추도 dismissed · cancel() 은 cancelled', async () => {
+    const { tour, rec } = await mount(PAGE, [{ target: '#a', content: 'x' }, { target: '#b', content: 'y' }]);
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    await userEvent.click(inner(tour, '.end'));
+    await expect.poll(() => rec.finishes).toEqual([{ reason: 'dismissed', index: 0 }]);
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0, 0]);
+    tour.cancel();
+    expect(rec.finishes[1]).toEqual({ reason: 'cancelled', index: 0 });
+  });
+
+  it('open 속성으로 시작하고 끈다', async () => {
+    const { tour, rec } = await mount(PAGE, [{ target: '#a', content: 'x' }]);
+    tour.open = true;
+    await expect.poll(() => rec.steps).toEqual([0]);
+    tour.open = false;
+    await expect.poll(() => rec.finishes).toEqual([{ reason: 'cancelled', index: 0 }]);
+  });
+});
+
+describe('u-tour — 대화상자 위', () => {
+  it('🔴모달 대화상자 안의 대상도 밝고 눌리며, 카드는 대화상자 위에 서고, 대화상자의 초점 가둠에 지지 않는다', async () => {
+    document.body.innerHTML = `${PAGE}
+      <u-dialog open><span slot="header">Dialog</span><button id="inside">Inside</button><button id="inside2">Inside 2</button></u-dialog>
+      <u-tour></u-tour>`;
+    const dialog = q<UDialog>('u-dialog');
+    const tour = q<UTour>('u-tour');
+    await dialog.updateComplete;
+    await settle();
+    const rec: number[] = [];
+    tour.addEventListener('step', (e) => rec.push(e.detail.index));
+    tour.steps = [{ target: '#inside', title: 'Inside', content: 'x' }];
+    tour.start();
+    await expect.poll(() => rec).toEqual([0]);
+
+    expect(Number(inner(tour, '.layer').style.zIndex)).toBeGreaterThan(Number(dialog.style.zIndex));
+    expect(hit(q('#inside'))).toBe(q('#inside'));
+    expect(hit(q('#inside2'))).toBe(tour);
+
+    const seen: Element[] = [];
+    for (let i = 0; i < 6; i++) {
+      await userEvent.tab();
+      await settle();
+      seen.push(deep()!);
+    }
+    // 초점은 카드와 대상 사이를 돈다 — 대화상자의 가둠이 낚아채 가지 않았다.
+    expect(seen).toContain(q('#inside'));
+    expect(seen.some((el) => within(tour, el))).toBe(true);
+    expect(seen).not.toContain(q('#inside2'));
+  });
+});
+
+describe('u-tour — 접근성 · 말', () => {
+  it('🔴카드는 단계 제목이 이름인 비모달 dialog 이고, 단계가 정중한 알림 영역으로 읽힌다', async () => {
+    const { tour, rec } = await mount(PAGE, [{ target: '#a', title: 'Pick Alpha', content: 'It is the first button.' }, { content: 'bye' }]);
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    await expect.poll(() => inner(tour, '.live').textContent!.trim()).toContain('Step 1 of 2');
+    expect(inner(tour, '.live').textContent).toContain('It is the first button.');
+
+    const nodes = await axTree();
+    const dialogNode = nodes.find((n) => !n.ignored && n.role?.value === 'dialog' && n.name?.value === 'Pick Alpha');
+    expect(dialogNode, '이름이 단계 제목인 dialog').toBeTruthy();
+    expect(dialogNode!.properties?.some((p) => p.name === 'modal' && p.value.value === true)).toBe(false);
+    const live = nodes.find((n) => n.properties?.some((p) => p.name === 'live' && p.value.value === 'polite'));
+    expect(live, 'polite 알림 영역').toBeTruthy();
+  });
+
+  it('제목이 없으면 label(기본은 로케일의 «Guided tour»)이 이름이다', async () => {
+    const { tour, rec } = await mount(PAGE, [{ content: 'plain' }]);
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    expect(inner(tour, '.card').getAttribute('aria-label')).toBe('Guided tour');
+    tour.label = 'Tour of the page';
+    await tour.updateComplete;
+    expect(inner(tour, '.card').getAttribute('aria-label')).toBe('Tour of the page');
+  });
+
+  it('로케일을 따른다 — ko 에서 단추와 알림이 한국어다', async () => {
+    Locale.set('ko');
+    const { tour, rec } = await mount(PAGE, [{ target: '#a', content: '내용', title: '제목' }, { target: '#b', content: 'y' }]);
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    expect(inner(tour, '.next').textContent!.trim()).toBe('다음');
+    expect(inner(tour, '.end').textContent!.trim()).toBe('둘러보기 종료');
+    await expect.poll(() => inner(tour, '.live').textContent!).toContain('2단계 중 1단계');
+  });
+});
+
+describe('u-tour — 강제 색 모드', () => {
+  it('막은 불투명한 면이 되지 않고(아래 화면이 비친다) 강조 테두리는 시스템 색이다', async () => {
+    await forcedColors(true);
+    expectPaintMode(true);
+    const { tour, rec } = await mount(PAGE, [{ target: '#a', content: 'x' }]);
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    const scrim = getComputedStyle(inner(tour, '.scrim'));
+    const alpha = /\/\s*([\d.]+)\)$/.exec(scrim.backgroundColor)?.[1] ?? /rgba\([^)]*,\s*([\d.]+)\)$/.exec(scrim.backgroundColor)?.[1];
+    expect(alpha !== undefined && Number(alpha) < 1, `막 배경 ${scrim.backgroundColor}`).toBe(true);
+    const ring = getComputedStyle(inner(tour, '.highlight'));
+    expect(ring.borderTopColor).not.toBe('rgba(0, 0, 0, 0)');
+    expect(ring.borderTopWidth).toBe('2px');
+  });
+});

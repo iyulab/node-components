@@ -83,5 +83,11 @@
   "nextPage": "Следующая страница",
   "pageN": "Страница {n}",
   "rowsPerPage": "Строк на странице",
-  "rangeOfTotal": "{start}–{end} из {total}"
+  "rangeOfTotal": "{start}–{end} из {total}",
+  "tour": "Пошаговое руководство",
+  "tourStepOf": "Шаг {n} из {total}",
+  "tourPrevious": "Назад",
+  "tourNext": "Далее",
+  "tourFinish": "Готово",
+  "tourEnd": "Завершить руководство"
 }

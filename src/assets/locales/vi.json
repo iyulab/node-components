@@ -83,5 +83,11 @@
   "nextPage": "Trang sau",
   "pageN": "Trang {n}",
   "rowsPerPage": "Số hàng mỗi trang",
-  "rangeOfTotal": "{start}–{end} trên {total}"
+  "rangeOfTotal": "{start}–{end} trên {total}",
+  "tour": "Hướng dẫn từng bước",
+  "tourStepOf": "Bước {n} trên {total}",
+  "tourPrevious": "Trước",
+  "tourNext": "Tiếp",
+  "tourFinish": "Hoàn tất",
+  "tourEnd": "Kết thúc hướng dẫn"
 }

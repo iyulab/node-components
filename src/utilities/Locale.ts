@@ -126,7 +126,14 @@ export type LocaleMessageKey =
   | 'nextPage'
   | 'pageN'
   | 'rowsPerPage'
-  | 'rangeOfTotal';
+  | 'rangeOfTotal'
+  // `u-tour` — 카드의 기본 이름 · 단계 알림 · 이동/종료 단추.
+  | 'tour'
+  | 'tourStepOf'
+  | 'tourPrevious'
+  | 'tourNext'
+  | 'tourFinish'
+  | 'tourEnd';
 
 type LocaleTable = Record<LocaleMessageKey, string>;
 

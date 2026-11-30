@@ -83,5 +83,11 @@
   "nextPage": "Nächste Seite",
   "pageN": "Seite {n}",
   "rowsPerPage": "Zeilen pro Seite",
-  "rangeOfTotal": "{start}–{end} von {total}"
+  "rangeOfTotal": "{start}–{end} von {total}",
+  "tour": "Geführte Tour",
+  "tourStepOf": "Schritt {n} von {total}",
+  "tourPrevious": "Zurück",
+  "tourNext": "Weiter",
+  "tourFinish": "Fertig",
+  "tourEnd": "Tour beenden"
 }

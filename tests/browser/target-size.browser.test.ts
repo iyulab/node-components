@@ -763,6 +763,22 @@ const FIXTURES: Record<string, Fixture | Fixture[]> = {
     },
     targets: () => parts(document.querySelector('u-command-palette')!, 'option'),
   },
+  // 카드의 단추 셋 — 가운데 카드(대상 없는 단계)를 가운데 단계에서 띄워 «종료 · 이전 · 다음» 이 다 보이게 한다.
+  'u-tour': {
+    html: '<u-tour></u-tour>',
+    prepare: async (host) => {
+      const tour = host as HTMLElement & { steps: unknown; start(steps?: unknown, index?: number): void };
+      tour.steps = [{ content: 'one' }, { content: 'two' }, { content: 'three' }];
+      tour.start(undefined, 1);
+      for (let i = 0; i < 50 && parts(host, 'next').length < 1; i++) await new Promise((r) => setTimeout(r, 20));
+      if (parts(host, 'next').length < 1) throw new Error('둘러보기 카드가 그려지지 않았다');
+      await new Promise((r) => setTimeout(r, 50));
+    },
+    targets: () => {
+      const t = document.querySelector('u-tour')!;
+      return [...parts(t, 'end'), ...parts(t, 'previous'), ...parts(t, 'next')];
+    },
+  },
   'u-drawer': {
     html: '<u-drawer closable open>body</u-drawer>',
     targets: () => parts(document.querySelector('u-drawer')!, 'close-btn'),
@@ -1005,7 +1021,7 @@ describe('WCAG 2.2 SC 2.5.8 — 타깃 크기(최소) 게이트', () => {
       //   그때 이 줄을 함께 고치는 것이 그 작업의 완료 신호다.
       expect(
         `판정 ${judged}(${states}상태) · 미판정 ${unjudged.length}(${unjudged.join(' ')}) · 대상아님 ${NOT_A_TARGET.size}`,
-      ).toBe('판정 30(56상태) · 미판정 0() · 대상아님 25');
+      ).toBe('판정 31(57상태) · 미판정 0() · 대상아님 25');
     });
   });
 

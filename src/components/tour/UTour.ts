@@ -1,0 +1,571 @@
+import { html, nothing, type PropertyValues } from 'lit';
+import { customElement, property, state } from 'lit/decorators.js';
+import { autoUpdate, computePosition, flip, offset, shift, type Placement, type VirtualElement } from '@floating-ui/dom';
+import { createFocusTrap, type FocusTrap } from 'focus-trap';
+
+import '../button/UButton.js';
+import { UElement } from '../UElement.js';
+import { styles } from './UTour.styles.js';
+import { Locale } from '../../utilities/Locale.js';
+import { OverlayManager } from '../../utilities/OverlayManager.js';
+import { querySelectorDeep } from '../../utilities/elements.js';
+import { devWarnOnce } from '../../utilities/devWarning.js';
+import { delegate } from '../../utilities/listenInShadow.js';
+
+/**
+ * 단계가 넘어가는 조건.
+ * - `'next'` — 사용자가 카드의 «다음» / «끝내기» 를 누른다(기본).
+ * - `'click'` — 사용자가 **대상을 실제로** 누른다. 대상의 자기 핸들러가 먼저 돌고 그 뒤에 넘어간다.
+ * - `() => boolean` — 앱 조건. 단계가 보이는 순간부터 참이 되면(처음부터 참이어도) 넘어간다.
+ * - `{ appears }` — 이 선택자에 맞는 **보이는** 요소가 생기면 넘어간다.
+ * - `{ gone }` — 이 선택자에 맞는 보이는 요소가 없으면 넘어간다.
+ */
+export type TourAdvance = 'next' | 'click' | (() => boolean) | { appears: string } | { gone: string };
+
+/** 둘러보기의 한 단계. */
+export interface TourStep {
+  /**
+   * 강조할 요소 — CSS 선택자(열린 섀도 루트 안까지 찾는다) 또는 요소를 돌려주는 함수. 생략하면 대상 없이 화면 가운데에 카드만 뜬다.
+   * 대상이 보이지 않으면(없거나 `display: none`) `timeout` 동안 기다리고, 끝내 없으면 그 단계를 건너뛴다.
+   */
+  target?: string | (() => Element | null | undefined);
+  /** 카드의 제목 — 카드의 접근성 이름이 된다. */
+  title?: string;
+  /** 카드의 내용 — 글자 또는 Lit 렌더 값. */
+  content?: unknown;
+  /** 카드가 대상에 붙는 변. 기본 `bottom` — 자리가 없으면 반대 변으로 뒤집힌다. */
+  placement?: Placement;
+  /** 강조 상자가 대상보다 바깥으로 나오는 여유(px). 기본 6. */
+  padding?: number;
+  /** 대상이 보이기를 기다리는 시간(ms). 기본 3000 — 지나면 `step-skip` 을 내고 건너뛴다. `0` 이면 기다리지 않는다. */
+  timeout?: number;
+  /** 단계가 넘어가는 조건. 기본 `'next'`. */
+  advance?: TourAdvance;
+}
+
+/** `finish` 의 사유 — 끝까지 했다 · 사용자가 Esc 나 종료로 닫았다 · 코드가(또는 요소가 사라져) 끝냈다. */
+export type TourFinishReason = 'completed' | 'dismissed' | 'cancelled';
+
+/** `step` · `step-skip` 의 detail. */
+export interface UTourStepDetail {
+  index: number;
+  step: TourStep;
+}
+
+/** `finish` 의 detail. `index` 는 끝났을 때의 단계다. */
+export interface UTourFinishDetail {
+  reason: TourFinishReason;
+  index: number;
+}
+
+const DEFAULT_TIMEOUT = 3000;
+const DEFAULT_PADDING = 6;
+/** 함수 · 선택자 조건과 대상 대기를 다시 보는 주기 — DOM 변화로 잡히지 않는 앱 상태를 위한 안전망이다. */
+const POLL_MS = 250;
+
+/**
+ * 가둠이 Tab 대상을 찾는 규칙. `includeContainer`: 대상 자신이 단추 · 입력이면 «컨테이너 안» 에 Tab 대상이 없어 대상이 가둠에서
+ * 빠진다. tabbable 의 옵션인데 focus-trap 의 `tabbableOptions` 타입(`CheckOptions`)에는 없어, 리터럴이 아닌 값으로 넘긴다.
+ */
+const TABBABLE_OPTIONS = { getShadowRoot: true, includeContainer: true };
+
+const SIDES = ['top', 'bottom', 'start', 'end'] as const;
+
+/** 레이아웃에 있고 보이는가 — 둘러보기 자신은 제외한다. */
+function isShown(el: Element): boolean {
+  return typeof el.checkVisibility === 'function' ? el.checkVisibility() : el.getClientRects().length > 0;
+}
+
+function find(selector: string): Element | null {
+  try {
+    const shown = (el: Element) => isShown(el);
+    for (const el of Array.from(document.querySelectorAll(selector))) if (shown(el)) return el;
+    return querySelectorDeep([document.body], selector, shown);
+  } catch {
+    return null;
+  }
+}
+
+function deepActiveElement(): HTMLElement | null {
+  let el: Element | null = document.activeElement;
+  while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+  return el instanceof HTMLElement ? el : null;
+}
+
+/**
+ * 화면 위에서 사용자가 **실제 단추를 눌러 가며** 한 일을 끝까지 해 보게 하는 둘러보기. 단계마다 대상 하나를 밝히고(둘레는 어둡게,
+ * 구멍 안의 대상은 그대로 눌린다) 그 옆에 안내 카드를 붙인다. 단계 정의(`steps`)와 넘어가는 조건은 앱의 것이고, 이 요소는 강조 ·
+ * 카드 위치 · 초점 · 보조기술 알림을 맡는다. 화면별 원고, 연습 자료 처리, «한 번 끝냈는가» 의 기억은 하지 않는다.
+ *
+ * 층은 열린 `u-dialog` · `u-drawer` 위, 알림 아래다 — 단계가 대화상자를 여는 일이 흔해서 그 안의 대상도 강조된다.
+ * 카드는 비모달 `dialog` 로, 단계가 바뀔 때마다 초점이 오고 «단계 N/M» 과 내용이 알림 영역으로 읽힌다. Tab 은 카드와 대상 사이를
+ * 돈다. Esc 는 둘러보기를 끝낸다(가장 위 층 하나만 닫는 규칙을 따른다). 끝나면 시작 때 초점이 있던 요소로 돌아간다.
+ *
+ * @csspart layer - 화면을 덮는 고정 층
+ * @csspart scrim - 대상 둘레를 어둡게 하는 막(네 조각)
+ * @csspart highlight - 대상 둘레의 강조 테두리
+ * @csspart card - 안내 카드
+ * @csspart progress - «N / M» 글자
+ * @csspart title - 카드 제목
+ * @csspart body - 카드 내용
+ * @csspart footer - 단추 줄
+ * @csspart end - «둘러보기 종료» 단추
+ * @csspart previous - «이전» 단추
+ * @csspart next - «다음» · «끝내기» 단추
+ *
+ * @event step - 단계가 보였다(대상이 있는 단계는 대상이 보인 뒤). `detail: { index, step }`
+ * @event step-skip - 대상이 끝내 보이지 않아 단계를 건너뛰었다. `detail: { index, step }`
+ * @event finish - 둘러보기가 끝났다. `detail: { reason, index }` — reason 은 completed(끝까지 함) · dismissed(사용자가 닫음) · cancelled(코드가 끝냄)
+ */
+@customElement('u-tour')
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- typed event listeners (the DOM's own `HTMLMediaElementEventMap` pattern): the merged addEventListener/removeEventListener overloads are implemented by EventTarget
+export class UTour extends UElement {
+  static styles = [super.styles, styles];
+
+  /** 단계 목록. 속성이 아니라 프로퍼티로만 준다. */
+  @property({ attribute: false }) steps: TourStep[] = [];
+
+  /** 둘러보기가 진행 중인가. 켜면 `start()` 와 같고 끄면 `cancel()` 과 같다. */
+  @property({ type: Boolean, reflect: true }) open = false;
+
+  /** 지금 단계(0부터). 진행 중에 바꾸면 그 단계로 간다. */
+  @property({ type: Number, reflect: true }) index = 0;
+
+  /** 제목이 없는 단계의 카드에 붙는 이름. 기본은 로케일의 «둘러보기». */
+  @property({ type: String }) label?: string;
+
+  /** `start()` 뒤 `finish`/`cancel` 전까지 참. `open` 은 이것의 반영이다. */
+  private running = false;
+  /** 지금 단계가 보이는 중인가(대상을 기다리는 동안은 거짓 — 화면을 막지 않는다). */
+  private shown = false;
+  private direction: 1 | -1 = 1;
+  /** 단계마다 하나 올라가 늦게 도착한 타이머 · 렌더를 버리게 한다. */
+  private token = 0;
+  private shownIndex = -1;
+  private stepAnnounced = false;
+  private advancing = false;
+
+  private targetEl: Element | null = null;
+  private waitTimer?: number;
+  private pollTimer?: number;
+  private frame = 0;
+  private observer?: MutationObserver;
+  private stopAutoUpdate?: () => void;
+  private trap?: FocusTrap;
+  private restoreFocus: HTMLElement | null = null;
+
+  @state() private announcement = '';
+
+  private get step(): TourStep | undefined {
+    return this.steps[this.shownIndex];
+  }
+
+  private get advanceKind(): 'next' | 'click' | 'condition' {
+    const advance = this.step?.advance;
+    if (advance === undefined || advance === 'next') return 'next';
+    if (advance === 'click') {
+      if (this.step?.target === undefined) {
+        devWarnOnce(`tour:click-without-target:${this.shownIndex}`, `<u-tour> step ${this.shownIndex}: advance: 'click' needs a target to be clicked — the step advances with «Next» instead.`);
+        return 'next';
+      }
+      return 'click';
+    }
+    return 'condition';
+  }
+
+  // ───────────────────────── 공개 메서드 ─────────────────────────
+
+  /** 둘러보기를 시작한다. `steps` 를 주면 그것으로 바꾼다. 진행 중이면 처음부터 다시 시작한다(앞의 것은 `cancelled`). */
+  public start(steps?: TourStep[], index = 0): void {
+    if (this.running) this.end('cancelled');
+    if (steps) this.steps = steps;
+    if (this.steps.length === 0) return;
+    this.running = true;
+    this.open = true;
+    this.restoreFocus = deepActiveElement();
+    OverlayManager.openLayer(this, () => this.end('dismissed'));
+    document.addEventListener('click', this.onDocumentClick, true);
+    for (const type of ['input', 'change', 'submit', 'keyup']) document.addEventListener(type, this.schedule, true);
+    this.observer = new MutationObserver(this.schedule);
+    this.observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true });
+    this.enter(index, 1);
+  }
+
+  /** 다음 단계로 간다. 마지막 단계에서는 끝까지 한 것으로 끝낸다. */
+  public next(): void {
+    if (this.running) this.enter(this.shownIndex + 1, 1);
+  }
+
+  /** 앞 단계로 간다. 첫 단계에서는 아무것도 하지 않는다. */
+  public previous(): void {
+    if (this.running && this.shownIndex > 0) this.enter(this.shownIndex - 1, -1);
+  }
+
+  /** 그 단계로 간다. */
+  public goTo(index: number): void {
+    if (this.running) this.enter(index, index < this.shownIndex ? -1 : 1);
+  }
+
+  /** 끝까지 한 것으로 끝낸다(`finish` 의 `reason: 'completed'`). */
+  public finish(): void {
+    this.end('completed');
+  }
+
+  /** 코드가 끝낸다(`finish` 의 `reason: 'cancelled'`). 요소가 문서에서 빠져도 같다. */
+  public cancel(): void {
+    this.end('cancelled');
+  }
+
+  /** 넘어가는 조건과 대상을 지금 다시 본다 — 앱 상태가 바뀐 곳에서 부른다. */
+  public check(): void {
+    this.evaluate();
+  }
+
+  // ───────────────────────── 수명 ─────────────────────────
+
+  disconnectedCallback(): void {
+    if (this.running) this.end('cancelled');
+    super.disconnectedCallback();
+  }
+
+  protected willUpdate(changed: PropertyValues<this>): void {
+    super.willUpdate(changed);
+    if (changed.has('open') && changed.get('open') !== undefined) {
+      if (this.open && !this.running) this.start();
+      else if (!this.open && this.running) this.end('cancelled');
+    }
+    if (changed.has('index') && this.running && this.index !== this.shownIndex) this.enter(this.index, this.index < this.shownIndex ? -1 : 1);
+  }
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    // `open` 을 속성으로 처음부터 준 경우 — 연결된 뒤 첫 갱신에서 시작한다.
+    if (this.open && !this.running) queueMicrotask(() => { if (this.open && !this.running && this.isConnected) this.start(undefined, this.index); });
+  }
+
+  // ───────────────────────── 단계 진행 ─────────────────────────
+
+  private enter(index: number, direction: 1 | -1): void {
+    if (index >= this.steps.length) { this.end('completed'); return; }
+    if (index < 0) index = 0;
+    this.clearStep();
+    this.token++;
+    this.direction = direction;
+    this.shownIndex = index;
+    this.index = index;
+    this.shown = false;
+    this.stepAnnounced = false;
+    this.advancing = false;
+    this.targetEl = null;
+    // 이 단계가 보이는 순간부터 조건을 본다 — 조건이 함수 · 선택자면 안전망 주기를 건다.
+    if (this.advanceKind === 'condition') this.pollTimer = window.setInterval(this.schedule, POLL_MS);
+    OverlayManager.openLayer(this, () => this.end('dismissed')); // 단계가 연 대화상자보다 위로 — Esc 는 이 층이 먼저 받는다.
+    this.requestUpdate();
+    this.evaluate();
+  }
+
+  private end(reason: TourFinishReason): void {
+    if (!this.running) return;
+    const index = Math.max(this.shownIndex, 0);
+    this.running = false;
+    this.clearStep();
+    this.token++;
+    document.removeEventListener('click', this.onDocumentClick, true);
+    for (const type of ['input', 'change', 'submit', 'keyup']) document.removeEventListener(type, this.schedule, true);
+    this.observer?.disconnect();
+    this.observer = undefined;
+    OverlayManager.closeLayer(this);
+    this.trap?.deactivate({ returnFocus: false });
+    this.trap = undefined;
+    this.shown = false;
+    this.announcement = '';
+    this.shownIndex = -1;
+    this.open = false;
+    const back = this.restoreFocus;
+    this.restoreFocus = null;
+    this.requestUpdate();
+    if (back?.isConnected) back.focus({ preventScroll: true });
+    this.fire<UTourFinishDetail>('finish', { detail: { reason, index }, cancelable: false });
+  }
+
+  /** 한 단계가 거는 것을 전부 푼다 — 다음 단계(또는 끝)가 새로 건다. */
+  private clearStep(): void {
+    window.clearTimeout(this.waitTimer);
+    window.clearInterval(this.pollTimer);
+    this.waitTimer = undefined;
+    this.pollTimer = undefined;
+    cancelAnimationFrame(this.frame);
+    this.frame = 0;
+    this.stopAutoUpdate?.();
+    this.stopAutoUpdate = undefined;
+  }
+
+  /** DOM 변화 · 입력이 몰려도 한 프레임에 한 번만 판정한다. */
+  private schedule = (): void => {
+    if (!this.running || this.frame) return;
+    this.frame = requestAnimationFrame(() => {
+      this.frame = 0;
+      this.evaluate();
+    });
+  };
+
+  private evaluate(): void {
+    const step = this.step;
+    if (!this.running || !step || this.advancing) return;
+    if (this.conditionMet(step)) {
+      this.advancing = true;
+      const token = this.token;
+      queueMicrotask(() => { if (token === this.token) this.next(); });
+      return;
+    }
+    const target = this.resolveTarget(step);
+    if (step.target !== undefined && !target) {
+      if (this.shown) this.hideForWait();
+      if (this.waitTimer === undefined) {
+        const token = this.token;
+        this.waitTimer = window.setTimeout(() => { if (token === this.token) this.skip(); }, step.timeout ?? DEFAULT_TIMEOUT);
+        if (this.pollTimer === undefined) this.pollTimer = window.setInterval(this.schedule, POLL_MS);
+      }
+      return;
+    }
+    if (this.waitTimer !== undefined) { window.clearTimeout(this.waitTimer); this.waitTimer = undefined; }
+    if (!this.shown || this.targetEl !== target) void this.show(target);
+  }
+
+  private conditionMet(step: TourStep): boolean {
+    const advance = step.advance;
+    if (typeof advance === 'function') {
+      try { return Boolean(advance()); } catch { return false; }
+    }
+    if (typeof advance === 'object' && advance !== null) {
+      if ('appears' in advance) return find(advance.appears) !== null;
+      if ('gone' in advance) return find(advance.gone) === null;
+    }
+    return false;
+  }
+
+  private resolveTarget(step: TourStep): Element | null {
+    const t = step.target;
+    if (t === undefined) return null;
+    let el: Element | null | undefined;
+    if (typeof t === 'function') {
+      try { el = t(); } catch { el = null; }
+      return el && isShown(el) ? el : null;
+    }
+    return find(t);
+  }
+
+  /** 대상이 사라진 동안 — 화면을 막지 않고 기다린다. */
+  private hideForWait(): void {
+    this.shown = false;
+    this.targetEl = null;
+    this.stopAutoUpdate?.();
+    this.stopAutoUpdate = undefined;
+    this.trap?.pause();
+    this.requestUpdate();
+  }
+
+  private skip(): void {
+    const index = this.shownIndex;
+    const step = this.step;
+    if (!step) return;
+    this.fire<UTourStepDetail>('step-skip', { detail: { index, step }, cancelable: false });
+    const next = index + this.direction;
+    if (next < 0) this.enter(index + 1, 1);
+    else this.enter(next, this.direction);
+  }
+
+  private async show(target: Element | null): Promise<void> {
+    const token = this.token;
+    this.targetEl = target;
+    this.shown = true;
+    this.requestUpdate();
+    await this.updateComplete;
+    if (token !== this.token || !this.running) return;
+    const card = this.card;
+    if (!card) return;
+
+    this.stopAutoUpdate?.();
+    // 자리를 잡기 전의 카드는 화면 구석(0, 0)에 있다 — 그 자리에서 대상을 가리지 않게 첫 계산이 끝날 때까지 숨긴다.
+    card.style.visibility = 'hidden';
+    if (target) target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    await this.reposition();
+    if (token !== this.token || !this.running) return;
+    card.style.visibility = '';
+    if (target) this.stopAutoUpdate = autoUpdate(target, card, () => void this.reposition());
+    this.trapFocus(card, target);
+    card.focus({ preventScroll: true });
+
+    const step = this.step;
+    if (!step) return;
+    if (!this.stepAnnounced) {
+      this.stepAnnounced = true;
+      const body = this.renderRoot.querySelector('.body')?.textContent?.trim() ?? '';
+      const position = Locale.getValue('tourStepOf', { n: this.shownIndex + 1, total: this.steps.length });
+      this.announcement = body ? `${position}. ${body}` : position;
+      this.fire<UTourStepDetail>('step', { detail: { index: this.shownIndex, step }, cancelable: false });
+    }
+  }
+
+  // ───────────────────────── 위치 · 초점 ─────────────────────────
+
+  private get card(): HTMLElement | null {
+    return this.renderRoot.querySelector<HTMLElement>('.card');
+  }
+
+  private reposition = async (): Promise<void> => {
+    const card = this.card;
+    const layer = this.renderRoot.querySelector<HTMLElement>('.layer');
+    const step = this.step;
+    if (!card || !layer || !step || !this.shown) return;
+    const view = layer.getBoundingClientRect();
+    const target = this.targetEl;
+    const highlight = this.renderRoot.querySelector<HTMLElement>('.highlight')!;
+
+    let hole: { x: number; y: number; width: number; height: number };
+    if (target) {
+      const pad = step.padding ?? DEFAULT_PADDING;
+      const r = target.getBoundingClientRect();
+      hole = { x: r.left - view.left - pad, y: r.top - view.top - pad, width: r.width + 2 * pad, height: r.height + 2 * pad };
+      this.place(highlight, hole.x, hole.y, hole.width, hole.height);
+      highlight.hidden = false;
+    } else {
+      hole = { x: view.width / 2, y: view.height / 2, width: 0, height: 0 };
+      highlight.hidden = true;
+    }
+    const { x, y, width, height } = hole;
+    const right = x + width;
+    const bottom = y + height;
+    const panes: Record<(typeof SIDES)[number], [number, number, number, number]> = {
+      top: [0, 0, view.width, Math.max(y, 0)],
+      bottom: [0, Math.min(bottom, view.height), view.width, Math.max(view.height - bottom, 0)],
+      start: [0, Math.max(y, 0), Math.max(x, 0), Math.max(height, 0)],
+      end: [Math.min(right, view.width), Math.max(y, 0), Math.max(view.width - right, 0), Math.max(height, 0)],
+    };
+    for (const side of SIDES) {
+      const el = this.renderRoot.querySelector<HTMLElement>(`.scrim[data-side="${side}"]`);
+      if (el) this.place(el, ...panes[side]);
+    }
+
+    if (!target) {
+      card.dataset.centered = '';
+      card.style.left = '';
+      card.style.top = '';
+      return;
+    }
+    delete card.dataset.centered;
+    const reference: VirtualElement = {
+      getBoundingClientRect: () => DOMRect.fromRect({ x: hole.x + view.left, y: hole.y + view.top, width: hole.width, height: hole.height }),
+      contextElement: target,
+    };
+    const position = await computePosition(reference, card, {
+      strategy: 'fixed',
+      placement: step.placement ?? 'bottom',
+      middleware: [offset(12), flip({ padding: 8 }), shift({ padding: 8 })],
+    });
+    if (this.targetEl !== target) return;
+    card.style.left = `${position.x}px`;
+    card.style.top = `${position.y}px`;
+  };
+
+  private place(el: HTMLElement, x: number, y: number, width: number, height: number): void {
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+    el.style.width = `${width}px`;
+    el.style.height = `${height}px`;
+  }
+
+  /**
+   * 초점을 «카드 + 대상» 둘레에 가둔다. 대상이 모달 대화상자 안이면 그 대화상자의 가둠은 쌓기 순서(`trapStack`)로 일시
+   * 정지되고, 둘러보기가 끝나면 돌아온다 — 단계가 대화상자를 연 뒤(그 가둠이 더 위에 선 뒤)에는 다시 맨 위로 올린다.
+   */
+  private trapFocus(card: HTMLElement, target: Element | null): void {
+    const containers = target && !card.contains(target) ? [card, target as HTMLElement] : [card];
+    if (!this.trap) {
+      this.trap = createFocusTrap(containers, {
+        escapeDeactivates: false,
+        clickOutsideDeactivates: false,
+        allowOutsideClick: true,
+        returnFocusOnDeactivate: false,
+        fallbackFocus: card,
+        initialFocus: () => card,
+        trapStack: OverlayManager.trapStack,
+        tabbableOptions: TABBABLE_OPTIONS,
+      });
+    } else {
+      this.trap.updateContainerElements(containers);
+    }
+    const stack = OverlayManager.trapStack;
+    if (this.trap.active && stack[stack.length - 1] !== this.trap) this.trap.deactivate({ returnFocus: false });
+    if (!this.trap.active) this.trap.activate();
+    else this.trap.unpause();
+  }
+
+  // ───────────────────────── 입력 ─────────────────────────
+
+  private onDocumentClick = (e: MouseEvent): void => {
+    if (!this.running || this.advanceKind !== 'click' || !this.targetEl || this.advancing) return;
+    if (!e.composedPath().includes(this.targetEl)) return;
+    this.advancing = true;
+    const token = this.token;
+    // 대상의 자기 핸들러(대화상자를 연다 · 값을 저장한다)가 돈 뒤에 넘어간다.
+    window.setTimeout(() => { if (token === this.token) this.next(); }, 0);
+  };
+
+  private onPrevious = (): void => this.previous();
+  private onNext = (): void => this.next();
+  private onEnd = (): void => this.end('dismissed');
+
+  // ───────────────────────── 렌더 ─────────────────────────
+
+  render() {
+    if (!this.running) return nothing;
+    const step = this.step;
+    if (!step) return nothing;
+    const total = this.steps.length;
+    const last = this.shownIndex === total - 1;
+    const manual = this.advanceKind === 'next';
+    const title = step.title?.trim();
+    return html`<div class="layer" part="layer" style=${`z-index: ${OverlayManager.tourZIndex}`} ?hidden=${!this.shown}>
+      ${SIDES.map((side) => html`<div class="scrim" part="scrim" data-side=${side}></div>`)}
+      <div class="highlight" part="highlight" hidden></div>
+      <div class="card" part="card" role="dialog" tabindex="-1"
+        aria-label=${title ? nothing : (this.label ?? Locale.getValue('tour'))}
+        aria-labelledby=${title ? 'title' : nothing}>
+        <div class="progress" part="progress" aria-hidden="true">${this.shownIndex + 1} / ${total}</div>
+        ${title ? html`<div class="title" part="title" id="title">${title}</div>` : nothing}
+        <div class="body" part="body">${step.content}</div>
+        <div class="footer" part="footer">
+          ${last && manual ? nothing : html`<u-button class="end" part="end" size="sm" appearance="plain" ${delegate('click', this.onEnd)}>${Locale.getValue('tourEnd')}</u-button>`}
+          ${this.shownIndex > 0 ? html`<u-button class="previous" part="previous" size="sm" appearance="outlined" ${delegate('click', this.onPrevious)}>${Locale.getValue('tourPrevious')}</u-button>` : nothing}
+          ${manual ? html`<u-button class="next" part="next" size="sm" ${delegate('click', this.onNext)}>${Locale.getValue(last ? 'tourFinish' : 'tourNext')}</u-button>` : nothing}
+        </div>
+      </div>
+      <div class="live" aria-live="polite" aria-atomic="true">${this.announcement}</div>
+    </div>`;
+  }
+}
+
+/** `<u-tour>` 의 사용자 지정 이벤트. */
+export interface UTourEventMap {
+  /** 단계가 보였다. */
+  'step': CustomEvent<UTourStepDetail>;
+  /** 대상이 끝내 보이지 않아 단계를 건너뛰었다. */
+  'step-skip': CustomEvent<UTourStepDetail>;
+  /** 둘러보기가 끝났다. */
+  'finish': CustomEvent<UTourFinishDetail>;
+}
+
+// eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- typed event listeners (the DOM's own `HTMLMediaElementEventMap` pattern): the merged addEventListener/removeEventListener overloads are implemented by EventTarget
+export interface UTour {
+  addEventListener<K extends keyof UTourEventMap>(type: K, listener: (this: UTour, ev: UTourEventMap[K]) => unknown, options?: boolean | AddEventListenerOptions): void;
+  addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void;
+  removeEventListener<K extends keyof UTourEventMap>(type: K, listener: (this: UTour, ev: UTourEventMap[K]) => unknown, options?: boolean | EventListenerOptions): void;
+  removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void;
+}
+
+declare global {
+  interface HTMLElementTagNameMap {
+    'u-tour': UTour;
+  }
+}
