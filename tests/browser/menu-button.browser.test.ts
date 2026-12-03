@@ -1,11 +1,14 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { userEvent } from 'vitest/browser';
+import { server, userEvent } from 'vitest/browser';
 import '../../src/components/button/UButton.js';
 import '../../src/components/icon-button/UIconButton.js';
 import '../../src/components/menu-button/UMenuButton.js';
 import '../../src/components/menu-item/UMenuItem.js';
 import type { UMenuButton } from '../../src/components/menu-button/UMenuButton.js';
 import { axTree } from './ax.js';
+
+/** 접근성 트리는 CDP 로 읽는다 — Chromium 에서만 잰다. */
+const chromium = server.browser === 'chromium';
 
 /**
  * 메뉴 단추 — 단추 하나가 행동 목록을 여는 자리. 여닫기 · 초점 · 고름 뒤 복귀를 합성의 계약으로 둔다(WAI-ARIA APG
@@ -39,7 +42,7 @@ const BASIC = `
 describe('u-menu-button', () => {
   afterEach(() => { document.body.innerHTML = ''; });
 
-  it('🔴opens on click with focus on the first item, and tells assistive technology', async () => {
+  it('🔴opens on click with focus on the first item', async () => {
     await mount(BASIC);
     expect($('#trigger').getAttribute('aria-haspopup')).toBe('menu');
     expect($('#trigger').getAttribute('aria-expanded')).toBe('false');
@@ -47,6 +50,11 @@ describe('u-menu-button', () => {
     expect(host().open).toBe(true);
     expect($('#trigger').getAttribute('aria-expanded')).toBe('true');
     expect(active()).toBe('edit');
+  });
+
+  it.skipIf(!chromium)('🔴tells assistive technology it opens a menu, and names the menu after the button', async () => {
+    await mount(BASIC);
+    await click('#trigger');
     const nodes = (await axTree()).filter((n) => !n.ignored);
     const button = nodes.find((n) => n.role?.value === 'button' && n.name?.value === 'Actions')!;
     expect(button.properties?.find((p) => p.name === 'expanded')?.value.value).toBe(true);
@@ -114,7 +122,8 @@ describe('u-menu-button', () => {
     await click('#trigger');
     await click('#after');
     expect(host().open).toBe(false);
-    expect(active()).toBe('after');
+    // 누른 자리에 초점이 선다 — WebKit 은 누른 단추에 초점을 주지 않아 문서에 남는다.
+    expect(chromium ? ['after'] : ['after', '']).toContain(active());
     await click('#trigger');
     await click('#outside');
     expect(host().open).toBe(false);
@@ -163,7 +172,21 @@ describe('u-menu-button', () => {
     expect(active()).toBe('trigger');
   });
 
-  it('🔴an icon button as the trigger — its label names the button and the menu, Space opens, Escape returns', async () => {
+  it('🔴an icon button as the trigger — Space opens, Escape returns', async () => {
+    await mount(`<u-menu-button>
+      <u-icon-button id="trigger" slot="trigger" lib="tabler" name="dots" aria-label="Row actions"></u-icon-button>
+      <u-menu-item value="edit">Edit</u-menu-item>
+    </u-menu-button>`);
+    $('#trigger').focus();
+    await press(' ');
+    expect(host().open).toBe(true);
+    expect(active()).toBe('edit');
+    await press('{Escape}');
+    expect(host().open).toBe(false);
+    expect(active()).toBe('trigger');
+  });
+
+  it.skipIf(!chromium)('🔴the label of an icon button names both the button and the menu', async () => {
     await mount(`<u-menu-button>
       <u-icon-button id="trigger" slot="trigger" lib="tabler" name="dots" aria-label="Row actions"></u-icon-button>
       <u-menu-item value="edit">Edit</u-menu-item>
@@ -177,9 +200,6 @@ describe('u-menu-button', () => {
     expect(button.properties?.find((p) => p.name === 'expanded')?.value.value).toBe(true);
     expect(button.properties?.find((p) => p.name === 'hasPopup')?.value.value).toBe('menu');
     expect(nodes.filter((n) => n.role?.value === 'menu').map((n) => n.name?.value)).toContain('Row actions');
-    await press('{Escape}');
-    expect(host().open).toBe(false);
-    expect(active()).toBe('trigger');
   });
 
   it('on an item showing its reason, the first Escape dismisses the reason and the next closes the menu', async () => {

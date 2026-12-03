@@ -138,7 +138,8 @@ export class UMenuButton extends UElement {
   private handleTriggerClick = () => {
     if (this.triggerDisabled) return;
     this.edge = 'first';
-    if (this.open) this.returnFocus();
+    // 단추로 닫으면 초점은 단추다 — 누를 때 단추에 초점을 주지 않는 엔진(WebKit)은 초점이 이미 문서로 떨어져 있다.
+    if (this.open) this.trigger?.focus();
     this.open = !this.open;
   };
 

@@ -16,7 +16,7 @@ const WEBKIT_AXIS = [
   'chip-selectable-keyboard', 'date-picker-focus-hold', 'date-picker-keyboard', 'popover-scroll-dismiss', 'radio-select-keyboard',
   'select-change-semantics', 'auto-scroll', 'popover-contextmenu-key',
   'calendar-week-start', 'calendar-range-focus-ring',
-  'tour',
+  'tour', 'menu-button',
 ];
 
 export default defineConfig({
