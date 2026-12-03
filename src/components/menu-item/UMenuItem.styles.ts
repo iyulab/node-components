@@ -13,9 +13,18 @@ export const styles = css`
   :host(:focus-visible) {
     outline: none;
   }
-  :host([disabled]) {
+  :host([disabled]:not([disabled-reason])),
+  :host([disabled][disabled-reason=""]) {
     opacity: 0.5;
     pointer-events: none;
+  }
+  /* 이유가 있는 꺼진 항목은 닿아야 이유를 보인다 — 흐림은 머리에만 둔다(도움말까지 흐려지지 않게). */
+  :host([disabled][disabled-reason]:not([disabled-reason=""])) .header {
+    opacity: 0.5;
+    cursor: default;
+  }
+  :host([disabled][disabled-reason]:not([disabled-reason=""]):focus-visible) .header {
+    background-color: var(--u-bg-color-hover, #F5F5F5);
   }
 
   .header {

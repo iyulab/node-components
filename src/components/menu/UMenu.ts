@@ -151,7 +151,7 @@ export class UMenu extends UElement {
 
     const items = this.inline
       ? this.getItems(item => {
-        if (item.disabled) return false;
+        if (!item.reachable) return false;
         let current = item.parentItem;
         while (current) {
           if (!current.expanded) return false;
@@ -160,7 +160,7 @@ export class UMenu extends UElement {
         return true;
       })
       : this.getItems(item => {
-        if (item.disabled) return false;
+        if (!item.reachable) return false;
         if (focused?.parentItem) return item.parentItem === focused.parentItem;
         return item.parentItem === null;
       });
@@ -201,11 +201,11 @@ export class UMenu extends UElement {
       // 하위 메뉴 펼침은 «끝 쪽» 화살표 — RTL 에서는 왼쪽(`u-tree` 와 같다).
       case (this.isRtl ? 'ArrowLeft' : 'ArrowRight'):
         e.preventDefault();
-        if (!focused.leaf) {
+        if (!focused.leaf && !focused.disabled) {
           if (!focused.expanded) {
             focused.expanded = true;
           } else {
-            const firstChild = focused.childItems.find(c => !c.disabled);
+            const firstChild = focused.childItems.find(c => c.reachable);
             firstChild?.focus();
           }
         }

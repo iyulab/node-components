@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- **`u-menu-item` has `disabled-reason`.** A disabled item with a reason stays reachable by keyboard and pointer, shows the
+  reason as a tooltip and as its accessible description, and still cannot be picked — the same contract as `u-button`.
+
 ### Fixed
 
 - **A pointer resting on a menu item no longer costs an `Escape`.** Hovering an item without a submenu opened its empty,

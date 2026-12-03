@@ -1,8 +1,9 @@
-import { html, PropertyValues } from "lit";
+import { html, nothing, PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { live } from 'lit/directives/live.js';
 import '../icon/UIcon.js';
 import '../popover/UPopover.js';
+import '../tooltip/UTooltip.js';
 
 import { UElement } from "../UElement.js";
 import { UDivider } from "../divider/UDivider.js";
@@ -51,6 +52,11 @@ export class UMenuItem extends UElement {
   @property({ type: Boolean, reflect: true }) expanded: boolean = false;
   /** 비활성화 여부 */
   @property({ type: Boolean, reflect: true }) disabled: boolean = false;
+  /**
+   * 꺼진 이유 — `disabled` 일 때 호버 · 초점에 도움말로 보이고 접근성 설명이 된다. 그때 항목은 키보드와 포인터가 닿고,
+   * 고름과 하위 메뉴 펼침은 꺼진 항목과 같이 막힌다. 비어 있으면 보통의 꺼진 항목이다.
+   */
+  @property({ type: String, attribute: 'disabled-reason', reflect: true }) disabledReason?: string;
   /** 선택 여부 */
   @property({ type: Boolean, reflect: true }) selected: boolean = false;
   /** 선택된 아이템 표시 방식 */
@@ -70,6 +76,11 @@ export class UMenuItem extends UElement {
   }
 
   private readonly aria = new HostAria(this);
+
+  /** 키보드가 닿는가 — 켜져 있거나, 꺼진 이유를 전해야 한다. */
+  public get reachable(): boolean {
+    return !this.disabled || !!this.disabledReason;
+  }
   /** 하위 메뉴를 가진 동안 라벨 글자가 바뀌는 것을 본다 — 이름을 라벨에서 다시 옮긴다. */
   private labelObserver?: MutationObserver;
 
@@ -81,7 +92,7 @@ export class UMenuItem extends UElement {
   connectedCallback(): void {
     super.connectedCallback();
     this.setAttribute('role', 'menuitem');
-    this.setAttribute('tabindex', this.disabled ? '-1' : '0');
+    this.setAttribute('tabindex', this.reachable ? '0' : '-1');
     if (this.parentElement instanceof UMenuItem) {
       this._parentItem = this.parentElement;
       this.depth = this._parentItem.depth + 1;
@@ -102,11 +113,12 @@ export class UMenuItem extends UElement {
 
     if (changedProperties.has('leaf') || changedProperties.has('expanded')) this.syncSubmenuAria();
 
-    if (changedProperties.has('disabled')) {
-      this.setAttribute('tabindex', this.disabled ? '-1' : '0');
+    if (changedProperties.has('disabled') || changedProperties.has('disabledReason')) {
+      this.setAttribute('tabindex', this.reachable ? '0' : '-1');
       // 역할이 호스트에 있으므로 비활성도 호스트가 알린다 — 보조기술·자동화 도구가 읽는 것은 이 속성이다.
       if (this.disabled) this.setAttribute('aria-disabled', 'true');
       else this.removeAttribute('aria-disabled');
+      this.aria.set('aria-description', this.disabled ? this.disabledReason || null : null);
     }
     if (changedProperties.has('expanded') && !this.expanded) {
       this._childItems.forEach(c => c.expanded = false);
@@ -117,6 +129,9 @@ export class UMenuItem extends UElement {
   }
 
   render() {
+    // 이유 도움말은 호스트 안에 있어 열려 있으면 내용에서 짓는 이름에 섞인다 — 트리에서 빼고(`aria-hidden`) 이유는
+    // 호스트의 `aria-description` 이 전한다. 섀도 루트 바로 아래의 도움말은 기본 앵커가 호스트다(초점 · 포인터가 오는 곳).
+    const reason = this.disabled ? this.disabledReason : undefined;
     return html`
       <div class="header" part="header"
         ${delegate('click', this.handleHeaderClick)}
@@ -161,7 +176,7 @@ export class UMenuItem extends UElement {
             ?hidden=${this.leaf}
             ?open=${live(this.expanded)}
             for=".header"
-            trigger=${this.leaf ? 'manual' : 'hover'}
+            trigger=${this.leaf || this.disabled ? 'manual' : 'hover'}
             placement=${this.isRtl ? "left-start" : "right-start"}
             offset="4"
             strategy="fixed"
@@ -169,6 +184,11 @@ export class UMenuItem extends UElement {
             <slot name="children" @slotchange=${this.handleChildrenSlotChange}></slot>
           </u-popover>`
         }
+
+      ${reason
+        ? html`<u-tooltip class="reason" aria-hidden="true" placement=${this.isRtl ? 'left' : 'right'}
+            offset="4" strategy="fixed">${reason}</u-tooltip>`
+        : nothing}
     `;
   }
 

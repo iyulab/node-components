@@ -88,6 +88,7 @@ activate the menu item, and the menu item's arrow-key navigation applies only wh
 |----------|------|---------|---------|-------------|
 | `value` | `string` | `''` | — | Unique identifier |
 | `disabled` | `boolean` | `false` | ✓ | Disable the item |
+| `disabledReason` | `string` | — | ✓ | Why the item is disabled (attribute `disabled-reason`). The item stays reachable by keyboard and pointer, shows the reason as a tooltip and as its accessible description, and still cannot be picked |
 | `selected` | `boolean` | `false` | ✓ | Selected state |
 | `expanded` | `boolean` | `false` | ✓ | Sub-menu expanded |
 | `indicator` | `'highlight'\|'check'` | `'highlight'` | ✓ | Selection indicator |
