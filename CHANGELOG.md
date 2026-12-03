@@ -1,5 +1,13 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- **A pointer resting on a menu item no longer costs an `Escape`.** Hovering an item without a submenu opened its empty,
+  hidden submenu popover, which took the next `Escape` — the popover or dialog around the menu needed a second press.
+  Only items that have a submenu open one on hover.
+
 ## [3.7.0] - 2026-12-03
 
 ### Added
