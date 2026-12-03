@@ -15,6 +15,9 @@ async function mount(value: string): Promise<UCalendar> {
   el.setAttribute('value', value);
   document.body.appendChild(el);
   await el.updateComplete;
+  // The calendar shows today's month until `showDate()` moves it — `value` alone does not, so pin the month or the test only passes in the month it was written.
+  el.showDate(value);
+  await el.updateComplete;
   await new Promise(r => setTimeout(r, 30));
   return el;
 }

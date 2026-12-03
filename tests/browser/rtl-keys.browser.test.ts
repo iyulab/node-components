@@ -19,6 +19,14 @@ const deep = (): Element | null => {
 };
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** `u-calendar` 은 `value` 가 아니라 `showDate()` 로 보이는 달을 정한다(기본은 오늘의 달) — 시험이 날짜에 기대지 않게 달을 고정한다. */
+async function showMonth(date: string): Promise<void> {
+  const cal = document.querySelector('u-calendar') as HTMLElement & { showDate(d: string): void; updateComplete: Promise<unknown> };
+  cal.showDate(date);
+  await cal.updateComplete;
+  await sleep(60);
+}
+
 async function render(dir: 'ltr' | 'rtl', markup: string): Promise<void> {
   document.documentElement.dir = dir;
   document.body.innerHTML = `<div style="width:500px">${markup}</div>`;
@@ -74,6 +82,7 @@ describe('RTL — 가로 이동 키는 화면 방향이다', () => {
     'u-calendar · %s: 15일에서 %s 를 누르면 %s 에 포커스가 간다',
     async (dir, key, expected) => {
       await render(dir, '<u-calendar value="2026-11-15"></u-calendar>');
+      await showMonth('2026-11-15');
       const cal = document.querySelector('u-calendar')!;
       (cal.shadowRoot!.querySelector('[data-iso="2026-11-15"]') as HTMLElement).focus();
       await userEvent.keyboard(`{${key}}`);
@@ -99,6 +108,7 @@ describe('RTL — 메뉴 · 달력 격자 · 하위 팝오버', () => {
 
   it('u-calendar 의 격자는 RTL 에서 다음 날이 왼쪽에 놓인다(키가 화면을 따라가는 근거)', async () => {
     await render('rtl', '<u-calendar value="2026-11-15"></u-calendar>');
+    await showMonth('2026-11-15');
     const root = document.querySelector('u-calendar')!.shadowRoot!;
     const d15 = root.querySelector('[data-iso="2026-11-15"]')!.getBoundingClientRect();
     const d16 = root.querySelector('[data-iso="2026-11-16"]')!.getBoundingClientRect();
