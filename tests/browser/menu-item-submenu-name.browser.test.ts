@@ -54,6 +54,13 @@ describe('u-menu-item — a submenu parent is named by its own label', () => {
     expect(parent.getAttribute('aria-label')).toBe('Appearance');
   });
 
+  it('🔴the name keeps every letter of the label and folds only whitespace', async () => {
+    await mount(`<u-menu><u-menu-item value="s">Sessions   and
+      settings<u-menu-item>Light</u-menu-item></u-menu-item></u-menu>`);
+    expect(document.querySelector('u-menu-item[value="s"]')!.getAttribute('aria-label')).toBe('Sessions and settings');
+    expect(await named('menuitem')).toContain('Sessions and settings');
+  });
+
   it('NEGATIVE — a leaf item keeps its content name and gets no popup state', async () => {
     await mount(NESTED(false));
     const leaf = document.querySelector<UMenuItem>('u-menu-item[value="about"]')!;

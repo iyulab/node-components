@@ -195,7 +195,7 @@ export class UMenuItem extends UElement {
   private labelText(): string {
     const slot = this.shadowRoot?.querySelector<HTMLSlotElement>('.content slot');
     const nodes = slot ? slot.assignedNodes({ flatten: true }) : [];
-    return nodes.map((n) => n.textContent ?? '').join('').replace(/s+/g, ' ').trim();
+    return nodes.map((n) => n.textContent ?? '').join('').replace(/\s+/g, ' ').trim();
   }
 
   private propagate() {

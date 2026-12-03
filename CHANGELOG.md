@@ -9,6 +9,9 @@
 
 ### Fixed
 
+- **A `u-menu-item` with a submenu keeps every letter of its label in its accessible name.** Since 2.28.1 the name was built
+  by replacing each run of the letter «s» with a space («Sessions» was announced as «Se ion»), and line breaks inside the label
+  were kept. Runs of whitespace are now folded and letters are left alone.
 - **`u-tour` no longer counts a closed `u-dialog` as shown.** A hidden-by-`visibility` element passed the visibility test, so
   `advance: { appears: '#dialog' }` moved on at once, before the dialog was opened, and a `visibility: hidden` target was lit.
 - **A `u-tour` step showing its `missing` guidance no longer blocks the page.** The dim layer covered everything and focus was
