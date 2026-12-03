@@ -1,6 +1,6 @@
 import { describe, it, expect, afterEach } from 'vitest';
 import { html } from 'lit';
-import { userEvent } from 'vitest/browser';
+import { server, userEvent } from 'vitest/browser';
 import '../../src/index.js';
 import type { UTour, TourStep, UTourFinishDetail } from '../../src/components/tour/UTour.js';
 import type { UDialog } from '../../src/components/dialog/UDialog.js';
@@ -12,12 +12,15 @@ import { forcedColors, expectPaintMode } from './forced-colors.js';
  * `u-tour` — 대상 하나를 밝히고(둘레는 막고 구멍 안은 실제로 눌린다) 그 옆에 카드를 붙이는 둘러보기.
  * 구멍 · 막은 곳은 `elementFromPoint` 로, 눌림은 실제 클릭으로, 이름과 알림은 Chromium 접근성 트리로 잰다.
  */
+/** 접근성 트리 · 강제 색 에뮬레이션은 CDP 로 재므로 Chromium 에서만 돈다(WebKit 표본은 구멍 · 눌림 · 초점을 잰다). */
+const chromium = server.browser === 'chromium';
+
 afterEach(async () => {
   document.querySelectorAll<UTour>('u-tour').forEach((t) => t.cancel());
   document.body.replaceChildren();
   window.scrollTo(0, 0);
   Locale.set('en');
-  await forcedColors(false);
+  if (chromium) await forcedColors(false);
 });
 
 interface Recorded {
@@ -485,7 +488,7 @@ describe('u-tour — 대화상자 위', () => {
 });
 
 describe('u-tour — 접근성 · 말', () => {
-  it('🔴카드는 단계 제목이 이름인 비모달 dialog 이고, 단계가 정중한 알림 영역으로 읽힌다', async () => {
+  it.skipIf(!chromium)('🔴카드는 단계 제목이 이름인 비모달 dialog 이고, 단계가 정중한 알림 영역으로 읽힌다', async () => {
     const { tour, rec } = await mount(PAGE, [{ target: '#a', title: 'Pick Alpha', content: 'It is the first button.' }, { content: 'bye' }]);
     tour.start();
     await expect.poll(() => rec.steps).toEqual([0]);
@@ -735,7 +738,7 @@ describe('u-tour — 이미 열려 있는 모달 서랍', () => {
   });
 });
 
-describe('u-tour — 강제 색 모드', () => {
+describe.skipIf(!chromium)('u-tour — 강제 색 모드', () => {
   it('막은 불투명한 면이 되지 않고(아래 화면이 비친다) 강조 테두리는 시스템 색이다', async () => {
     await forcedColors(true);
     expectPaintMode(true);
