@@ -329,8 +329,8 @@ describe('react wrapper — 이벤트 수집', () => {
     });
   });
 
-  // 문서 생성기(.mjs)는 이벤트 맵 해석을 복제하지 않는다 — 지금 components 의 이벤트는 전부 `this.fire<T>` 나
-  // `@event`(네이티브)로 타입이 정해진다. 맵에서만 타입을 얻는 이벤트가 생기면 이 대조가 문서의 낡음을 잡는다.
+  // 문서 생성기(.mjs)의 타입 해석은 축약판이다(`this.fire<T>`, 그리고 `@event` 만 있는 이벤트는 전역 이벤트 맵) —
+  // 래퍼와 어긋나는 선언 형태가 생기면 이 대조가 잡는다.
   it('문서의 detail 열이 래퍼 타입과 같다', () => {
     const doc = renderReactEventsDoc(root);
     const mismatches: string[] = [];

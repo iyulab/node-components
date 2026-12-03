@@ -116,6 +116,7 @@ set on the host yourself always wins and is never overwritten.
 - [`u-pagination`](./references/components/pagination.md) — Page navigation: range and total, page numbers, rows per page (zero-based `page`)
 - [`u-menu`](./references/components/menu.md) — Menu container with keyboard navigation and selection modes
 - [`u-menu-item`](./references/components/menu.md) — Menu entry with optional sub-menu
+- [`u-menu-button`](./references/components/menu.md#u-menu-button) — A button that opens a menu of actions (open, focus, pick, close)
 - [`u-tab-panel`](./references/components/tab-panel.md) — Tab-based content switcher
 - [`u-tab`](./references/components/tab-panel.md) — Individual tab button used inside `u-tab-panel`; with `href`, a link tab for `u-tab-nav`
 - [`u-tab-nav`](./references/components/tab-nav.md) — Tab strip of links (saved views): a `<nav>` with `aria-current`, not a tablist

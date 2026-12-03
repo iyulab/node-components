@@ -75,14 +75,37 @@ function collect(file, map = new Map(), visited = new Set()) {
   return map;
 }
 
+/**
+ * 전역 이벤트 맵이 아는 detail 타입(`'pick': PickEvent` → `type PickEvent = CustomEvent<PickEventDetail>`).
+ * 올라오는 이벤트를 `@event` 로만 적는 요소(스스로 발화하지 않는다)의 타입은 이 선언이 정본이다 — 래퍼도 여기서 푼다.
+ */
+function eventMapDetails(root) {
+  const out = new Map();
+  for (const rel of globSync('src/**/*.ts', { cwd: root })) {
+    const src = readFileSync(join(root, rel), 'utf-8');
+    for (const block of src.matchAll(/interface\s+(?:GlobalEventHandlersEventMap|HTMLElementEventMap)\s*\{([^}]*)\}/g)) {
+      for (const m of block[1].matchAll(/['"]?([\w-]+)['"]?\s*:\s*(\w+)\s*;/g)) {
+        const alias = src.match(new RegExp(String.raw`type\s+${m[2]}\s*=\s*CustomEvent<(\w+)>`));
+        if (alias) out.set(m[1], alias[1]);
+      }
+    }
+  }
+  return out;
+}
+
 export function renderReactEventsDoc(root) {
   const components = [];
+  const mapped = eventMapDetails(root);
   for (const rel of globSync('src/components/**/*.ts', { cwd: root })) {
     const file = join(root, rel);
     const src = readFileSync(file, 'utf-8');
     const tag = src.match(/@customElement\s*\(\s*['"]([^'"]+)['"]\s*\)/);
     if (!tag || isInternalElement(src)) continue;
-    const events = [...collect(file)].map(([name, v]) => ({ name, ...v }));
+    const events = [...collect(file)].map(([name, v]) => ({
+      name,
+      ...v,
+      detail: v.detail === 'unknown' ? mapped.get(name) ?? 'unknown' : v.detail,
+    }));
     if (events.length) components.push({ tag: tag[1], events });
   }
   components.sort((a, b) => a.tag.localeCompare(b.tag));

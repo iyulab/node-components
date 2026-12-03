@@ -33,6 +33,7 @@ export * from './components/icon/UIcon.js';
 export * from './components/icon-button/UIconButton.js';
 export * from './components/input/UInput.js';
 export * from './components/menu/UMenu.js';
+export * from './components/menu-button/UMenuButton.js';
 export * from './components/menu-item/UMenuItem.js';
 export * from './components/option/UOption.js';
 export * from './components/option-group/UOptionGroup.js';

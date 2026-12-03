@@ -4,6 +4,9 @@
 
 ### Added
 
+- **`u-menu-button`: a button that opens a menu of actions.** Put the button in `slot="trigger"` and `u-menu-item`s in the
+  default slot. Opening moves focus to the first item (`ArrowUp` to the last); picking, `Escape` and `Tab` close the menu and
+  return focus to the button; an outside click only closes it.
 - **`u-menu-item` has `disabled-reason`.** A disabled item with a reason stays reachable by keyboard and pointer, shows the
   reason as a tooltip and as its accessible description, and still cannot be picked — the same contract as `u-button`.
 

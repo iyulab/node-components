@@ -17,7 +17,7 @@ u-button.cta { --btn-color: #0f9d58; }
 전역 테마 토큰(`--u-*`)의 전체 목록은 [design-tokens.md](design-tokens.md),
 넣는 방법과 브랜딩 지침은 [theming.md](theming.md) 를 보세요.
 
-**컴포넌트 33개 · 프로퍼티 150개**
+**컴포넌트 34개 · 프로퍼티 151개**
 
 ## `<u-alert>`
 
@@ -133,6 +133,12 @@ u-button.cta { --btn-color: #0f9d58; }
 | `--menu-padding` | 내부 여백 (`appearance="plain"` 은 0) |
 | `--menu-border-width` | 테두리 두께 (`appearance="plain"` 은 0) |
 | `--menu-border-color` | 테두리 색 |
+
+## `<u-menu-button>`
+
+| 프로퍼티 | 설명 |
+|---|---|
+| `--menu-button-min-width` | 메뉴의 최소 폭 (기본값: 160px) |
 
 ## `<u-menu-item>`
 

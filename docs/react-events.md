@@ -21,7 +21,7 @@ import { UDialog } from '@iyulab/components/react';
 
 `detail` 열이 `unknown` 이면: 표준 DOM 이벤트 이름(`change`·`input`·`copy` …)은 그 DOM 타입(`HTMLElementEventMap[이름]` — `Event`·`ClipboardEvent` 등, `detail` 없음), 그 밖의 이름은 `CustomEvent`(detail 타입 미지정)로 노출된다.
 
-**컴포넌트 33개 · 이벤트 55개**
+**컴포넌트 34개 · 이벤트 56개**
 
 ## `<u-alert>`
 
@@ -134,6 +134,12 @@ import { UDialog } from '@iyulab/components/react';
 | React prop | 이벤트 | detail | 설명 |
 |---|---|---|---|
 | `onChange` | `change` | `unknown` | 선택된 아이템이 변경될 때 발생 |
+
+## `<u-menu-button>`
+
+| React prop | 이벤트 | detail | 설명 |
+|---|---|---|---|
+| `onPick` | `pick` | `PickEventDetail` | 항목을 골랐을 때(항목의 `pick` 이 올라온다) |
 
 ## `<u-menu-item>`
 

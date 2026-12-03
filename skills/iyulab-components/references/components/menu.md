@@ -1,11 +1,12 @@
-# u-menu / u-menu-item
+# u-menu / u-menu-item / u-menu-button
 
 ```ts
 import '@iyulab/components/dist/components/menu/UMenu.js';
 import '@iyulab/components/dist/components/menu-item/UMenuItem.js';
+import '@iyulab/components/dist/components/menu-button/UMenuButton.js';
 ```
 
-**Tags:** `u-menu`, `u-menu-item`
+**Tags:** `u-menu`, `u-menu-item`, `u-menu-button`
 
 Keyboard-navigable menu. Supports single/multiple selection, highlight or checkmark indicator, and nested sub-menus.
 
@@ -25,6 +26,67 @@ Keyboard-navigable menu. Supports single/multiple selection, highlight or checkm
   </u-menu-item>
 </u-menu>
 ```
+
+---
+
+## u-menu-button
+
+One button that opens a list of actions — a «⋯» on a row, an «Actions» button in a toolbar. Use it instead of wiring
+a `u-popover` and a `u-menu` yourself: it also moves focus in and back.
+
+```html
+<u-menu-button>
+  <u-icon-button slot="trigger" name="dots" lib="tabler" aria-label="Row actions"></u-icon-button>
+  <u-menu-item value="edit">Edit</u-menu-item>
+  <u-menu-item value="approve" disabled disabled-reason="Already approved">Approve</u-menu-item>
+  <u-divider></u-divider>
+  <u-menu-item value="delete">Delete</u-menu-item>
+</u-menu-button>
+```
+
+```js
+menuButton.addEventListener('pick', (e) => run(e.detail.value));
+```
+
+| Action | Result |
+|--------|--------|
+| Click, `Enter`, `Space`, `ArrowDown` on the button | Opens with focus on the first item |
+| `ArrowUp` on the button | Opens with focus on the last item |
+| Arrow keys, `Home`, `End` in the menu | Move between items (wrapping) |
+| Picking an item · `Escape` | Closes; focus returns to the button |
+| `Tab` · `Shift+Tab` | Closes; focus moves on from the button |
+| Click outside | Closes; focus stays where you clicked |
+
+While an item is showing its `disabled-reason`, the first `Escape` dismisses that tooltip and the next closes the menu.
+
+A disabled button opens nothing. The trigger gets `aria-haspopup="menu"` and `aria-expanded`, and the menu is named
+after it — so an icon-only trigger needs its own `aria-label`.
+
+### Slots
+
+| Name | Description |
+|------|-------------|
+| `trigger` | The button that opens the menu (`u-button`, `u-icon-button` or `<button>`) |
+| *(default)* | `u-menu-item` or `u-divider` elements |
+
+### Properties
+
+| Property | Type | Default | Reflect | Description |
+|----------|------|---------|---------|-------------|
+| `open` | `boolean` | `false` | ✓ | Whether the menu is open |
+| `placement` | `Placement` | `'bottom-start'` | — | Side of the button; flips when there is no room |
+
+### Events
+
+| Event | Description |
+|-------|-------------|
+| `pick` | An item was picked (the item's own event, `detail.value`) |
+
+### CSS Custom Properties
+
+| Property | Description |
+|----------|-------------|
+| `--menu-button-min-width` | Minimum width of the menu (default `160px`) |
 
 ---
 
@@ -114,4 +176,5 @@ the item wins.
 | `header` | Item header row |
 | `content` | Label content area |
 | `submenu` | Inline sub-menu wrapper |
-| `popover` | Popover sub-menu wrapper |
+| `popover` | Popover sub-menu wrapper (`u-menu-item`) · the floating box (`u-menu-button`) |
+| `menu` | The `u-menu` holding the items (`u-menu-button`) |
