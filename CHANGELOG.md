@@ -14,8 +14,8 @@
 - **A `u-tour` step showing its `missing` guidance no longer blocks the page.** The dim layer covered everything and focus was
   trapped on the card, so the user could not do what the guidance asked (pick a row, open the window). While the guidance shows
   the page is not dimmed or blocked, focus is free, and the card sits in the bottom corner instead of the middle.
-- **A list the target opens is clickable during a `u-tour` step.** A `u-select` (or any floating element) inside the target opened
-  its list below the lit area, and the dim layer swallowed the clicks. The dim layer is now one layer with the target and the open
+- **What the target opens is clickable during a `u-tour` step.** A `u-select` inside the target, or a `u-popover` / menu anchored on the
+  target (a «⋯» button), opened its list outside the lit area, and the dim layer swallowed the clicks. The dim layer is now one layer with the target and the open
   lists cut out (the `scrim` part is that layer; it was four panes), and the card stands clear of an open list.
 - **Going «Previous» into a `u-tour` step whose condition is already true no longer bounces forward.** A step with an app condition
   (`advance` as a function, `{ appears }` or `{ gone }`) now stays when you return to it, with a «Next» button, until the condition has

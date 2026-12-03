@@ -125,21 +125,27 @@ function mergeBoxes(boxes: Box[]): Box[] {
   return out;
 }
 
-/** 대상 안(섀도 트리 포함)에서 지금 열려 있는 떠 있는 요소(선택 목록 · 팝오버)의 화면 상자 — 구멍 밖으로 나온 부분도 눌려야 한다. */
-function openFloatingBoxes(root: Element): DOMRect[] {
-  const boxes: DOMRect[] = [];
+/** `node` 가 `root` 의 안쪽인가 — 섀도 경계를 넘어 올라간다. */
+function isInside(root: Element, node: Node | null): boolean {
+  for (let n: Node | null = node; n; n = n.parentNode ?? (n instanceof ShadowRoot ? n.host : null)) if (n === root) return true;
+  return false;
+}
+
+/**
+ * 지금 열려 있는 떠 있는 요소(선택 목록 · 팝오버 · 메뉴) 가운데 **대상에 속한 것** — 대상 안에 있거나, 대상(또는 그 안의 요소)을 앵커로 삼는다.
+ * 대상이 연 띄움은 대상의 일부다: 구멍 밖으로 나온 부분도 눌려야 한다. 문서 전체를 훑으므로 상호작용 뒤에만 부른다.
+ */
+function findOwnedFloating(target: Element): UFloatingElement[] {
+  const found: UFloatingElement[] = [];
   const visit = (start: Element) => {
     const walker = document.createTreeWalker(start, NodeFilter.SHOW_ELEMENT);
     for (let el = walker.currentNode as Element | null; el; el = walker.nextNode() as Element | null) {
-      if (el instanceof UFloatingElement && el.open && !el.hasAttribute('anchor-hidden')) {
-        const r = el.getBoundingClientRect();
-        if (r.width > 0 && r.height > 0) boxes.push(r);
-      }
+      if (el instanceof UFloatingElement && el.open && (isInside(target, el) || (el.anchors ?? []).some((a) => isInside(target, a)))) found.push(el);
       if (el.shadowRoot) for (const child of Array.from(el.shadowRoot.children)) visit(child);
     }
   };
-  visit(root);
-  return boxes;
+  visit(document.body);
+  return found;
 }
 
 function find(selector: string): Element | null {
@@ -223,6 +229,8 @@ export class UTour extends UElement {
   /** 조건이 «거짓을 본 뒤» 에야 참이 돼서 넘어간다 — «이전» 으로 돌아온 단계가 이미 참이면 거짓이 될 때까지 머문다. */
   private armed = true;
   private burst: number[] = [];
+  /** 대상에 속한 열린 떠 있는 요소 — 상호작용 뒤에 다시 찾는다(문서 전체를 훑는다). */
+  private floating: UFloatingElement[] = [];
 
   private targetEl: Element | null = null;
   private waitTimer?: number;
@@ -392,6 +400,7 @@ export class UTour extends UElement {
     this.frame = 0;
     for (const t of this.burst) window.clearTimeout(t);
     this.burst = [];
+    this.floating = [];
     this.stopAutoUpdate?.();
     this.stopAutoUpdate = undefined;
   }
@@ -505,6 +514,7 @@ export class UTour extends UElement {
     // 자리를 잡기 전의 카드는 화면 구석(0, 0)에 있다 — 그 자리에서 대상을 가리지 않게 첫 계산이 끝날 때까지 숨긴다.
     card.style.visibility = 'hidden';
     if (target) target.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+    this.floating = target ? findOwnedFloating(target) : [];
     await this.reposition();
     if (token !== this.token || !this.running) return;
     card.style.visibility = '';
@@ -550,7 +560,11 @@ export class UTour extends UElement {
       this.place(highlight, hole.x, hole.y, hole.width, hole.height);
       highlight.hidden = false;
       holes.push(hole);
-      for (const f of openFloatingBoxes(target)) holes.push({ x: f.left - view.left, y: f.top - view.top, width: f.width, height: f.height });
+      for (const el of this.floating) {
+        if (!el.open || el.hasAttribute('anchor-hidden')) continue;
+        const f = el.getBoundingClientRect();
+        if (f.width > 0 && f.height > 0) holes.push({ x: f.left - view.left, y: f.top - view.top, width: f.width, height: f.height });
+      }
     } else {
       highlight.hidden = true;
     }
@@ -637,10 +651,12 @@ export class UTour extends UElement {
   /** 대상 안의 조작이 선택 목록 · 팝오버를 열고 닫는다 — 그 자리가 정착할 때까지 몇 번 구멍을 다시 판다. */
   private onInteract = (): void => {
     if (!this.running || !this.shown || !this.targetEl) return;
-    void this.reposition();
+    const target = this.targetEl;
+    const refresh = () => { this.floating = findOwnedFloating(target); void this.reposition(); };
+    refresh();
     for (const t of this.burst) window.clearTimeout(t);
     const token = this.token;
-    this.burst = [60, 160, 360].map((ms) => window.setTimeout(() => { if (token === this.token) void this.reposition(); }, ms));
+    this.burst = [60, 160, 360].map((ms) => window.setTimeout(() => { if (token === this.token) refresh(); }, ms));
   };
 
   private onPrevious = (): void => this.previous();

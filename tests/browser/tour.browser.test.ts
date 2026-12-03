@@ -662,6 +662,79 @@ describe('u-tour — 닫힌 대화상자 · 안내만 선 단계 · 열린 목�
   });
 });
 
+describe('u-tour — 대상이 연 띄움 · 열린 모달 서랍', () => {
+  it('🔴대상이 띄움(popover · menu)을 여는 단추이면 열린 메뉴 항목도 눌린다 — 대상이 연 띄움은 대상의 일부다', async () => {
+    const { tour, rec } = await mount(
+      `${PAGE}<button id="more">More</button><u-popover for="#more" trigger="click"><u-menu><u-menu-item id="mi1">Edit</u-menu-item><u-menu-item id="mi2">Delete</u-menu-item></u-menu></u-popover>`,
+      [{ target: '#more', content: 'Open the menu' }],
+    );
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    await userEvent.click(q('#more'));
+    const item = q('#mi2');
+    await expect.poll(() => item.getBoundingClientRect().height > 0).toBe(true);
+    await settle();
+    const r = item.getBoundingClientRect();
+    expect(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2), '메뉴 항목 자리의 맞는 것이 둘러보기 층(막 · 카드)이 아니다').not.toBe(tour);
+    let picks = 0;
+    item.addEventListener('pick', () => picks++); // 메뉴 항목은 클릭을 삼키고 pick 을 낸다
+    await userEvent.click(item);
+    await expect.poll(() => picks).toBe(1);
+  });
+
+  it('🔴단계가 연 모달 서랍 위에서도 카드(다음 · 이전)가 눌리고, 서랍 안 대상이 밝다', async () => {
+    const { tour, rec } = await mount(`${PAGE}<u-drawer id="dr"><span slot="header">Sheet</span><button id="inside">Inside</button></u-drawer>`, [
+      { target: '#a', content: 'Open the sheet', advance: { appears: '#inside' } },
+      { target: '#inside', content: 'Now inside the sheet' },
+      { content: 'Last' },
+    ]);
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    q<HTMLElement & { open: boolean }>('#dr').open = true; // 모달(기본)
+    await expect.poll(() => rec.steps, { timeout: 3000 }).toEqual([0, 1]);
+    await expect.poll(() => hit(q('#inside')), { timeout: 3000 }).toBe(q('#inside')); // 서랍이 슬라이드해 들어온 뒤
+    await userEvent.click(inner(tour, '.next'));
+    await expect.poll(() => rec.steps).toEqual([0, 1, 2]);
+    await userEvent.click(inner(tour, '.previous'));
+    await expect.poll(() => rec.steps).toEqual([0, 1, 2, 1]);
+  });
+
+  it('🔴모달 서랍이 «같은 단계 도중» 에 열려도 카드(다음)가 눌린다 — 서랍의 초점 가둠이 카드를 가두지 않는다', async () => {
+    const { tour, rec } = await mount(`${PAGE}<u-drawer id="dr"><span slot="header">Sheet</span><button id="inside">Inside</button></u-drawer>`, [
+      { target: '#a', content: 'Press Next after the sheet opens' },
+      { target: '#b', content: 'two' },
+    ]);
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    q<HTMLElement & { open: boolean }>('#dr').open = true; // 단계가 그대로인 채 앱이 모달 서랍을 연다
+    await expect.poll(() => q('#inside').getBoundingClientRect().left, { timeout: 3000 }).toBeLessThan(window.innerWidth); // 서랍이 슬라이드해 들어왔다
+    await settle();
+    await userEvent.click(inner(tour, '.next'));
+    await expect.poll(() => rec.steps).toEqual([0, 1]);
+  });
+});
+
+describe('u-tour — 이미 열려 있는 모달 서랍', () => {
+  it('🔴모달 서랍이 먼저 열려 있는 채로 시작해도 카드(다음 · 이전)가 눌린다 — 대상이 서랍 밖이어도', async () => {
+    document.body.innerHTML = `${PAGE}<u-drawer id="dr" open><span slot="header">Sheet</span><button id="inside">Inside</button></u-drawer><u-tour></u-tour>`;
+    const tour = q<UTour>('u-tour');
+    await tour.updateComplete;
+    await expect.poll(() => q('#inside').getBoundingClientRect().left, { timeout: 3000 }).toBeLessThan(window.innerWidth);
+    await settle();
+    const steps: number[] = [];
+    tour.addEventListener('step', (e) => steps.push(e.detail.index));
+    tour.steps = [{ target: '#a', content: 'one' }, { target: '#inside', content: 'two' }, { content: 'three' }];
+    tour.start();
+    await expect.poll(() => steps).toEqual([0]);
+    await userEvent.click(inner(tour, '.next'));
+    await expect.poll(() => steps).toEqual([0, 1]);
+    await userEvent.click(inner(tour, '.next'));
+    await expect.poll(() => steps).toEqual([0, 1, 2]);
+    await userEvent.click(inner(tour, '.previous'));
+    await expect.poll(() => steps).toEqual([0, 1, 2, 1]);
+  });
+});
+
 describe('u-tour — 강제 색 모드', () => {
   it('막은 불투명한 면이 되지 않고(아래 화면이 비친다) 강조 테두리는 시스템 색이다', async () => {
     await forcedColors(true);

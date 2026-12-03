@@ -111,8 +111,9 @@ values» helper) are inside the card, so Tab reaches them.
   says «Step N of M» followed by the card text. Tab goes round the card's buttons and the lit target only (an open modal dialog's own
   focus trap is paused meanwhile). Esc ends the tour (`dismissed`) — one Esc closes only the topmost layer. When the tour ends, focus
   returns to where it was when it started.
-- The dim layer swallows clicks outside the target; the hole is open, so the target takes real clicks, keys and focus. A list or popover
-  the target opens (a `u-select` list, a date picker) is inside the hole too, even where it reaches past the target, and the card
+- The dim layer swallows clicks outside the target; the hole is open, so the target takes real clicks, keys and focus. What the target opens
+  is part of the target: a list inside it (a `u-select` list, a date picker) or a popover / menu anchored on it (a «⋯» button that opens a
+  `u-popover` with a `u-menu`) is inside the hole too, even where it reaches past the target, and the card
   stands clear of it. Page scroll still works and the highlight and card follow it. The card flips (to the other side, then to the
   side of the target) and shifts to stay on screen; for a target taller than the screen it overlaps the target rather than leaving the
   screen.
