@@ -20,16 +20,18 @@ export const styles = css`
     display: none;
   }
 
-  /* 대상 둘레를 막는 네 조각 — 위치와 크기는 스크립트가 픽셀로 쓴다(뷰포트 좌표라 논리 방향이 아니다). */
+  /* 화면 전체를 덮는 막 — 대상(과 그 안에서 열린 목록)의 자리는 스크립트가 clip-path 로 뚫는다. 뚫린 곳은 그리지도 않고 클릭도 받지
+     않으므로 구멍 안의 대상이 눌린다. */
   .scrim {
     position: absolute;
-    /* physical-ok: the origin of the script-computed viewport coordinates (target rect minus the layer origin) */
-    left: 0;
-    top: 0;
-    width: 0;
-    height: 0;
+    inset: 0;
     pointer-events: auto;
     background: var(--u-overlay-bg-color, rgba(0, 0, 0, 0.5));
+  }
+  /* 대상이 끝내 안 보여 안내만 서는 동안 — 사용자가 화면을 조작해 대상을 되살려야 하므로 막지도 어둡게 하지도 않는다. */
+  .layer[data-missing] .scrim {
+    pointer-events: none;
+    background: transparent;
   }
 
   /* 강조 테두리 — 구멍 둘레를 그릴 뿐 클릭은 통과시킨다. */
@@ -74,6 +76,12 @@ export const styles = css`
     inset: 0;
     margin: auto;
     block-size: fit-content;
+  }
+  /* missing 안내 — 가운데를 가리지 않고 아래 모서리에 선다. */
+  .card[data-docked] {
+    inset: auto;
+    inset-block-end: 1em;
+    inset-inline-end: 1em;
   }
   /* 단계마다 초점이 오는 상자 — 도구가 옮긴 초점이라 고리를 그리지 않는다(Tab 순서에 들지 않는다). */
   .card:focus {

@@ -1,5 +1,28 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **`u-tour` has a `header` slot.** App content at the very top of the card, above the «N / M» text — the tour's own title, for
+  instance. It is drawn only while the tour runs.
+
+### Fixed
+
+- **`u-tour` no longer counts a closed `u-dialog` as shown.** A hidden-by-`visibility` element passed the visibility test, so
+  `advance: { appears: '#dialog' }` moved on at once, before the dialog was opened, and a `visibility: hidden` target was lit.
+- **A `u-tour` step showing its `missing` guidance no longer blocks the page.** The dim layer covered everything and focus was
+  trapped on the card, so the user could not do what the guidance asked (pick a row, open the window). While the guidance shows
+  the page is not dimmed or blocked, focus is free, and the card sits in the bottom corner instead of the middle.
+- **A list the target opens is clickable during a `u-tour` step.** A `u-select` (or any floating element) inside the target opened
+  its list below the lit area, and the dim layer swallowed the clicks. The dim layer is now one layer with the target and the open
+  lists cut out (the `scrim` part is that layer; it was four panes), and the card stands clear of an open list.
+- **Going «Previous» into a `u-tour` step whose condition is already true no longer bounces forward.** A step with an app condition
+  (`advance` as a function, `{ appears }` or `{ gone }`) now stays when you return to it, with a «Next» button, until the condition has
+  been false once; then it moves on by itself as before.
+- **A `u-tour` card stays on screen next to a target taller than the screen, or a wide one.** With no room above or below, the card
+  now goes to the side and, failing that, overlaps the target (it used to leave the screen, hiding its buttons).
+
 ## [3.6.0] - 2026-11-30
 
 ### Added

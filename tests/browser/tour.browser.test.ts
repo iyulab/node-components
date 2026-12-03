@@ -123,6 +123,7 @@ describe('u-tour — 구멍과 막', () => {
       const ring = inner(tour, '.highlight').getBoundingClientRect();
       return Math.round(ring.top - (q('#a').getBoundingClientRect().top - 6));
     }).toBe(0);
+    await settle();
     const card = inner(tour, '.card').getBoundingClientRect();
     const target = q('#a').getBoundingClientRect();
     expect(card.top).toBeGreaterThanOrEqual(target.bottom - 1);
@@ -517,6 +518,147 @@ describe('u-tour — 접근성 · 말', () => {
     expect(inner(tour, '.next').textContent!.trim()).toBe('다음');
     expect(inner(tour, '.end').textContent!.trim()).toBe('둘러보기 종료');
     await expect.poll(() => inner(tour, '.live').textContent!).toContain('2단계 중 1단계');
+  });
+});
+
+describe('u-tour — 닫힌 대화상자 · 안내만 선 단계 · 열린 목록 · 되돌아옴 · 큰 대상 · 머리 슬롯', () => {
+  it('🔴① 닫힌 u-dialog 는 «보임» 이 아니다 — { appears } 가 열리기 전에 넘어가지 않고, 열리면 넘어간다', async () => {
+    const { tour, rec } = await mount(`${PAGE}<u-dialog id="dlg"><button id="inside">Inside</button></u-dialog>`, [
+      { target: '#a', content: 'Open the dialog', advance: { appears: '#dlg' } },
+      { target: '#b', content: 'next' },
+    ]);
+    await q<UDialog>('#dlg').updateComplete;
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    await settle();
+    await settle();
+    expect(tour.index).toBe(0); // 대화상자는 닫혀 있다 — 시작하자마자 넘어가면 안 된다
+    q<UDialog>('#dlg').open = true;
+    await expect.poll(() => rec.steps, { timeout: 3000 }).toEqual([0, 1]);
+  });
+
+  it('🔴② missing 안내만 보이는 동안 화면은 막히지 않고(눌리고 · 초점이 가고) 카드는 화면 가운데를 가리지 않는다', async () => {
+    const { tour, rec } = await mount(PAGE + '<input id="name" aria-label="Name">', [
+      { target: '#a', content: 'one' },
+      { target: '#gone', content: 'Pick a row on the page', missing: 'Click a row, then come back', timeout: 100 },
+    ]);
+    const missing: number[] = [];
+    tour.addEventListener('step-missing', (e) => missing.push(e.detail.index));
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    await userEvent.click(inner(tour, '.next'));
+    await expect.poll(() => missing).toEqual([1]);
+    await settle();
+
+    expect(hit(q('#b'))).toBe(q('#b')); // 막이 클릭을 삼키지 않는다
+    let clicks = 0;
+    q('#b').addEventListener('click', () => clicks++);
+    await userEvent.click(q('#b'));
+    expect(clicks).toBe(1);
+    await userEvent.click(q('#name'));
+    await settle();
+    expect(deep()).toBe(q('#name')); // 초점 가둠이 입력으로 가는 초점을 도로 가져가지 않는다
+
+    const card = inner(tour, '.card').getBoundingClientRect();
+    expect(card.bottom).toBeLessThanOrEqual(window.innerHeight);
+    expect(card.top, '화면 가운데가 아니라 구석에 선다').toBeGreaterThan(window.innerHeight / 2 - card.height / 2 + 4);
+  });
+
+  it('🔴③ 대상 안 u-select 의 선택지가 구멍 밖으로 나와도 눌린다(목록이 막에 가리지 않는다)', async () => {
+    const { tour, rec } = await mount(
+      `${PAGE}<div style="padding: 0 24px"><u-select id="sel" placeholder="Pick"><u-option value="a">Apple</u-option><u-option value="b">Banana</u-option></u-select></div>`,
+      [{ target: '#sel', content: 'Choose a fruit' }],
+    );
+    const select = q<HTMLElement & { value: string }>('#sel');
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    await userEvent.click(select);
+    const option = q('u-option[value="b"]');
+    await expect.poll(() => {
+      const r = option.getBoundingClientRect();
+      return r.height > 0 && r.top >= select.getBoundingClientRect().bottom;
+    }).toBe(true);
+    await settle();
+    const hole = select.getBoundingClientRect();
+    const r = option.getBoundingClientRect();
+    expect(r.top, '선택지는 구멍(대상) 밖에 떠 있다').toBeGreaterThanOrEqual(hole.bottom);
+    const top = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+    expect(top, '그 자리의 맞는 것이 둘러보기 층(막 · 카드)이 아니다').not.toBe(tour);
+    await userEvent.click(option);
+    await expect.poll(() => select.value).toBe('b');
+  });
+
+  it('🔴④ 조건이 이미 참인 단계로 «이전» 을 눌러 돌아오면 머문다(튕겨 나가지 않는다) — «다음» 으로 스스로 간다', async () => {
+    let ok = false;
+    const { tour, rec } = await mount(PAGE, [
+      { target: '#a', content: 'one' },
+      { target: '#b', content: 'Fill it', advance: () => ok },
+      { target: '#c', content: 'three' },
+    ]);
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    await userEvent.click(inner(tour, '.next'));
+    await expect.poll(() => rec.steps).toEqual([0, 1]);
+    expect(tour.shadowRoot!.querySelector('.next')).toBeNull(); // 조건 단계 — 처음엔 «다음» 이 없다
+    ok = true;
+    tour.check();
+    await expect.poll(() => rec.steps).toEqual([0, 1, 2]);
+
+    await userEvent.click(inner(tour, '.previous')); // 조건이 참인 단계로 돌아간다
+    await expect.poll(() => rec.steps).toEqual([0, 1, 2, 1]);
+    await settle();
+    await settle();
+    expect(tour.index).toBe(1); // 머문다
+    expect(inner(tour, '.next'), '튕겨 나갈 수 없으니 사용자가 갈 «다음» 이 있다').toBeTruthy();
+    await userEvent.click(inner(tour, '.next'));
+    await expect.poll(() => rec.steps).toEqual([0, 1, 2, 1, 2]);
+
+    // 조건이 거짓이 됐다가 다시 참이 되면 그때는 종전처럼 스스로 넘어간다.
+    await userEvent.click(inner(tour, '.previous'));
+    await expect.poll(() => rec.steps).toEqual([0, 1, 2, 1, 2, 1]);
+    ok = false;
+    tour.check();
+    await settle();
+    expect(tour.index).toBe(1);
+    ok = true;
+    tour.check();
+    await expect.poll(() => rec.steps).toEqual([0, 1, 2, 1, 2, 1, 2]);
+  });
+
+  it('🔴⑤ 화면보다 큰 대상 — 위 · 아래 어디에도 자리가 없으면 카드는 대상 위에 겹쳐서라도 화면 안에 선다', async () => {
+    const { tour, rec } = await mount(`<div id="tall" style="height: 3000px; margin: 0 4px; background: #eee">tall</div>`, [
+      { target: '#tall', content: 'A very tall target', title: 'Tall' },
+    ]);
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    await settle();
+    const card = inner(tour, '.card').getBoundingClientRect();
+    expect(card.top).toBeGreaterThanOrEqual(0);
+    expect(card.bottom).toBeLessThanOrEqual(window.innerHeight);
+    expect(card.left).toBeGreaterThanOrEqual(0);
+    expect(card.right).toBeLessThanOrEqual(window.innerWidth);
+    await userEvent.click(inner(tour, '.next')); // 카드 단추가 실제로 눌린다(화면 밖이면 이 클릭이 시간 초과한다)
+    await expect.poll(() => rec.finishes.map((f) => f.reason)).toEqual(['completed']);
+  });
+
+  it('⑥ header 슬롯 — 둘러보기 제목 같은 앱 내용이 카드 맨 위에 서고, 진행 중에만 보인다', async () => {
+    document.body.innerHTML = `${PAGE}<u-tour><span slot="header" id="h">Business trip walkthrough</span></u-tour>`;
+    const tour = q<UTour>('u-tour');
+    await tour.updateComplete;
+    const rec: number[] = [];
+    tour.addEventListener('step', (e) => rec.push(e.detail.index));
+    tour.steps = [{ target: '#a', content: 'x' }];
+    const h = q('#h');
+    expect(h.getBoundingClientRect().width, '진행 전에는 그려지지 않는다').toBe(0);
+    tour.start();
+    await expect.poll(() => rec).toEqual([0]);
+    const card = inner(tour, '.card').getBoundingClientRect();
+    const r = h.getBoundingClientRect();
+    expect(r.width).toBeGreaterThan(0);
+    expect(r.top).toBeGreaterThanOrEqual(card.top);
+    expect(r.bottom).toBeLessThanOrEqual(card.bottom);
+    const progress = inner(tour, '.progress').getBoundingClientRect();
+    expect(r.top, '진행 표시보다 위').toBeLessThanOrEqual(progress.top);
   });
 });
 

@@ -5,6 +5,7 @@ import { createFocusTrap, type FocusTrap } from 'focus-trap';
 
 import '../button/UButton.js';
 import { UElement } from '../UElement.js';
+import { UFloatingElement } from '../UFloatingElement.js';
 import { styles } from './UTour.styles.js';
 import { Locale } from '../../utilities/Locale.js';
 import { OverlayManager } from '../../utilities/OverlayManager.js';
@@ -16,7 +17,8 @@ import { delegate } from '../../utilities/listenInShadow.js';
  * 단계가 넘어가는 조건.
  * - `'next'` — 사용자가 카드의 «다음» / «끝내기» 를 누른다(기본).
  * - `'click'` — 사용자가 **대상을 실제로** 누른다. 대상의 자기 핸들러가 먼저 돌고 그 뒤에 넘어간다.
- * - `() => boolean` — 앱 조건. 단계가 보이는 순간부터 참이 되면(처음부터 참이어도) 넘어간다.
+ * - `() => boolean` — 앱 조건. 단계가 보이는 순간부터 참이 되면(처음부터 참이어도) 넘어간다. 단 «이전» 으로 **돌아온** 단계가 이미 참이면
+ *   튕겨 나가지 않고 머문다 — 카드에 «다음» 이 서고, 조건이 한 번 거짓이 됐다가 다시 참이 될 때 종전처럼 넘어간다(`{ appears }` · `{ gone }` 도 같다).
  * - `{ appears }` — 이 선택자에 맞는 **보이는** 요소가 생기면 넘어간다.
  * - `{ gone }` — 이 선택자에 맞는 보이는 요소가 없으면 넘어간다.
  */
@@ -91,11 +93,53 @@ const POLL_MS = 250;
  */
 const TABBABLE_OPTIONS = { getShadowRoot: true, includeContainer: true };
 
-const SIDES = ['top', 'bottom', 'start', 'end'] as const;
-
-/** 레이아웃에 있고 보이는가 — 둘러보기 자신은 제외한다. */
+/**
+ * 레이아웃에 있고 보이는가. `visibility: hidden` 도 «안 보임» 이다 — 닫힌 `u-dialog` 가 이 모양이라 인자 없는 `checkVisibility()` 는
+ * 그것을 보인다고 답한다(`{ appears: '#dialog' }` 가 열기 전에 참이 된다).
+ */
 function isShown(el: Element): boolean {
-  return typeof el.checkVisibility === 'function' ? el.checkVisibility() : el.getClientRects().length > 0;
+  return typeof el.checkVisibility === 'function' ? el.checkVisibility({ visibilityProperty: true }) : el.getClientRects().length > 0;
+}
+
+interface Box { x: number; y: number; width: number; height: number }
+
+/** 겹치거나 맞닿는 상자를 하나로 묶는다 — 막의 구멍은 even-odd 로 파므로 겹친 구멍이 도로 막히면 안 된다. */
+function mergeBoxes(boxes: Box[]): Box[] {
+  const out = boxes.map((b) => ({ ...b }));
+  for (let merged = true; merged;) {
+    merged = false;
+    outer: for (let i = 0; i < out.length; i++) {
+      for (let j = i + 1; j < out.length; j++) {
+        const a = out[i];
+        const b = out[j];
+        if (a.x > b.x + b.width || b.x > a.x + a.width || a.y > b.y + b.height || b.y > a.y + a.height) continue;
+        const x = Math.min(a.x, b.x);
+        const y = Math.min(a.y, b.y);
+        out[i] = { x, y, width: Math.max(a.x + a.width, b.x + b.width) - x, height: Math.max(a.y + a.height, b.y + b.height) - y };
+        out.splice(j, 1);
+        merged = true;
+        break outer;
+      }
+    }
+  }
+  return out;
+}
+
+/** 대상 안(섀도 트리 포함)에서 지금 열려 있는 떠 있는 요소(선택 목록 · 팝오버)의 화면 상자 — 구멍 밖으로 나온 부분도 눌려야 한다. */
+function openFloatingBoxes(root: Element): DOMRect[] {
+  const boxes: DOMRect[] = [];
+  const visit = (start: Element) => {
+    const walker = document.createTreeWalker(start, NodeFilter.SHOW_ELEMENT);
+    for (let el = walker.currentNode as Element | null; el; el = walker.nextNode() as Element | null) {
+      if (el instanceof UFloatingElement && el.open && !el.hasAttribute('anchor-hidden')) {
+        const r = el.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0) boxes.push(r);
+      }
+      if (el.shadowRoot) for (const child of Array.from(el.shadowRoot.children)) visit(child);
+    }
+  };
+  visit(root);
+  return boxes;
 }
 
 function find(selector: string): Element | null {
@@ -129,7 +173,7 @@ function deepActiveElement(): HTMLElement | null {
  * 돈다. Esc 는 둘러보기를 끝낸다(가장 위 층 하나만 닫는 규칙을 따른다). 끝나면 시작 때 초점이 있던 요소로 돌아간다.
  *
  * @csspart layer - 화면을 덮는 고정 층
- * @csspart scrim - 대상 둘레를 어둡게 하는 막(네 조각)
+ * @csspart scrim - 대상 둘레를 어둡게 하는 막 — 대상(과 대상 안에서 열린 선택 목록 · 팝오버)의 자리는 구멍으로 뚫려 있다
  * @csspart highlight - 대상 둘레의 강조 테두리
  * @csspart card - 안내 카드
  * @csspart progress - «N / M» 글자
@@ -139,6 +183,8 @@ function deepActiveElement(): HTMLElement | null {
  * @csspart end - «둘러보기 종료» 단추
  * @csspart previous - «이전» 단추
  * @csspart next - «다음» · «끝내기» 단추
+ *
+ * @slot header - 카드 맨 위(진행 표시 위)에 서는 앱 내용 — 예: 둘러보기 제목. 진행 중에만 그려진다.
  *
  * @event step - 단계가 보였다(대상이 있는 단계는 대상이 보인 뒤). `detail: { index, step }`
  * @event step-skip - 대상이 끝내 보이지 않거나 `skip` 조건이 참이라 단계를 건너뛰었다. `detail: { index, step }`
@@ -174,6 +220,9 @@ export class UTour extends UElement {
   private shownIndex = -1;
   private stepAnnounced = false;
   private advancing = false;
+  /** 조건이 «거짓을 본 뒤» 에야 참이 돼서 넘어간다 — «이전» 으로 돌아온 단계가 이미 참이면 거짓이 될 때까지 머문다. */
+  private armed = true;
+  private burst: number[] = [];
 
   private targetEl: Element | null = null;
   private waitTimer?: number;
@@ -189,6 +238,8 @@ export class UTour extends UElement {
   @state() private blocked = false;
   /** 대상이 끝내 안 보여 `missing` 안내를 보이는 중인가. */
   @state() private missingActive = false;
+  /** 조건 단계가 이미 참인 채 «이전» 으로 돌아와 머무는 중인가 — «다음» 이 선다. */
+  @state() private holding = false;
 
   private get step(): TourStep | undefined {
     return this.steps[this.shownIndex];
@@ -220,6 +271,7 @@ export class UTour extends UElement {
     OverlayManager.openLayer(this, () => this.end('dismissed'));
     document.addEventListener('click', this.onDocumentClick, true);
     for (const type of ['input', 'change', 'submit', 'keyup']) document.addEventListener(type, this.schedule, true);
+    for (const type of ['click', 'keydown', 'focusin']) document.addEventListener(type, this.onInteract, true);
     this.observer = new MutationObserver(this.schedule);
     this.observer.observe(document.documentElement, { subtree: true, childList: true, attributes: true });
     this.enter(index, 1);
@@ -290,6 +342,8 @@ export class UTour extends UElement {
     this.shown = false;
     this.stepAnnounced = false;
     this.advancing = false;
+    this.armed = direction === 1;
+    this.holding = false;
     this.targetEl = null;
     this.blocked = false;
     this.missingActive = false;
@@ -311,6 +365,7 @@ export class UTour extends UElement {
     this.token++;
     document.removeEventListener('click', this.onDocumentClick, true);
     for (const type of ['input', 'change', 'submit', 'keyup']) document.removeEventListener(type, this.schedule, true);
+    for (const type of ['click', 'keydown', 'focusin']) document.removeEventListener(type, this.onInteract, true);
     this.observer?.disconnect();
     this.observer = undefined;
     OverlayManager.closeLayer(this);
@@ -335,6 +390,8 @@ export class UTour extends UElement {
     this.pollTimer = undefined;
     cancelAnimationFrame(this.frame);
     this.frame = 0;
+    for (const t of this.burst) window.clearTimeout(t);
+    this.burst = [];
     this.stopAutoUpdate?.();
     this.stopAutoUpdate = undefined;
   }
@@ -352,7 +409,10 @@ export class UTour extends UElement {
     const step = this.step;
     if (!this.running || !step || this.advancing) return;
     this.blocked = step.ready ? !safely(step.ready, false) : false;
-    if (this.conditionMet(step)) {
+    const met = this.conditionMet(step);
+    if (!met) this.armed = true; // 거짓을 봤다 — 이제부터 참이 되면 넘어간다.
+    this.holding = met && !this.armed;
+    if (met && this.armed) {
       this.advancing = true;
       const token = this.token;
       queueMicrotask(() => { if (token === this.token) this.next(); });
@@ -480,46 +540,48 @@ export class UTour extends UElement {
     const target = this.targetEl;
     const highlight = this.renderRoot.querySelector<HTMLElement>('.highlight')!;
 
-    let hole: { x: number; y: number; width: number; height: number };
+    // 막에 구멍을 판다 — 대상, 그리고 대상 안에서 열려 구멍 밖으로 나온 선택 목록 · 팝오버(눌려야 한다).
+    const holes: Box[] = [];
+    let hole: Box | undefined;
     if (target) {
       const pad = step.padding ?? DEFAULT_PADDING;
       const r = target.getBoundingClientRect();
       hole = { x: r.left - view.left - pad, y: r.top - view.top - pad, width: r.width + 2 * pad, height: r.height + 2 * pad };
       this.place(highlight, hole.x, hole.y, hole.width, hole.height);
       highlight.hidden = false;
+      holes.push(hole);
+      for (const f of openFloatingBoxes(target)) holes.push({ x: f.left - view.left, y: f.top - view.top, width: f.width, height: f.height });
     } else {
-      hole = { x: view.width / 2, y: view.height / 2, width: 0, height: 0 };
       highlight.hidden = true;
     }
-    const { x, y, width, height } = hole;
-    const right = x + width;
-    const bottom = y + height;
-    const panes: Record<(typeof SIDES)[number], [number, number, number, number]> = {
-      top: [0, 0, view.width, Math.max(y, 0)],
-      bottom: [0, Math.min(bottom, view.height), view.width, Math.max(view.height - bottom, 0)],
-      start: [0, Math.max(y, 0), Math.max(x, 0), Math.max(height, 0)],
-      end: [Math.min(right, view.width), Math.max(y, 0), Math.max(view.width - right, 0), Math.max(height, 0)],
-    };
-    for (const side of SIDES) {
-      const el = this.renderRoot.querySelector<HTMLElement>(`.scrim[data-side="${side}"]`);
-      if (el) this.place(el, ...panes[side]);
+    const scrim = this.renderRoot.querySelector<HTMLElement>('.scrim');
+    if (scrim) {
+      const cuts = mergeBoxes(holes).map((b) => `M${b.x} ${b.y}h${b.width}v${b.height}h${-b.width}Z`);
+      scrim.style.clipPath = `path(evenodd, "M0 0H${view.width}V${view.height}H0Z${cuts.join('')}")`;
     }
 
-    if (!target) {
-      card.dataset.centered = '';
+    if (!target || !hole) {
+      // 대상이 없는 단계는 가운데에 선다. `missing` 안내는 화면을 조작해야 하는 사용자를 가리지 않게 구석에 선다.
+      if (this.missingActive) { card.dataset.docked = ''; delete card.dataset.centered; } else { card.dataset.centered = ''; delete card.dataset.docked; }
       card.style.left = '';
       card.style.top = '';
       return;
     }
     delete card.dataset.centered;
+    delete card.dataset.docked;
+    // 카드는 대상과 «그 안에서 열린 목록» 을 함께 비껴 선다 — 목록을 덮으면 고를 수 없다.
+    const minX = Math.min(...holes.map((b) => b.x));
+    const minY = Math.min(...holes.map((b) => b.y));
+    const around = { x: minX, y: minY, width: Math.max(...holes.map((b) => b.x + b.width)) - minX, height: Math.max(...holes.map((b) => b.y + b.height)) - minY };
     const reference: VirtualElement = {
-      getBoundingClientRect: () => DOMRect.fromRect({ x: hole.x + view.left, y: hole.y + view.top, width: hole.width, height: hole.height }),
+      getBoundingClientRect: () => DOMRect.fromRect({ x: around.x + view.left, y: around.y + view.top, width: around.width, height: around.height }),
       contextElement: target,
     };
     const position = await computePosition(reference, card, {
       strategy: 'fixed',
       placement: step.placement ?? 'bottom',
-      middleware: [offset(12), flip({ padding: 8 }), shift({ padding: 8 })],
+      // 위 · 아래에 자리가 없으면 옆으로, 옆에도 없으면(화면보다 큰 대상) 두 축 모두 화면 안으로 밀어 대상 위에 겹쳐 선다.
+      middleware: [offset(12), flip({ padding: 8, crossAxis: false, fallbackAxisSideDirection: 'start' }), shift({ padding: 8, crossAxis: true })],
     });
     if (this.targetEl !== target) return;
     card.style.left = `${position.x}px`;
@@ -557,6 +619,8 @@ export class UTour extends UElement {
     if (this.trap.active && stack[stack.length - 1] !== this.trap) this.trap.deactivate({ returnFocus: false });
     if (!this.trap.active) this.trap.activate();
     else this.trap.unpause();
+    // 대상이 없어 안내만 보이는 동안은 가두지 않는다 — 사용자가 화면을 조작해 대상을 되살려야 한다.
+    if (this.missingActive) this.trap.pause();
   }
 
   // ───────────────────────── 입력 ─────────────────────────
@@ -568,6 +632,15 @@ export class UTour extends UElement {
     const token = this.token;
     // 대상의 자기 핸들러(대화상자를 연다 · 값을 저장한다)가 돈 뒤에 넘어간다.
     window.setTimeout(() => { if (token === this.token) this.next(); }, 0);
+  };
+
+  /** 대상 안의 조작이 선택 목록 · 팝오버를 열고 닫는다 — 그 자리가 정착할 때까지 몇 번 구멍을 다시 판다. */
+  private onInteract = (): void => {
+    if (!this.running || !this.shown || !this.targetEl) return;
+    void this.reposition();
+    for (const t of this.burst) window.clearTimeout(t);
+    const token = this.token;
+    this.burst = [60, 160, 360].map((ms) => window.setTimeout(() => { if (token === this.token) void this.reposition(); }, ms));
   };
 
   private onPrevious = (): void => this.previous();
@@ -584,21 +657,23 @@ export class UTour extends UElement {
     const last = this.shownIndex === total - 1;
     const manual = this.advanceKind === 'next';
     const missing = this.missingActive;
+    const canNext = (manual || this.holding) && !missing;
     const title = step.title?.trim();
-    return html`<div class="layer" part="layer" style=${`z-index: ${OverlayManager.tourZIndex}`} ?hidden=${!this.shown}>
-      ${SIDES.map((side) => html`<div class="scrim" part="scrim" data-side=${side}></div>`)}
+    return html`<div class="layer" part="layer" style=${`z-index: ${OverlayManager.tourZIndex}`} ?hidden=${!this.shown} ?data-missing=${missing}>
+      <div class="scrim" part="scrim"></div>
       <div class="highlight" part="highlight" hidden></div>
       <div class="card" part="card" role="dialog" tabindex="-1"
         aria-label=${title ? nothing : (this.label ?? Locale.getValue('tour'))}
         aria-labelledby=${title ? 'title' : nothing}>
+        <slot name="header"></slot>
         <div class="progress" part="progress" aria-hidden="true">${this.shownIndex + 1} / ${total}</div>
         ${title ? html`<div class="title" part="title" id="title">${title}</div>` : nothing}
         <div class="body" part="body">${missing ? step.missing : step.content}</div>
         ${step.needs === undefined ? nothing : html`<div class="needs" part="needs" role="status">${this.blocked && !missing ? step.needs : nothing}</div>`}
         <div class="footer" part="footer">
-          ${last && manual && !missing ? nothing : html`<u-button class="end" part="end" size="sm" appearance="plain" ${delegate('click', this.onEnd)}>${Locale.getValue('tourEnd')}</u-button>`}
+          ${last && canNext ? nothing : html`<u-button class="end" part="end" size="sm" appearance="plain" ${delegate('click', this.onEnd)}>${Locale.getValue('tourEnd')}</u-button>`}
           ${this.shownIndex > 0 ? html`<u-button class="previous" part="previous" size="sm" appearance="outlined" ${delegate('click', this.onPrevious)}>${Locale.getValue('tourPrevious')}</u-button>` : nothing}
-          ${manual && !missing ? html`<u-button class="next" part="next" size="sm" ?disabled=${this.blocked} ${delegate('click', this.onNext)}>${Locale.getValue(last ? 'tourFinish' : 'tourNext')}</u-button>` : nothing}
+          ${canNext ? html`<u-button class="next" part="next" size="sm" ?disabled=${this.blocked} ${delegate('click', this.onNext)}>${Locale.getValue(last ? 'tourFinish' : 'tourNext')}</u-button>` : nothing}
         </div>
       </div>
       <div class="live" aria-live="polite" aria-atomic="true">${this.announcement}</div>

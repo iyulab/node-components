@@ -55,8 +55,8 @@ tour.start();
 |-------|---------|
 | `'next'` | The user presses «Next» (or «Finish» on the last step) |
 | `'click'` | The user clicks the target. The target's own handler runs first, then the tour moves on. Needs a `target` |
-| `() => boolean` | An app condition. It is checked from the moment the step is shown (so a condition that is already true moves on at once), after DOM changes and `click` / `input` / `change` / `submit` / `keyup`, every 250 ms, and when you call `check()` |
-| `{ appears: selector }` | Moves on when an element matching the selector is shown |
+| `() => boolean` | An app condition. It is checked from the moment the step is shown (so a condition that is already true moves on at once), after DOM changes and `click` / `input` / `change` / `submit` / `keyup`, every 250 ms, and when you call `check()`. A step you come **back** to with «Previous» while its condition is already true does not bounce forward: it stays, with a «Next» button, until the condition has been false once and becomes true again |
+| `{ appears: selector }` | Moves on when an element matching the selector is shown (`visibility: hidden` is not shown — a closed `u-dialog` does not count). Held like the function form when you come back to it |
 | `{ gone: selector }` | Moves on when no shown element matches the selector (also at once if there is none) |
 
 A step whose `advance` is not `'next'` has no «Next» button — the user is meant to do the thing. «Previous» and «End tour» are always there.
@@ -68,7 +68,9 @@ for the same way. An `advance` condition that becomes true wins over waiting.
 
 **Do not skip, tell the user instead.** A step that lives inside something the user can close (a dialog) should not run on through the
 rest of that dialog's steps when it is closed. Give it a `missing` text — «The window closed — go back with Previous» — and the tour
-stays on that step with the guidance instead of skipping (`step-missing`; `step` is only emitted once the target is shown).
+stays on that step with the guidance instead of skipping (`step-missing`; `step` is only emitted once the target is shown). While the
+guidance shows, the page is not dimmed or blocked and focus is not trapped — the user has to act on the page to bring the target back (pick
+a row, open the window) — and the card sits in the bottom corner instead of the middle so it does not cover what they need to click.
 
 **Practice steps.** For «fill it in, then continue» steps use `ready` + `needs` (the user presses «Next» when the condition holds),
 and `skip` for a step the user has already done (a document that already exists). Buttons you put in `content` (a «fill sample
@@ -109,17 +111,26 @@ values» helper) are inside the card, so Tab reaches them.
   says «Step N of M» followed by the card text. Tab goes round the card's buttons and the lit target only (an open modal dialog's own
   focus trap is paused meanwhile). Esc ends the tour (`dismissed`) — one Esc closes only the topmost layer. When the tour ends, focus
   returns to where it was when it started.
-- The dim layer swallows clicks outside the target; the hole is open, so the target takes real clicks, keys and focus. Page scroll
-  still works and the highlight and card follow it. The card flips and shifts to stay on screen.
+- The dim layer swallows clicks outside the target; the hole is open, so the target takes real clicks, keys and focus. A list or popover
+  the target opens (a `u-select` list, a date picker) is inside the hole too, even where it reaches past the target, and the card
+  stands clear of it. Page scroll still works and the highlight and card follow it. The card flips (to the other side, then to the
+  side of the target) and shifts to stay on screen; for a target taller than the screen it overlaps the target rather than leaving the
+  screen.
 - Forced-colors mode: the dim layer stays translucent and the highlight uses the system highlight colour. No motion is used.
 - Words (Next, Previous, Finish, End tour, «Step N of M», the default card name) come from the locale table.
+
+## Slots
+
+| Name | Description |
+|------|-------------|
+| `header` | App content at the very top of the card, above the «N / M» text — e.g. the tour's own title (`<span slot="header">Business trip walkthrough</span>`). Drawn only while the tour runs |
 
 ## CSS Parts
 
 | Part | Description |
 |------|-------------|
 | `layer` | The fixed layer that covers the screen |
-| `scrim` | The dimming panes around the target (four) |
+| `scrim` | The dimming layer, with the target (and any list it has opened) cut out |
 | `highlight` | The border drawn around the target |
 | `card` | The instruction card |
 | `progress` | The «N / M» text |
