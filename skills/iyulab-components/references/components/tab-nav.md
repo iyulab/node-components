@@ -76,6 +76,6 @@ number under the label. Tiles narrower than `--tab-nav-tile-min` wrap onto anoth
 
 | Property | Description |
 |----------|-------------|
-| `--tab-nav-color` | Text and underline colour of the current tab, and the current tile's fill with `tiles` (default: `--u-primary-color`) |
+| `--tab-nav-color` | Text and underline colour of the current tab, and the current tile's fill with `tiles` (default: `--u-primary-color-strong`; `tiles`: `--u-primary-color`) |
 | `--tab-nav-contrast` | Text colour of the current tile with `tiles` (default: `--u-primary-txt-color`) |
 | `--tab-nav-tile-min` | Narrowest a tile gets before tiles wrap (default `7rem`) |

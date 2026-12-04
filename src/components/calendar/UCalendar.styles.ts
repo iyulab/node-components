@@ -92,7 +92,7 @@ export const styles = css`
   }
   .day[data-today] {
     font-weight: 700;
-    color: var(--u-primary-color, #1976D2);
+    color: var(--u-primary-color-strong, #1565C0);
   }
   .day[aria-selected="true"] {
     background-color: var(--u-primary-color, #1976D2);

@@ -2,7 +2,7 @@ import { css } from "lit";
 
 export const styles = css`
   :host {
-    --tab-nav-color: var(--u-primary-color, #1976D2);
+    --tab-nav-color: var(--u-primary-color-strong, #1565C0);
 
     display: block;
     min-width: 0;
@@ -25,6 +25,10 @@ export const styles = css`
     color: var(--tab-nav-color);
   }
   /* ── 칸(appearance="tiles") — 같은 폭의 칸, 현재 칸은 채운 면 ── */
+  /* 여기서는 글자가 아니라 흰 글자를 받는 면이다 — 어두운 테마에서 두 단이 갈린다. */
+  :host([appearance="tiles"]) {
+    --tab-nav-color: var(--u-primary-color, #1976D2);
+  }
   :host([appearance="tiles"]) .base {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(var(--tab-nav-tile-min, 7rem), 1fr));

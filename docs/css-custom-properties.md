@@ -298,7 +298,7 @@ u-button.cta { --btn-color: #0f9d58; }
 
 | 프로퍼티 | 설명 |
 |---|---|
-| `--tab-nav-color` | 현재 탭의 글자·밑줄 색, `tiles` 의 현재 칸 면 (기본: --u-primary-color) |
+| `--tab-nav-color` | 현재 탭의 글자·밑줄 색, `tiles` 의 현재 칸 면 (기본: --u-primary-color-strong · `tiles` 는 --u-primary-color) |
 | `--tab-nav-contrast` | `tiles` 의 현재 칸 글자색 (기본: --u-primary-txt-color) |
 | `--tab-nav-tile-min` | `tiles` 의 칸 최소 폭 (기본 7rem) — 이보다 좁아지면 다음 줄로 넘어간다 |
 
@@ -306,7 +306,7 @@ u-button.cta { --btn-color: #0f9d58; }
 
 | 프로퍼티 | 설명 |
 |---|---|
-| `--tab-panel-color` | 활성 탭의 기준색 (기본: --u-primary-color) |
+| `--tab-panel-color` | 활성 탭의 기준색 (기본: --u-primary-color-strong) |
 
 ## `<u-tag>`
 

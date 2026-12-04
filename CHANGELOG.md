@@ -11,6 +11,13 @@
   by the local calendar, a `YYYY-MM-DD` value is a day, and `maxDays` switches to the date. The element keeps itself current
   while it is on screen and shows the exact moment on hover.
 
+### Fixed
+
+- **Today's date in the calendar of `u-date-picker`, the button of `u-file-input`, and the current tab of `u-tab-nav`
+  and `u-tab-panel` are readable in the dark theme.** They used the colour the theme makes for surfaces, which as text on the dark page reaches a contrast of 2.7
+  to 3.8; they now use the text step of the same role (`--u-<role>-color-strong`, 4.8 or more). In the light theme
+  they are slightly darker.
+
 ## [3.8.0] - 2026-12-04
 
 ### Added

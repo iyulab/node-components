@@ -27,7 +27,7 @@ export const styles = css`
     min-height: var(--u-target-size, 0px);
     border-radius: 0.25em;
     background-color: var(--u-panel-bg-color, #FFFFFF);
-    color: var(--u-primary-color, #1976D2);
+    color: var(--u-primary-color-strong, #1565C0);
     font: inherit;
     font-weight: 500;
     cursor: pointer;
