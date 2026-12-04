@@ -1,17 +1,5 @@
 import { Locale, type LocaleTag } from './Locale.js';
-import { readDateValue } from './dateValue.js';
-
-/**
- * Resolves a Date or date string to a Date — through {@link readDateValue}, so a `YYYY-MM-DD` day is local
- * midnight (not UTC midnight, which is the previous day west of Greenwich), a date-time without an offset is
- * local wall clock, and one with an offset is that instant. ISO-shaped text that names no real day
- * (`2026-02-30`) is an invalid `Date` — not March 2. Other text goes to the platform parser, as it always did.
- */
-function resolve(value: Date | string): Date {
-  const read = readDateValue(value);
-  if (read) return read.date;
-  return typeof value === 'string' && !/^\d{4}-\d{2}-\d{2}/.test(value.trim()) ? new Date(value) : new Date(NaN);
-}
+import { calendarDays, relativeDistance, resolveMoment } from './relativeTime.js';
 
 /**
  * Wraps `Intl.NumberFormat` with the active locale (`Locale.get()` if omitted).
@@ -65,7 +53,7 @@ export function formatDate(
   options?: Intl.DateTimeFormatOptions,
   locale?: LocaleTag,
 ): string {
-  const date = resolve(value);
+  const date = resolveMoment(value).date;
   if (Number.isNaN(date.getTime())) return String(value);
   return new Intl.DateTimeFormat(locale ?? Locale.get(), options).format(date);
 }
@@ -85,13 +73,50 @@ export function formatDateRange(
   options?: Intl.DateTimeFormatOptions,
   locale?: LocaleTag,
 ): string {
-  const a = resolve(start);
-  const b = resolve(end);
+  const a = resolveMoment(start).date;
+  const b = resolveMoment(end).date;
   const okA = !Number.isNaN(a.getTime());
   const okB = !Number.isNaN(b.getTime());
   const formatter = new Intl.DateTimeFormat(locale ?? Locale.get(), options);
   if (okA && okB) return a.getTime() <= b.getTime() ? formatter.formatRange(a, b) : formatter.formatRange(b, a);
   return `${okA ? formatter.format(a) : String(start)} – ${okB ? formatter.format(b) : String(end)}`;
+}
+
+export interface RelativeTimeOptions {
+  /** The moment to count from. Defaults to the current time. */
+  now?: Date | number;
+  /**
+   * Relative words only within this many calendar days of `now`; beyond it the date itself is written. Unset, the words go on
+   * into months and years. `0` keeps them for today.
+   */
+  maxDays?: number;
+  /** How the date is written beyond `maxDays`. Defaults to `{ dateStyle: 'medium' }`. */
+  absolute?: Intl.DateTimeFormatOptions;
+}
+
+/**
+ * How long ago — or how far ahead — a moment is, in the words of the active locale: `now`, `3 minutes ago`,
+ * `in 2 hours`, `yesterday`, `5 months ago`.
+ *
+ * Less than a minute either way is `now`, so a moment slightly ahead of the viewer's clock does not read as the future.
+ * From a day on the local calendar decides, not the hours. A `YYYY-MM-DD` value is a calendar day and reads `today`,
+ * `yesterday`, `in 3 days`. A value that names no real date degrades to `String(value)`, like {@link formatDate}.
+ */
+export function formatRelativeTime(
+  value: Date | string,
+  options: RelativeTimeOptions = {},
+  locale?: LocaleTag,
+): string {
+  const { date, dayOnly } = resolveMoment(value);
+  if (Number.isNaN(date.getTime())) return String(value);
+  const now = new Date(options.now ?? Date.now());
+  if (options.maxDays !== undefined && Math.abs(calendarDays(date, now)) > options.maxDays) {
+    return formatDate(date, options.absolute ?? { dateStyle: 'medium' }, locale);
+  }
+  const { value: distance, unit } = relativeDistance(date, dayOnly, now);
+  // "last month" names a calendar month, and 45 days ago can be the one before it — months and years are counted.
+  const numeric = unit === 'month' || unit === 'year' ? 'always' : 'auto';
+  return new Intl.RelativeTimeFormat(locale ?? Locale.get(), { numeric }).format(distance, unit);
 }
 
 /** The decimal separator `Intl.NumberFormat` writes for `locale` (`.` or `,` in practice). */

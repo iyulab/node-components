@@ -58,6 +58,8 @@ import { UButton, UInput } from '@iyulab/components/react';
 - [`u-skeleton`](./references/components/skeleton.md) — Placeholder shape shown while content loads
 - [`u-progress-bar`](./references/components/progress-bar.md) — Linear progress indicator with buffer and segment support
 - [`u-progress-ring`](./references/components/progress-ring.md) — Circular progress indicator
+- [`u-meter`](./references/components/meter.md) — A measurement on a line: value, the range it lies in, named limits
+- [`u-relative-time`](./references/components/relative-time.md) — «3 minutes ago», kept current while on screen
 
 ### Buttons & Actions
 
@@ -96,7 +98,7 @@ carries the control's role, not on the host element. Native nodes use native `di
 Library) and axe-core see what assistive technology sees: `u-dialog`/`u-drawer` are `dialog` named by
 their `header` slot (`Dialog.alert`/`confirm` are `alertdialog`), `u-field` over several controls is a
 `group` named by its label, `u-progress-bar`/`u-progress-ring`/`u-spinner` are `progressbar` with
-`aria-value*`, `u-carousel` is a `region`, and `u-tree-item` is named by its own label. Write
+`aria-value*`, `u-meter` is a `meter`, `u-carousel` is a `region`, and `u-tree-item` is named by its own label. Write
 `getByRole('dialog', { name: 'Delete item' })` — not a tag selector. A `role` or `aria-*` attribute you
 set on the host yourself always wins and is never overwritten.
 
@@ -155,7 +157,7 @@ set on the host yourself always wins and is never overwritten.
 - [`converters`](./references/utilities/converters.md) — Lit property attribute converters (array, JSON, date, url…)
 - [`Locale`](./references/utilities/locale.md) — Validation-message locale registry and lookup utility · search matching (`matchesSearch` — Hangul jamo and initials) · text order (`compareText` — digit runs as numbers, the app locale)
 - [`elements`](./references/utilities/elements.md) — Shadow-DOM-aware DOM query helpers
-- [`format`](./references/utilities/format.md) — Locale-aware number, currency and date formatting
+- [`format`](./references/utilities/format.md) — Locale-aware number, currency, date and relative-time formatting
 - [`number-format`](./references/utilities/number-format.md) — One number format for tables, sheets and widgets: spreadsheet codes or `Intl` options
 - [`clipboard`](./references/utilities/clipboard.md) — `copyFromKey` / `pasteFromKey` / `isTextEntry`, Ctrl/Cmd + C · X · V for a grid or list selection in every browser (Safari fires no copy event without a text selection)
 - [`keyboard`](./references/utilities/keyboard.md) — `isImeComposing` for Enter handlers that must not fire mid-composition (Korean/Japanese/Chinese input) · `CompositionTracker` / `replayInput` for inputs that filter as you type

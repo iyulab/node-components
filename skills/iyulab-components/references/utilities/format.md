@@ -1,14 +1,14 @@
 # format
 
 ```ts
-import { formatNumber, formatCurrency, formatDate } from '@iyulab/components';
+import { formatNumber, formatCurrency, formatDate, formatRelativeTime } from '@iyulab/components';
 ```
 
 Thin wrappers over `Intl.NumberFormat` / `Intl.DateTimeFormat` that default to the
 library's active locale (`Locale.get()`), so numbers and dates rendered by your app match
 the ones the components render themselves.
 
-They add no formatting rules of their own — everything `Intl` accepts is passed straight
+The number, currency and date functions add no formatting rules of their own — everything `Intl` accepts is passed straight
 through. Reach for them instead of calling `Intl` directly when you want the active locale
 applied without threading it through every call site.
 
@@ -68,6 +68,18 @@ blanks the whole component; showing the raw value is the lesser failure.
 That degrade is **deliberately not symmetric** with `formatCurrency`: a date arrives as
 data (an API, a user, a stale cache), so a bad one is an expected runtime state; a currency
 code is written at the call site, so a bad one is a bug worth surfacing.
+
+### `formatRelativeTime(value, options?, locale?)`
+
+```ts
+formatRelativeTime(order.updatedAt);                  // 'now' · '3 minutes ago' · 'yesterday' · '5 months ago'
+formatRelativeTime('2026-12-07');                     // a day: 'today' · 'in 3 days'
+formatRelativeTime(order.updatedAt, { maxDays: 7 });  // beyond a week, the date
+```
+
+Less than a minute either way is "now"; from a day on the local calendar decides. `options`: `now` (the moment to count
+from), `maxDays`, `absolute` (how the date beyond it is written). It is the wording at the time of the call — on a screen
+that stays open use [`u-relative-time`](../components/relative-time.md), which keeps itself current.
 
 ## Date values — `readDateValue` and writers
 

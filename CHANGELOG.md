@@ -1,5 +1,16 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **`u-meter`: a measurement on one horizontal line.** The value on a `min`–`max` scale, the range it lies in (`lower` ·
+  `upper` — a confidence interval, a tolerance) and named limits (`marks`), so «does the range clear the threshold» reads at a
+  glance. It is a `meter` whose text says the value, the range and every limit; `aria-valuetext` states your own verdict.
+- **`formatRelativeTime` and `u-relative-time`: «3 minutes ago» in the active locale.** Minutes and hours are counted, days go
+  by the local calendar, a `YYYY-MM-DD` value is a day, and `maxDays` switches to the date. The element keeps itself current
+  while it is on screen and shows the exact moment on hover.
+
 ## [3.8.0] - 2026-12-04
 
 ### Added
