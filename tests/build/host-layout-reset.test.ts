@@ -19,6 +19,8 @@ const root = resolve(__dirname, '../..');
 
 /** 문서 리셋이 실제로 지우는 속성 (width/height 는 preflight 대상이 아니다) */
 const RESET_VULNERABLE = /^\s*(padding|margin|border)(-(top|right|bottom|left|inline|block|width|style))?\s*:/;
+/** 리셋과 같은 값 — `0`(단위 붙은 0 포함, 여러 값) 또는 `none`. */
+const RESET_EQUIVALENT = /^\s*(none|(0(px|em|rem)?\s*)+)\s*$/;
 
 /**
  * 아직 `:host` 에 여백/테두리를 둔 컴포넌트.
@@ -41,7 +43,11 @@ function hostLayoutDeclarations(css: string): string[] {
   const found: string[] = [];
   for (const block of css.matchAll(/:host(\([^)]*\))?\s*\{([^}]*)\}/g)) {
     for (const line of block[2].split(';')) {
-      if (RESET_VULNERABLE.test(line)) found.push(line.trim().split(':')[0].trim());
+      // 0 · none 으로 «되돌리는» 선언은 리셋이 지워도 결과가 같다 — 지킬 여백이 없다(브라우저가 [popover] 에 주는 기본 모양을
+      // 걷는 UFloatingElement 가 그 예).
+      if (RESET_VULNERABLE.test(line) && !RESET_EQUIVALENT.test(line.split(':').slice(1).join(':'))) {
+        found.push(line.trim().split(':')[0].trim());
+      }
     }
   }
   return found;
