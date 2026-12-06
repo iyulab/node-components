@@ -14,7 +14,23 @@ export function syncProgressbar(
 ): void {
   aria.set('role', 'progressbar');
   if (!state) return;
-  aria.set('aria-valuemin', String(state.min));
-  aria.set('aria-valuemax', String(state.max));
-  aria.set('aria-valuenow', state.indeterminate ? null : String(Math.max(state.min, Math.min(state.max, state.value))));
+  // 줄어드는 범위(min > max)도 보조기기에는 작은 쪽이 valuemin 이다 — ARIA 범위 값의 약속.
+  const lo = Math.min(state.min, state.max);
+  const hi = Math.max(state.min, state.max);
+  aria.set('aria-valuemin', String(lo));
+  aria.set('aria-valuemax', String(hi));
+  aria.set('aria-valuenow', state.indeterminate ? null : String(Math.max(lo, Math.min(hi, state.value))));
+}
+
+/**
+ * How far `value` has come from `min` toward `max`, 0 to 1. `min > max` is a range that goes down — a target below
+ * the baseline («5 days → 4 days»): `min = 5, max = 4, value = 4.1` is 0.9. An empty range or a non-number is 0.
+ */
+export function progressFraction(value: number, min: number, max: number): number {
+  const range = max - min;
+  if (range === 0) return 0;
+  const clamped = Math.max(Math.min(min, max), Math.min(Math.max(min, max), value));
+  const p = (clamped - min) / range;
+  // 줄어드는 범위의 출발점은 -0 이 된다 — 0 으로 돌린다.
+  return Number.isFinite(p) && p !== 0 ? p : 0;
 }

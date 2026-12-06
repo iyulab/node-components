@@ -3,7 +3,7 @@ import { customElement, property, state } from "lit/decorators.js";
 
 import { UElement } from "../UElement.js";
 import { HostAria } from '../../utilities/hostAria.js';
-import { syncProgressbar } from '../../utilities/progressAria.js';
+import { progressFraction, syncProgressbar } from '../../utilities/progressAria.js';
 import { styles } from './UProgressRing.styles.js';
 import { enumeratedValues } from "../../utilities/enumerated.js";
 
@@ -161,11 +161,7 @@ export class UProgressRing extends UElement {
   }
 
   private calcProgress(value: number): number {
-    const range = this.max - this.min;
-    if (range === 0) return 0;
-    const clamped = Math.max(this.min, Math.min(this.max, value));
-    const p = (clamped - this.min) / range;
-    return isNaN(p) ? 0 : p;
+    return progressFraction(value, this.min, this.max);
   }
 
   private calcDasharray(count: number, gap: number) {

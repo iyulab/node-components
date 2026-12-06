@@ -13,6 +13,9 @@
 
 ### Fixed
 
+- **`u-progress-bar` and `u-progress-ring` fill a range that goes down (`min` greater than `max`).** A target below the
+  baseline — five days down to four — drew 0% whatever the value; `min=5 max=4 value=4.1` now fills 90%. Assistive
+  technology gets the range low to high, as ARIA expects.
 - **Today's date in the calendar of `u-date-picker`, the button of `u-file-input`, and the current tab of `u-tab-nav`
   and `u-tab-panel` are readable in the dark theme.** They used the colour the theme makes for surfaces, which as text on the dark page reaches a contrast of 2.7
   to 3.8; they now use the text step of the same role (`--u-<role>-color-strong`, 4.8 or more). In the light theme
