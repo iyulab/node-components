@@ -25,7 +25,7 @@ describe('오버플로 조상 안의 팝오버 클리핑', () => {
   });
 
   /** 낮은 하단 드로어 + 긴 옵션 목록 → 드롭다운이 드로어 밖으로 나갈 수밖에 없는 배치 */
-  async function openSelectInDrawer(strategy?: string) {
+  async function openSelectInDrawer(strategy?: string, withoutTopLayer = false) {
     const drawer = document.createElement('u-drawer') as HTMLElement & {
       open: boolean; updateComplete: Promise<unknown>;
     };
@@ -50,6 +50,8 @@ describe('오버플로 조상 안의 팝오버 클리핑', () => {
 
     const popover = select.shadowRoot!.querySelector('u-popover') as HTMLElement;
     if (strategy) popover.setAttribute('strategy', strategy);
+    // 위층(popover API)이 없는 엔진을 흉내 낸다 — 인스턴스의 showPopover 를 가린다.
+    if (withoutTopLayer) Object.defineProperty(popover, 'showPopover', { value: undefined, configurable: true });
 
     select.shadowRoot!.querySelector<HTMLElement>('[part="container"]')?.click();
     await select.updateComplete;
@@ -83,9 +85,10 @@ describe('오버플로 조상 안의 팝오버 클리핑', () => {
   });
 
   // 네거티브 컨트롤: 위 검사가 실제로 클리핑을 잡는지 확인한다.
-  // strategy="absolute" 로 되돌리면 팝오버가 오버플로 조상에 갇혀 밖에서 안 보인다.
-  it('strategy="absolute" 로 되돌리면 같은 지점이 클리핑된다 (검사의 유효성)', async () => {
-    const { popover, drawerBody } = await openSelectInDrawer('absolute');
+  // 열린 떠 있는 요소는 위층에 서므로 strategy 와 무관하게 탈출한다 — 위층이 없고 strategy="absolute" 면 오버플로 조상에
+  // 갇혀 밖에서 안 보인다(종전 동작).
+  it('위층 없이 strategy="absolute" 면 같은 지점이 클리핑된다 (검사의 유효성)', async () => {
+    const { popover, drawerBody } = await openSelectInDrawer('absolute', true);
 
     const pop = popover.getBoundingClientRect();
     const body = drawerBody.getBoundingClientRect();

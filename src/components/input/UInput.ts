@@ -21,6 +21,7 @@ import { isImeComposing } from '../../utilities/keyboard.js';
 import { SlotPresence } from "../../utilities/slotPresence.js";
 import { delegate } from "../../utilities/listenInShadow.js";
 import { enumeratedValues } from "../../utilities/enumerated.js";
+import { hasFocusWithin } from '../../utilities/elements.js';
 export type InputType = 'text' | 'password' | 'email' | 'tel' | 'url' | 'search' | 'number' | 'date' | 'time' | 'datetime-local' | 'month' | 'week';
 export type InputModeOption = 'none' | 'text' | 'decimal' | 'numeric' | 'tel' | 'search' | 'email' | 'url';
 export type EnterKeyHint = 'enter' | 'done' | 'go' | 'next' | 'previous' | 'search' | 'send';
@@ -454,7 +455,7 @@ export class UInput extends UFormControlElement<string> {
     // 나가기 전까지 닫히지도 않는다. 옵션이 비면 언제든 닫는다.
     if (this.options.length === 0) {
       this.popoverEl?.hide();
-    } else if (this.matches(':focus-within')) {
+    } else if (hasFocusWithin(this)) {
       this.popoverEl?.show(this.containerEl!);
     }
   };

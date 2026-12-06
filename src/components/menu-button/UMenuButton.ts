@@ -9,6 +9,7 @@ import type { UMenu } from "../menu/UMenu.js";
 import type { UMenuItem } from "../menu-item/UMenuItem.js";
 import type { UPopover } from "../popover/UPopover.js";
 import { styles } from "./UMenuButton.styles.js";
+import { hasFocusWithin } from '../../utilities/elements.js';
 
 /**
  * 단추 하나가 행동 목록을 여는 메뉴 단추입니다(WAI-ARIA APG «Menu Button»).
@@ -93,7 +94,7 @@ export class UMenuButton extends UElement {
 
   /** 초점이 메뉴 안에 있으면 단추로 돌려준다 — 바깥을 눌러 닫은 초점은 건드리지 않는다. */
   private returnFocus(): void {
-    if (this.matches(':focus-within')) this.trigger?.focus();
+    if (hasFocusWithin(this)) this.trigger?.focus();
   }
 
   private handleTriggerChange = (e: Event) => {

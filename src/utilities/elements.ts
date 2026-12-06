@@ -129,3 +129,18 @@ export function querySelectorDeep(
   }
   return null;
 }
+
+/**
+ * Whether focus is on `host` or anywhere inside it — its light DOM children and its shadow tree, at any depth.
+ * `:focus-within` answers the same on most pages, but not when the focused element is inside a floating element that
+ * is in the top layer (`showPopover()`): Chromium then leaves the host that holds the floating element out of the
+ * match. A menu or a list opened from a control is exactly that case.
+ */
+export function hasFocusWithin(host: Element): boolean {
+  let active: Element | null = host.ownerDocument.activeElement;
+  while (active) {
+    if (active === host || host.contains(active) || host.shadowRoot?.contains(active)) return true;
+    active = active.shadowRoot?.activeElement ?? null;
+  }
+  return false;
+}

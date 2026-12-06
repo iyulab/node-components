@@ -153,6 +153,8 @@ export class UFloatingElement extends UElement {
   private readonly floatingInternals: ElementInternals | undefined =
     typeof this.attachInternals === 'function' ? this.attachInternals() : undefined;
   private parkSeq = 0;
+  /** The element set `popover` itself (and so takes it away) — an author's own `popover` is left alone. */
+  private ownsPopover = false;
 
   connectedCallback(): void {
     super.connectedCallback();
@@ -166,6 +168,7 @@ export class UFloatingElement extends UElement {
 
   disconnectedCallback(): void {
     this.untrack();
+    this.lower();
     clearTimeout(this.showTimer);
     clearTimeout(this.hideTimer);
     this.showTimer = undefined;
@@ -218,6 +221,39 @@ export class UFloatingElement extends UElement {
   private unpark() {
     this.parkSeq++;
     this.setParked(false);
+    this.raise();
+  }
+
+  /**
+   * Puts the element in the top layer (`popover="manual"` + `showPopover()`) while it is shown or measured. Its
+   * `z-index` only counts inside the nearest stacking context, so an anchor under a sticky header, a pinned column or a
+   * scrolling box drew it beneath them; and an ancestor with a `transform` became the containing block of
+   * `position: fixed`. In the top layer neither holds. Where the popover API is missing the element stays where it is.
+   */
+  private raise() {
+    if (typeof this.showPopover !== 'function' || !this.isConnected) return;
+    if (!this.hasAttribute('popover')) {
+      this.setAttribute('popover', 'manual');
+      this.ownsPopover = true;
+    }
+    if (this.ownsPopover && !this.matches(':popover-open')) {
+      try { this.showPopover(); } catch { /* not in a document that shows popovers */ }
+    }
+  }
+
+  /** Leaves the top layer — after the closing fade, so the fade does not drop under what covered it. */
+  private lower() {
+    if (!this.ownsPopover) return;
+    if (this.matches(':popover-open')) {
+      try { this.hidePopover(); } catch { /* already hidden */ }
+    }
+    this.removeAttribute('popover');
+    this.ownsPopover = false;
+  }
+
+  /** In the top layer the containing block is the viewport: measure as `fixed` whatever `strategy` says. */
+  private get effectiveStrategy(): FloatingStrategy {
+    return this.ownsPopover && this.matches(':popover-open') ? 'fixed' : this.strategy;
   }
 
   private async parkWhenSettled() {
@@ -226,6 +262,7 @@ export class UFloatingElement extends UElement {
     await Promise.all(this.getAnimations().map((a) => a.finished.catch(() => undefined)));
     if (seq !== this.parkSeq || this.open || this.cleanup !== null || this.showTimer) return;
     this.setParked(true);
+    this.lower();
   }
 
   /** 자동 위치 추적을 끊고, 계산 중인 track() 이 뒤늦게 추적을 걸지 못하게 한다. */
@@ -373,7 +410,7 @@ export class UFloatingElement extends UElement {
     this.style.setProperty('--anchor-height', `${targetRect.height}px`);
 
     const position = await computePosition(target, this, {
-      strategy: this.strategy,
+      strategy: this.effectiveStrategy,
       placement: this.placement,
       middleware: [
         offset(this.offset),

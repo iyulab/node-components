@@ -13,6 +13,12 @@
 
 ### Fixed
 
+- **An open tooltip, popover, menu or dropdown is drawn above everything, wherever its anchor sits.** Its `z-index` counted
+  only inside the nearest stacking context, so an anchor in a cell of a board with a sticky header or a pinned column had
+  it drawn beneath them, and an ancestor with a `transform` carried a `strategy="fixed"` element away from its anchor. While
+  shown it now stands in the top layer (`showPopover()`), placed in viewport coordinates; where the popover API is missing
+  it stays where it was. ⚠While focus is inside it, Chromium does not match `:focus-within` on the elements that contain
+  it — a wrapper styled by `:focus-within` loses that style while its popover has focus.
 - **`u-progress-bar` and `u-progress-ring` fill a range that goes down (`min` greater than `max`).** A target below the
   baseline — five days down to four — drew 0% whatever the value; `min=5 max=4 value=4.1` now fills 90%. Assistive
   technology gets the range low to high, as ARIA expects.

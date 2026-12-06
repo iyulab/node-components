@@ -37,7 +37,7 @@ export class MyDropdown extends UFloatingElement {
 | `open` | `boolean` | `false` | ✓ | Visibility state |
 | `disabled` | `boolean` | `false` | ✓ | Prevent opening |
 | `for` | `string` | — | ✓ | CSS selector for the anchor element |
-| `strategy` | `'absolute'\|'fixed'` | `'absolute'` | — | CSS positioning strategy |
+| `strategy` | `'absolute'\|'fixed'` | `'absolute'` | — | CSS positioning strategy where the top layer is not available — see *Top layer* |
 | `placement` | `Placement` | — | — | Preferred placement from `@floating-ui/dom` |
 | `offset` | `OffsetOptions` | `0` | — | Distance from anchor |
 | `shift` | `boolean` | `false` | — | Shift to stay within viewport |
@@ -55,6 +55,18 @@ This matters most with `strategy="fixed"`, which is used precisely so the floati
 escapes `overflow` ancestor clipping — without `anchor-hidden` the panel would keep covering
 unrelated content after its anchor scrolled out of the panel. Backed by the `hide` middleware
 of `@floating-ui/dom`. Added in 1.8.2.
+
+## Top layer
+
+While it is shown, a floating element stands in the top layer (`popover="manual"` + `showPopover()`): no ancestor's
+stacking context, `overflow` clipping or `transform` holds it, so a tooltip in a cell under a sticky header or a pinned
+column is drawn above them, and an anchor with a `transform` does not carry it away. It is placed in viewport
+coordinates there, whatever `strategy` says; `strategy` still decides where the popover API is missing. It leaves the
+top layer after its closing fade. An author's own `popover` attribute is left alone (3.9.0~).
+
+⚠While focus is inside an open floating element, Chromium does not match `:focus-within` on the elements that contain it
+(the host that renders it, or a wrapper around it in your markup). Do not rely on a wrapper's `:focus-within` to style a
+field while its list or panel has focus.
 
 ## Methods
 

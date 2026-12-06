@@ -13,9 +13,16 @@ export const styles = css`
     position: absolute;
     z-index: var(--u-layer-floating, 1000);
     /* physical-ok: the origin of the script-computed screen coordinates (floating-ui writes a translate from top-left) */
-    top: 0;
-    left: 0;
+    inset: 0 auto auto 0;
     width: max-content;
+    /* 위층에 오르면 브라우저가 [popover] 에 주는 기본 모양(가운데 놓기 · 테두리 · 안쪽 여백 · Canvas 면)을 걷는다.
+       하위 요소의 :host 규칙이 이 뒤에 와서 이긴다(같은 명시도) — 그래서 :host(:popover-open) 이 아니라 여기 둔다. */
+    margin: 0;
+    border: 0;
+    padding: 0;
+    overflow: visible;
+    background-color: transparent;
+    color: inherit;
 
     opacity: 0;
     visibility: hidden;
@@ -37,6 +44,11 @@ export const styles = css`
     position: absolute;
   }
   :host([strategy="fixed"]) {
+    position: fixed;
+  }
+  /* 열린 동안은 위층(top layer — showPopover)에 선다: 조상의 쌓임 맥락 · transform 에 갇히지 않는다. 위층의 기준 상자는
+     뷰포트라 위치는 fixed 로 잰다(UFloatingElement.raise). 브라우저가 [popover] 에 주는 기본 모양은 맨 위 :host 가 걷는다. */
+  :host(:popover-open) {
     position: fixed;
   }
 
