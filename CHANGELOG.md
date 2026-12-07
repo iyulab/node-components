@@ -7,6 +7,9 @@
 - **`u-steps`: how far the current step has come, and whether it is late.** `items[].progress` (0–1) fills the current or held
   step's bar, segment or ring only that far. `items[].overdue` marks a step past its planned end, beside its status: a danger
   colour and a clock before the name. Both are read out (`stepProgress`, `stepOverdue`).
+- **`u-command-palette` emphasises the text that matches the query**, in the name and the description, so it shows why an item
+  is in the list (`::part(match)`). A source that matches its own way gives `matches` on the item. `Locale.searchRanges` and
+  `defaultSearchRanges` find the same ranges for a list of your own.
 
 ### Fixed
 

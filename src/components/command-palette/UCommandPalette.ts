@@ -8,8 +8,14 @@ import { UOverlayElement } from '../UOverlayElement.js';
 import { styles } from './UCommandPalette.styles.js';
 import { Locale } from '../../utilities/Locale.js';
 import { isImeComposing } from '../../utilities/keyboard.js';
+import type { SearchRange } from '../../utilities/search.js';
 
 import { delegate } from "../../utilities/listenInShadow.js";
+/** 항목의 글에서 검색어와 맞은 구간 — `label.slice(start, end)`(UTF-16 자리). */
+export interface CommandMatch extends SearchRange {
+  field: 'label' | 'description';
+}
+
 /** 팔레트의 항목 하나. */
 export interface CommandItem {
   /** 출처 안에서 고유한 값. */
@@ -26,6 +32,11 @@ export interface CommandItem {
   href?: string;
   /** 일치 판정에 함께 쓰는 낱말(`filterCommands` 가 본다). */
   keywords?: string[];
+  /**
+   * 강조할 구간 — 출처만 아는 일치(형태소 · 유의어 · 서버 검색)일 때 준다. 없으면 팔레트가 검색어로 찾고, 빈 배열이면 강조하지
+   * 않는다.
+   */
+  matches?: CommandMatch[];
   /** 앱이 실어 두는 값 — 팔레트는 읽지 않는다. */
   data?: unknown;
 }
@@ -66,8 +77,42 @@ export function filterCommands(items: readonly CommandItem[], query: string): Co
     [item.label, item.description ?? '', ...(item.keywords ?? [])].some((text) => text && Locale.matchesSearch(text, q)));
 }
 
+/** 구간을 글 안으로 맞추고 순서대로 겹치지 않게 잇는다 — 출처가 준 값은 믿지 않는다. */
+function normalizeRanges(ranges: readonly SearchRange[], length: number): SearchRange[] {
+  const sorted = ranges
+    .map(({ start, end }) => ({ start: Math.max(0, start), end: Math.min(length, end) }))
+    .filter(({ start, end }) => start < end)
+    .sort((a, b) => a.start - b.start);
+  const merged: SearchRange[] = [];
+  for (const range of sorted) {
+    const last = merged[merged.length - 1];
+    if (last && range.start <= last.end) last.end = Math.max(last.end, range.end);
+    else merged.push(range);
+  }
+  return merged;
+}
+
+/**
+ * 항목의 이름 · 설명에서 강조할 구간. 검색어 전체가 어느 한쪽에 있으면 그것만, 없으면 낱말마다 찾는다(낱말로 찾는 출처).
+ */
+function matchesOf(item: CommandItem, query: string): Record<CommandMatch['field'], SearchRange[]> {
+  const texts = { label: item.label, description: item.description ?? '' };
+  const collect = (find: (text: string, field: CommandMatch['field']) => SearchRange[]) => ({
+    label: normalizeRanges(find(texts.label, 'label'), texts.label.length),
+    description: normalizeRanges(find(texts.description, 'description'), texts.description.length),
+  });
+  const given = item.matches;
+  if (given) return collect((_, field) => given.filter((m) => m.field === field));
+  const whole = collect((text) => Locale.searchRanges(text, query));
+  const words = query.trim().split(/\s+/);
+  if (whole.label.length || whole.description.length || words.length < 2) return whole;
+  return collect((text) => words.flatMap((word) => Locale.searchRanges(text, word)));
+}
+
 interface SourceState {
   source: CommandSource;
+  /** `items` 를 낳은 검색어 — 강조는 지금 친 글자가 아니라 이것으로 한다(새 결과가 오기 전의 앞 결과). */
+  query: string;
   status: 'loading' | 'done' | 'error';
   items: CommandItem[];
 }
@@ -87,6 +132,7 @@ let nextId = 0;
  * - 열면 칸에 초점이 가고 빈 검색어로 출처를 부른다(최근 항목 · 화면 목록처럼 «찾기 전» 에 보일 것). 치면 `debounce` 뒤에 다시
  *   부르고, 새 검색어는 이전 요청을 `AbortSignal` 로 중단한다. 한 출처의 실패 · 지연은 다른 출처의 결과를 막지 않는다.
  * - ↑ ↓ 로 항목을 옮기고(끝에서 처음으로 돈다) Enter 로 고른다 · Escape 로 닫는다. 입력기 조합을 확정하는 Enter 는 고르지 않는다.
+ * - 검색어와 맞은 글자를 이름과 설명에서 강조한다 — 검색 일치와 같은 규칙으로 찾고, 출처가 `matches` 를 주면 그것을 쓴다.
  * - 고르면 `command` 를 내고 닫는다. 취소하지 않았고 항목에 `href` 가 있으면 그 주소로 간다 — 클라이언트 라우터를 쓰는 앱은
  *   취소하고 스스로 옮긴다. 닫으면 열기 전의 초점으로 돌아간다.
  *
@@ -101,6 +147,7 @@ let nextId = 0;
  * @csspart listbox - 결과 목록
  * @csspart group-label - 묶음 머리
  * @csspart option - 항목
+ * @csspart match - 이름 · 설명에서 검색어와 맞은 글자
  * @csspart status - 불러오는 중 · 결과 없음 · 출처 오류 줄
  */
 @customElement('u-command-palette')
@@ -227,6 +274,7 @@ export class UCommandPalette extends UOverlayElement {
         ${state.items.map((item) => {
           const row = { key: this.rowKey(state.source.id, item), item, source: state.source.id };
           const isActive = row.key === this.activeKey;
+          const matches = matchesOf(item, state.query);
           const descId = item.description ? `${this.optionId(row)}-d` : undefined;
           return html`
             <div class="option" part="option" role="option"
@@ -237,12 +285,24 @@ export class UCommandPalette extends UOverlayElement {
               @pointermove=${() => { if (this.activeKey !== row.key) this.activeKey = row.key; }}
               ${delegate('click', () => this.choose(row))}>
               ${item.icon ? html`<u-icon class="option-icon" lib=${ifDefined(item.iconLib)} name=${item.icon} aria-hidden="true"></u-icon>` : nothing}
-              <span class="option-label">${item.label}</span>
-              ${item.description ? html`<span class="option-description" id=${ifDefined(descId)}>${item.description}</span>` : nothing}
+              <span class="option-label">${this.renderText(item.label, matches.label)}</span>
+              ${item.description ? html`<span class="option-description" id=${ifDefined(descId)}>${this.renderText(item.description, matches.description)}</span>` : nothing}
             </div>`;
         })}
       </div>
     `;
+  }
+
+  /** 글을 맞은 구간에서 갈라 그린다 — 조각 사이에 공백을 넣지 않는다(낱말이 갈라져 읽힌다). */
+  private renderText(text: string, ranges: SearchRange[]) {
+    if (!ranges.length) return text;
+    let at = 0;
+    const pieces = ranges.map(({ start, end }) => {
+      const before = text.slice(at, start);
+      at = end;
+      return html`${before}<mark class="match" part="match">${text.slice(start, end)}</mark>`;
+    });
+    return html`${pieces}${text.slice(at)}`;
   }
 
   /** 보이는 순서의 항목들(출처 순 → 출처가 준 순). */
@@ -305,18 +365,23 @@ export class UCommandPalette extends UOverlayElement {
     this.controller?.abort();
     const controller = new AbortController();
     this.controller = controller;
-    const previous = new Map(this.results.map((r) => [r.source.id, r.items]));
+    const previous = new Map(this.results.map((r) => [r.source.id, r]));
     // 앞 결과를 지우지 않고 «불러오는 중» 으로 둔다 — 치는 동안 목록이 깜박이지 않게.
-    this.results = this.sources.map((source) => ({ source, status: 'loading', items: previous.get(source.id) ?? [] }));
+    this.results = this.sources.map((source) => ({
+      source,
+      status: 'loading',
+      query: previous.get(source.id)?.query ?? query,
+      items: previous.get(source.id)?.items ?? [],
+    }));
     this.sources.forEach((source, i) => {
       Promise.resolve()
         .then(() => source.search(query, { signal: controller.signal }))
         .then(
-          (items) => this.settle(controller, i, { source, status: 'done', items: Array.isArray(items) ? items : [] }),
+          (items) => this.settle(controller, i, { source, query, status: 'done', items: Array.isArray(items) ? items : [] }),
           (error: unknown) => {
             if (controller.signal.aborted) return;
             console.warn(`[@iyulab/components] u-command-palette: source "${source.id}" failed`, error);
-            this.settle(controller, i, { source, status: 'error', items: [] });
+            this.settle(controller, i, { source, query, status: 'error', items: [] });
           },
         );
     });

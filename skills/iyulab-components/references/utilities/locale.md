@@ -43,6 +43,7 @@ same chain.
 | `Locale.subscribe(listener)` | Call `listener` whenever the locale changes (`set` to another locale, any `register`) — returns the unsubscribe function |
 | `Locale.revision` | A number that grows on every change — a snapshot or cache key (`get()` stays the same when only a table changes) |
 | `Locale.matchesSearch(text, query, options?)` | Whether `text` contains `query` as a person searching means it — the rule registered for the locale (`options.locale`, or the active one), or the default (below). `options.composing`: the query's last syllable is still being composed with an IME |
+| `Locale.searchRanges(text, query, options?)` | Where `query` matches in `text`, as `{ start, end }[]` for `text.slice(start, end)` — to emphasise it in a result. Empty when the locale has a rule of its own (`registerSearch` answers whether, not where) |
 | `Locale.registerSearch(locale, matcher)` | Register a language's own search rule, `(text, query, { composing }) => boolean` |
 
 ### Switching at runtime

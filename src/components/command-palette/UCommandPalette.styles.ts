@@ -117,6 +117,12 @@ export const styles = css`
     color: var(--u-txt-color-weak, #616161);
     overflow-wrap: anywhere;
   }
+  /* 맞은 글자 — 색과 굵기로. 브라우저 기본의 노란 바탕은 걷는다. */
+  .match {
+    background: none;
+    color: var(--u-primary-color-strong, #1565C0);
+    font-weight: 700;
+  }
 
   .status:empty {
     display: none;

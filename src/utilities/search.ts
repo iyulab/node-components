@@ -122,3 +122,49 @@ export function defaultSearchMatch(text: string, query: string, options: SearchM
   }
   return false;
 }
+
+/** 글 안의 한 구간 — `text.slice(start, end)` 의 자리(UTF-16). */
+export interface SearchRange {
+  start: number;
+  end: number;
+}
+
+/** 글자마다 `fold` 로 접고, 접힌 글의 자리마다 원문의 자리를 적는다 — 접으면 길이가 바뀐다(결합 기호는 사라진다). */
+function foldWithPositions(text: string, fold: (ch: string) => string): { folded: string; starts: number[]; ends: number[] } {
+  let folded = '';
+  const starts: number[] = [];
+  const ends: number[] = [];
+  let at = 0;
+  for (const ch of text) {
+    const piece = fold(ch);
+    const end = at + ch.length;
+    for (let i = 0; i < piece.length; i++) {
+      starts.push(at);
+      ends.push(end);
+    }
+    // 앞 글자에 붙는 결합 기호 — 앞 글자의 구간에 넣는다(`e` + `´` 를 가르지 않는다).
+    if (!piece) for (let i = ends.length - 1, last = ends[i]; i >= 0 && ends[i] === last; i--) ends[i] = end;
+    folded += piece;
+    at = end;
+  }
+  return { folded, starts, ends };
+}
+
+/**
+ * 글에서 검색어와 맞은 구간들(앞에서부터, 겹치지 않게) — `defaultSearchMatch` 와 같은 규칙이라 걸러진 글에서 왜 맞았는지를
+ * 강조할 수 있다. 초성 질의는 그 음절들이다. 빈 검색어는 구간이 없다.
+ */
+export function defaultSearchRanges(text: string, query: string): SearchRange[] {
+  const q = query.trim();
+  const find = (needle: string, fold: (ch: string) => string): SearchRange[] => {
+    if (!needle) return [];
+    const { folded, starts, ends } = foldWithPositions(text, fold);
+    const ranges: SearchRange[] = [];
+    for (let at = folded.indexOf(needle); at !== -1; at = folded.indexOf(needle, at + needle.length)) {
+      ranges.push({ start: starts[at], end: ends[at + needle.length - 1] });
+    }
+    return ranges;
+  };
+  const byInitials = isInitialsQuery(q) ? find(q, initialsOf) : [];
+  return byInitials.length ? byInitials : find(foldForSearch(q), foldForSearch);
+}

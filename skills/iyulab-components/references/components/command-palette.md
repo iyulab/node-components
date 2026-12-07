@@ -37,6 +37,11 @@ document.addEventListener('keydown', (e) => {
 - **Choosing.** ↑/↓ move the candidate (the first result is the candidate after each search; the list wraps), Enter
   or a click chooses. `command` fires with `{ item, source }` — cancelable, does not bubble. Not canceled and the item
   has `href` → the page goes there (`location.assign`). The Enter that commits an IME composition does not choose.
+- **Matched text.** The part of the name and description that matches the query is emphasised (colour and weight),
+  found by the same rule as `filterCommands`: case and accents folded, Korean initials (`ㅅㅇ` marks «서울»). The whole
+  query is looked for first, then its words. A source that matches its own way (synonyms, word stems) gives
+  `matches: [{ field: 'label', start, end }]` — positions as in `label.slice(start, end)`; `[]` turns the emphasis off.
+  For a locale with its own `Locale.registerSearch` rule nothing is marked unless the source gives `matches`.
 - **The shortcut is yours.** The palette does not listen for Ctrl/⌘ K — where and when it opens belongs to the app
   (`@iyulab/modern-app`'s shell wires it to the sidebar). Do not take the shortcut inside editors that use it.
 - `filterCommands(items, query)` filters static items by label, description and `keywords` with the locale's search
@@ -52,6 +57,7 @@ document.addEventListener('keydown', (e) => {
 | `icon` / `iconLib` | `string?` | `u-icon` name and library |
 | `href` | `string?` | Followed when chosen, unless `command` is canceled |
 | `keywords` | `string[]?` | Extra words `filterCommands` matches |
+| `matches` | `CommandMatch[]?` | What to emphasise: `{ field: 'label' \| 'description', start, end }` — replaces the palette's own search for it |
 | `data` | `unknown` | Yours — the palette does not read it |
 
 ## Properties
@@ -87,6 +93,7 @@ document.addEventListener('keydown', (e) => {
 | `listbox` | The result list |
 | `group-label` | A group heading |
 | `option` | One item |
+| `match` | Text that matches the query, in the name or the description |
 | `status` | The searching / no-results / source-error lines. A source that failed is reported in a live region, and *No matches* is not said while one has |
 
 ## CSS Custom Properties

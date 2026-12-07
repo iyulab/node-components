@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { defaultSearchMatch, foldForSearch, hangulKeystrokes, initialsOf, isHangul } from '../../src/utilities/search.js';
+import { defaultSearchMatch, defaultSearchRanges, foldForSearch, hangulKeystrokes, initialsOf, isHangul } from '../../src/utilities/search.js';
 import { Locale } from '../../src/utilities/Locale.js';
 
 describe('접기', () => {
@@ -82,5 +82,31 @@ describe('Locale.matchesSearch — 언어별 등록', () => {
     Locale.registerSearch('tr', (_t, _q, options) => { seen.push(options.composing); return true; });
     Locale.matchesSearch('a', 'b', { locale: 'tr', composing: true });
     expect(seen).toEqual([true]);
+  });
+});
+
+describe('defaultSearchRanges — where the match is', () => {
+  const marked = (text: string, query: string) => defaultSearchRanges(text, query).map(({ start, end }) => text.slice(start, end));
+
+  it.each([
+    ['Order order', 'ORDER', ['Order', 'order']],
+    ['aaaa', 'aa', ['aa', 'aa']],
+    ['Cafe\u0301 x', 'cafe', ['Cafe\u0301']],
+    ['e\u0301\u0302e', 'e', ['e\u0301\u0302', 'e']],
+    ['😀 서울 성수', 'ㅅㅇ', ['서울']],
+    ['😀 bolt', 'bolt', ['bolt']],
+    ['서울특별시', ' 서울 ', ['서울']],
+    ['anything', '  ', []],
+    ['anything', '\u0301', []],
+  ])('%j in %j', (text, query, expected) => {
+    expect(marked(text, query)).toEqual(expected);
+  });
+
+  it('agrees with defaultSearchMatch on whether there is a match', () => {
+    const texts = ['서울', '성남 ㅅㅇ', 'Äpfel', 'A\u0308pfel', 'İstanbul', 'bolt 12', ''];
+    const queries = ['서', 'ㅅㅇ', 'ㅅ', 'apf', 'i', '12', 'x'];
+    for (const text of texts) {
+      for (const q of queries) expect([text, q, marked(text, q).length > 0]).toEqual([text, q, defaultSearchMatch(text, q)]);
+    }
   });
 });

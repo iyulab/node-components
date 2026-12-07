@@ -8,7 +8,7 @@
  * 그 외 언어는 register()로 테이블 단위 등록/오버라이드한다.
  */
 
-import { defaultSearchMatch, type SearchMatchOptions } from './search.js';
+import { defaultSearchMatch, defaultSearchRanges, type SearchMatchOptions, type SearchRange } from './search.js';
 
 /** 라이브러리가 기본 제공하는 로케일. */
 export type SupportedLocale =
@@ -377,6 +377,16 @@ export class Locale {
       if (matcher) return matcher(text, query, rest);
     }
     return defaultSearchMatch(text, query, rest);
+  }
+
+  /**
+   * `text` 에서 `query` 와 맞은 구간들 — 결과에서 맞은 글자를 강조할 때. 기본 규칙의 구간입니다(`defaultSearchRanges`).
+   * 활성 로케일(또는 `options.locale`)에 `registerSearch` 로 다른 규칙이 등록돼 있으면 빈 목록입니다 — 그 규칙은 맞았는지만
+   * 답하고 어디인지는 모르므로, 틀린 자리를 강조하지 않습니다.
+   */
+  public static searchRanges(text: string, query: string, options: { locale?: LocaleTag } = {}): SearchRange[] {
+    if (chainOf(options.locale || active).some((tag) => searchMatchers.has(tag))) return [];
+    return defaultSearchRanges(text, query);
   }
 
   /**

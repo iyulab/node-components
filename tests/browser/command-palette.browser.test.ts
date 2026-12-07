@@ -203,3 +203,74 @@ describe('u-command-palette', () => {
     expect(labels(el)).toEqual(['Orders', 'Customers', 'Invoices']);
   });
 });
+
+/** Text that matched is marked, so a list drawn from several sources shows why each item is in it. */
+describe('u-command-palette — matched text', () => {
+  beforeEach(() => { document.body.innerHTML = ''; Locale.set('en'); });
+  afterEach(() => { document.body.innerHTML = ''; Locale.set('en'); });
+
+  const marks = (el: UCommandPalette) => [...el.shadowRoot!.querySelectorAll('.option')].map((o) =>
+    [...o.querySelectorAll('mark')].map((m) => `${m.closest('.option-label') ? 'label' : 'description'}:${m.textContent}`));
+
+  async function search(items: CommandItem[], query: string, filter = false): Promise<UCommandPalette> {
+    const el = await mount([{ id: 's', label: 'S', search: (q) => filter ? filterCommands(items, q) : items }], 'debounce="0"');
+    await open(el);
+    input(el).value = query;
+    input(el).dispatchEvent(new Event('input', { bubbles: true }));
+    await wait(60);
+    return el;
+  }
+
+  it('marks the match in the name and the description, whatever its case or accents', async () => {
+    const el = await search([{ id: '1', label: 'Café order', description: 'cafe, CAFÉ' }], 'cafe', true);
+    expect(marks(el)).toEqual([['label:Café', 'description:cafe', 'description:CAFÉ']]);
+    expect(labels(el)).toEqual(['Café order']);
+  });
+
+  it('marks the syllables a query of Korean initials stands for', async () => {
+    expect(marks(await search([{ id: '1', label: '경기 서울 지점' }], 'ㅅㅇ', true))).toEqual([['label:서울']]);
+  });
+
+  it('looks for the whole query first, and for its words when it is nowhere', async () => {
+    const el = await search([
+      { id: '1', label: 'Steel bolt', description: 'bolt, plain' },
+      { id: '2', label: 'Bolt', description: 'of steel' },
+    ], 'steel bolt');
+    expect(marks(el)).toEqual([['label:Steel bolt'], ['label:Bolt', 'description:steel']]);
+  });
+
+  it('uses the ranges a source gives — clamped, in order, joined where they overlap; an empty list marks nothing', async () => {
+    const el = await search([
+      { id: '1', label: 'went home', matches: [{ field: 'label', start: 2, end: 4 }, { field: 'label', start: 0, end: 3 }, { field: 'label', start: 7, end: 99 }] },
+      { id: '2', label: 'go home', matches: [] },
+    ], 'go');
+    expect(marks(el)).toEqual([['label:went', 'label:me'], []]);
+    expect(labels(el)).toEqual(['went home', 'go home']);
+  });
+
+  it('keeps the option readable as one name', async () => {
+    const el = await search([{ id: '1', label: 'Invoices', description: 'invoice list' }], 'voi', true);
+    expect(marks(el)[0]).toContain('label:voi');
+    const active = await axActive();
+    expect(active?.name).toContain('Invoices');
+  });
+
+  it('is told by weight as well as colour, without the browser\'s yellow', async () => {
+    const el = await search([{ id: '1', label: 'Orders' }], 'ord', true);
+    const mark = el.shadowRoot!.querySelector('mark')!;
+    const style = getComputedStyle(mark);
+    expect(Number(style.fontWeight)).toBeGreaterThan(Number(getComputedStyle(mark.parentElement!).fontWeight));
+    expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+  });
+
+  it('NEGATIVE — nothing is marked before typing, for a keyword-only match, or under a locale with its own rule', async () => {
+    const items = [{ id: '1', label: 'Invoices', keywords: ['billing'] }];
+    expect(marks(await search(items, '', true))).toEqual([[]]);
+    document.body.innerHTML = '';
+    expect(marks(await search(items, 'bill', true))).toEqual([[]]);
+    document.body.innerHTML = '';
+    Locale.registerSearch('x-own', (text, q) => text.includes(q));
+    Locale.set('x-own');
+    expect(marks(await search(items, 'Inv', true))).toEqual([[]]);
+  });
+});
