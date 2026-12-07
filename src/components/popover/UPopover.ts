@@ -122,11 +122,7 @@ export class UPopover extends UFloatingElement {
       const oldAnchors = changedProperties.get('anchors') as HTMLElement[] | undefined;
       const newAnchors = this.anchors as HTMLElement[] | undefined;
 
-      if (['trigger', 'dismiss'].some(k => changedProperties.has(k))) {
-        this.unbind(newAnchors || []);
-      } else if (oldAnchors) {
-        this.unbind(oldAnchors);
-      }
+      this.unbind([...(oldAnchors ?? []), ...(newAnchors ?? [])]);
 
       if (newAnchors) this.bind(newAnchors);
     }

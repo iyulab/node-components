@@ -155,15 +155,17 @@ export class UFloatingElement extends UElement {
   private parkSeq = 0;
   /** The element set `popover` itself (and so takes it away) — an author's own `popover` is left alone. */
   private ownsPopover = false;
+  /** The array `findAnchors()` set — tells anchors looked up here from anchors set by code. */
+  private foundAnchors?: HTMLElement[];
 
   connectedCallback(): void {
     super.connectedCallback();
     if (!this.open) this.setParked(true);
 
-    if (!this.anchors || this.anchors.length === 0) {
-      const parent = getParentElement(this);
-      this.anchors = parent ? [parent] : [];
-    }
+    // Anchors found from `for` or the parent are looked up again: the element may stand somewhere else now. Anchors set by
+    // code are kept. Either way it is a new array, so subclasses attach again what they let go of on disconnect.
+    if (!this.anchors || this.anchors.length === 0 || this.anchors === this.foundAnchors) this.findAnchors();
+    else this.anchors = [...this.anchors];
   }
 
   disconnectedCallback(): void {
@@ -181,7 +183,7 @@ export class UFloatingElement extends UElement {
 
     // for 변경시 앵커 엘리먼트 갱신
     if (changedProperties.has('for')) {
-      this.anchors = this.getAnchors(this.for);
+      this.findAnchors();
     }
     // arrow 변경시 화살표 엘리먼트 토글
     if (changedProperties.has('arrow')) {
@@ -515,6 +517,11 @@ export class UFloatingElement extends UElement {
       this.renderRoot.removeChild(this.arrowEl);
       this.arrowEl = undefined;
     }
+  }
+
+  private findAnchors() {
+    this.foundAnchors = this.getAnchors(this.for);
+    this.anchors = this.foundAnchors;
   }
 
   /** 쿼리 선택자를 사용하여 앵커 엘리먼트를 찾습니다. */

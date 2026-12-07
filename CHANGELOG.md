@@ -19,6 +19,11 @@
   shown it now stands in the top layer (`showPopover()`), placed in viewport coordinates; where the popover API is missing
   it stays where it was. ⚠While focus is inside it, Chromium does not match `:focus-within` on the elements that contain
   it — a wrapper styled by `:focus-within` loses that style while its popover has focus.
+- **A tooltip or popover keeps working after it is taken out of the page and put back.** When a list reordered its rows,
+  the ones inside them no longer opened, and one moved to another parent stayed tied to the old one. They now look up
+  their anchor again when they are connected; anchors you set yourself are kept.
+- **`u-tooltip` with `for` no longer describes its parent.** It took the parent as its anchor until the first update, and
+  the parent kept an `aria-describedby` that pointed at the tooltip, even after the tooltip was gone.
 - **`u-progress-bar` and `u-progress-ring` fill a range that goes down (`min` greater than `max`).** A target below the
   baseline — five days down to four — drew 0% whatever the value; `min=5 max=4 value=4.1` now fills 90%. Assistive
   technology gets the range low to high, as ARIA expects.

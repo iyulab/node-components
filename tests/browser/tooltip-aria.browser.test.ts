@@ -65,4 +65,45 @@ describe('u-tooltip — 접근성 연결', () => {
     expect(target.getAttribute('aria-describedby')).toBeNull();
     expect(other.getAttribute('aria-describedby')).toBe(id);
   });
+
+  it('`for` names the target from the start: the parent is never described or bound', async () => {
+    document.body.innerHTML = '<button id="target">A</button><div id="layer"></div>';
+    const layer = document.querySelector('#layer') as HTMLElement;
+    const target = document.querySelector('#target') as HTMLElement;
+    const tip = document.createElement('u-tooltip') as UTooltip;
+    tip.setAttribute('for', '#target');
+    tip.textContent = 'x';
+    layer.append(tip);
+    expect(layer.hasAttribute('aria-describedby')).toBe(false);
+    await tip.updateComplete;
+    expect(layer.hasAttribute('aria-describedby')).toBe(false);
+    expect(target.getAttribute('aria-describedby')).toBe(tip.id);
+    tip.remove();
+    expect(target.hasAttribute('aria-describedby')).toBe(false);
+  });
+
+  it('`for` set right after the element is connected leaves nothing on the parent', async () => {
+    document.body.innerHTML = '<button id="target">A</button><div id="layer"></div>';
+    const layer = document.querySelector('#layer') as HTMLElement;
+    const tip = document.createElement('u-tooltip') as UTooltip;
+    tip.textContent = 'x';
+    layer.append(tip);
+    tip.setAttribute('for', '#target');
+    await tip.updateComplete;
+    expect(layer.hasAttribute('aria-describedby')).toBe(false);
+    expect(document.querySelector('#target')!.getAttribute('aria-describedby')).toBe(tip.id);
+  });
+
+  it('without `for` the parent is the target, also after the element is taken out and put back', async () => {
+    document.body.innerHTML = '<button id="target">A<u-tooltip>x</u-tooltip></button>';
+    const target = document.querySelector('#target') as HTMLElement;
+    const tip = document.querySelector('u-tooltip') as UTooltip;
+    await tip.updateComplete;
+    expect(target.getAttribute('aria-describedby')).toBe(tip.id);
+    tip.remove();
+    expect(target.hasAttribute('aria-describedby')).toBe(false);
+    target.append(tip);
+    await tip.updateComplete;
+    expect(target.getAttribute('aria-describedby')).toBe(tip.id);
+  });
 });

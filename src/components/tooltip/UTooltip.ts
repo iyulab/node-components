@@ -38,7 +38,6 @@ export class UTooltip extends UFloatingElement {
   connectedCallback(): void {
     super.connectedCallback();
     this.syncAria();
-    if (this.anchors) this.describe(this.anchors, true);
   }
 
   disconnectedCallback(): void {
