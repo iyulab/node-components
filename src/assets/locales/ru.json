@@ -72,6 +72,8 @@
   "stepComplete": "Завершено",
   "stepOnHold": "Приостановлено",
   "stepSkipped": "Пропущен",
+  "stepOverdue": "Просрочено",
+  "stepProgress": "пройдено {percent}",
   "apply": "Применить",
   "dateUnavailable": "Эта дата недоступна",
   "startTime": "Время начала",

@@ -222,6 +222,92 @@ export const styles = css`
     overflow-wrap: anywhere;
   }
 
+  /* ── 진행 비율(items[].progress) — 찬 쪽은 상태의 색, 남은 쪽은 그 색을 옅게 섞은 바탕이라 0% 인 지금 칸도 예정 칸과 갈린다 ── */
+  .step[data-progress] {
+    --_fill: var(--u-txt-color, #212121);
+    --_rest: color-mix(in srgb, var(--_fill) 25%, var(--u-bg-color, #FFFFFF));
+  }
+  .step[data-progress][data-status="hold"] {
+    --_fill: var(--u-warning-color-strong, #8A4A00);
+  }
+  .step[data-progress][data-status] .marker {
+    border: 0;
+    background:
+      radial-gradient(closest-side, var(--u-bg-color, #FFFFFF) 42%, transparent 46%),
+      conic-gradient(var(--_fill) var(--_progress, 100%), var(--_rest) 0);
+  }
+  :host(:is([appearance="bars"], [appearance="compact"])) .step[data-progress] {
+    --_fill: var(--steps-bar-color, var(--u-primary-color, #1976D2));
+  }
+  :host([appearance="compact"]) .step[data-progress] {
+    --_fill: var(--steps-current-color, var(--steps-bar-color, var(--u-primary-color, #1976D2)));
+  }
+  :host(:is([appearance="bars"], [appearance="compact"])) .step[data-progress][data-status="hold"] {
+    --_fill: var(--u-warning-color, #FDD835);
+  }
+  :host(:is([appearance="bars"], [appearance="compact"])) .step[data-progress][data-status] .marker {
+    background: linear-gradient(to right, var(--_fill) var(--_progress, 100%), var(--_rest) 0);
+  }
+  :host(:is([appearance="bars"], [appearance="compact"])) .step[data-progress][data-status] .marker:dir(rtl) {
+    background: linear-gradient(to left, var(--_fill) var(--_progress, 100%), var(--_rest) 0);
+  }
+
+  /* ── 늦음(items[].overdue) — 이름 앞의 시계와 위험 색. 상태의 표식은 그대로 둔다 ── */
+  .overdue {
+    display: inline-block;
+    margin-inline-end: var(--u-space-3xs, 2px);
+    vertical-align: -0.125em;
+    line-height: 0;
+    color: var(--u-danger-color-strong, #C62828);
+  }
+  .step[data-overdue][data-status] .title,
+  :host([appearance="bars"]) .step[data-overdue][data-status] .title {
+    color: var(--u-danger-color-strong, #C62828);
+  }
+  .step[data-overdue]:is([data-status="current"], [data-status="upcoming"]) .marker {
+    border-color: var(--steps-overdue-color, var(--u-danger-color-strong, #C62828));
+  }
+  .step[data-overdue][data-status="current"][data-progress] {
+    --_fill: var(--steps-overdue-color, var(--u-danger-color-strong, #C62828));
+  }
+  :host(:is([appearance="bars"], [appearance="compact"])) .step[data-overdue][data-status="current"][data-progress] {
+    --_fill: var(--steps-overdue-color, var(--u-danger-color, #D32F2F));
+  }
+  :host(:is([appearance="bars"], [appearance="compact"])) .step[data-overdue][data-status="current"]:not([data-progress]) .marker {
+    background: var(--steps-overdue-color, var(--u-danger-color, #D32F2F));
+  }
+  /* 압축은 이름을 하나만 보이므로 칸 자신도 모양으로 말한다 — 두른 선. */
+  :host([appearance="compact"]) .step[data-overdue] .marker {
+    outline: 1px solid var(--u-danger-color-strong, #C62828);
+    outline-offset: 1px;
+  }
+
+  /* 강제 색 — 막대와 칸은 배경만으로 그려져 사라진다. 찬 칸은 글자색, 지금 칸은 강조색, 빈 칸은 테두리로. */
+  @media (forced-colors: active) {
+    :host(:is([appearance="bars"], [appearance="compact"])) .step[data-status] .marker {
+      forced-color-adjust: none;
+      border: 1px solid CanvasText;
+      background: Canvas;
+    }
+    :host(:is([appearance="bars"], [appearance="compact"])) .step[data-status="complete"] .marker {
+      background: CanvasText;
+    }
+    :host(:is([appearance="bars"], [appearance="compact"])) .step:is([data-status="current"], [data-status="hold"]):not([data-progress]) .marker {
+      background: Highlight;
+    }
+    .step[data-progress][data-status] {
+      --_fill: Highlight !important;
+      --_rest: Canvas !important;
+    }
+    .step[data-progress][data-status] .marker {
+      forced-color-adjust: none;
+      border: 1px solid CanvasText;
+    }
+    :host([appearance="compact"]) .step[data-overdue] .marker {
+      outline-color: CanvasText;
+    }
+  }
+
   .sr-only {
     position: absolute;
     width: 1px;

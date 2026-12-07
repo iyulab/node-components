@@ -2,8 +2,15 @@
 
 ## [Unreleased]
 
+### Added
+
+- **`u-steps`: how far the current step has come, and whether it is late.** `items[].progress` (0–1) fills the current or held
+  step's bar, segment or ring only that far. `items[].overdue` marks a step past its planned end, beside its status: a danger
+  colour and a clock before the name. Both are read out (`stepProgress`, `stepOverdue`).
+
 ### Fixed
 
+- **`u-steps` bars and segments are visible in forced colours.** They were drawn by background alone and disappeared.
 - **`u-auto-scroll` and fields sized by `chars` no longer throw where `ResizeObserver` or `IntersectionObserver` is
   missing** (jsdom, some test setups). The field keeps its width in `ch`; `u-auto-scroll` stands still.
 

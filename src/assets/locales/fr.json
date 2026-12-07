@@ -72,6 +72,8 @@
   "stepComplete": "Terminé",
   "stepOnHold": "En attente",
   "stepSkipped": "Ignorée",
+  "stepOverdue": "En retard",
+  "stepProgress": "{percent} parcouru",
   "apply": "Appliquer",
   "dateUnavailable": "Cette date n'est pas disponible",
   "startTime": "Heure de début",

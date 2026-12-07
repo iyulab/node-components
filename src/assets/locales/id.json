@@ -72,6 +72,8 @@
   "stepComplete": "Selesai",
   "stepOnHold": "Ditahan",
   "stepSkipped": "Dilewati",
+  "stepOverdue": "Terlambat",
+  "stepProgress": "{percent} berjalan",
   "apply": "Terapkan",
   "dateUnavailable": "Tanggal ini tidak tersedia",
   "startTime": "Waktu mulai",

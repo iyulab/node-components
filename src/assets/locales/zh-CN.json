@@ -72,6 +72,8 @@
   "stepComplete": "已完成",
   "stepOnHold": "已暂停",
   "stepSkipped": "已跳过",
+  "stepOverdue": "已逾期",
+  "stepProgress": "已进行 {percent}",
   "apply": "应用",
   "dateUnavailable": "该日期不可选",
   "startTime": "开始时间",

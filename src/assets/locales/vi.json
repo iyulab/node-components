@@ -72,6 +72,8 @@
   "stepComplete": "Đã hoàn thành",
   "stepOnHold": "Tạm dừng",
   "stepSkipped": "Đã bỏ qua",
+  "stepOverdue": "Quá hạn",
+  "stepProgress": "đã qua {percent}",
   "apply": "Áp dụng",
   "dateUnavailable": "Ngày này không khả dụng",
   "startTime": "Giờ bắt đầu",

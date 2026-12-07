@@ -72,6 +72,8 @@
   "stepComplete": "مكتمل",
   "stepOnHold": "معلّق",
   "stepSkipped": "تم تخطيه",
+  "stepOverdue": "متأخر",
+  "stepProgress": "اكتمل {percent}",
   "apply": "تطبيق",
   "dateUnavailable": "هذا التاريخ غير متاح",
   "startTime": "وقت البدء",

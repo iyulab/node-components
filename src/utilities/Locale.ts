@@ -109,6 +109,9 @@ export type LocaleMessageKey =
   | 'stepComplete'
   | 'stepOnHold'
   | 'stepSkipped'
+  // 계획한 끝을 넘긴 단계 · 지금 단계의 진행 비율(`{percent}` 는 로케일로 쓴 백분율).
+  | 'stepOverdue'
+  | 'stepProgress'
   // 날짜 피커의 `confirm` 모드 — 달력에서 고른 것을 값으로 확정하는 버튼(취소는 `cancel`).
   | 'apply'
   // 날짜 피커의 `isDateDisabled` 가 막은 날이 값이 됐을 때(타이핑·코드) — `stepMismatch` 의 문구.

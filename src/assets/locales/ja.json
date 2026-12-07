@@ -72,6 +72,8 @@
   "stepComplete": "完了",
   "stepOnHold": "保留",
   "stepSkipped": "スキップ",
+  "stepOverdue": "遅延",
+  "stepProgress": "{percent} 進行",
   "apply": "適用",
   "dateUnavailable": "この日付は選択できません",
   "startTime": "開始時刻",

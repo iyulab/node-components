@@ -52,6 +52,8 @@ const INTERNAL: Record<string, string> = {
   '--_option-title-weight': 'u-radio 카드형이 옵션 라벨(설명 제외)의 굵기를 넘긴다',
   '--_option-suffix-gap': 'u-radio 카드형이 옵션 suffix 앞 간격을 넘긴다',
   '--_option-suffix-numeric': 'u-radio 카드형이 옵션 suffix 의 숫자 모양(고정폭)을 넘긴다',
+  '--_fill': 'u-steps 진행 비율의 찬 쪽 색 — 상태 · 모양 · 늦음 규칙이 정한다(공개 값은 --steps-bar-color·--steps-current-color·--steps-overdue-color)',
+  '--_rest': 'u-steps 진행 비율의 남은 쪽 색 = --_fill 을 바탕에 옅게 섞은 값',
   '--_dot-w': 'u-carousel 점의 보이는 폭(활성 24px) — 호스트 하한의 투명 테두리 계산 입력',
   '--_dot-bb': 'u-carousel 점의 세로 투명 테두리 = (--u-target-size − 10px)/2, 미설정이면 0',
   '--_dot-bi': 'u-carousel 점의 가로 투명 테두리 = (--u-target-size − 보이는 폭)/2, 미설정이면 0',

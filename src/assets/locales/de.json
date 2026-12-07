@@ -72,6 +72,8 @@
   "stepComplete": "Abgeschlossen",
   "stepOnHold": "Angehalten",
   "stepSkipped": "Übersprungen",
+  "stepOverdue": "Überfällig",
+  "stepProgress": "{percent} erreicht",
   "apply": "Übernehmen",
   "dateUnavailable": "Dieses Datum ist nicht verfügbar",
   "startTime": "Startzeit",

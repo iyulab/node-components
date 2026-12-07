@@ -72,6 +72,8 @@
   "stepComplete": "Completed",
   "stepOnHold": "On hold",
   "stepSkipped": "Skipped",
+  "stepOverdue": "Overdue",
+  "stepProgress": "{percent} through",
   "apply": "Apply",
   "dateUnavailable": "This date is not available",
   "startTime": "Start time",

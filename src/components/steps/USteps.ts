@@ -31,6 +31,10 @@ export interface StepItem {
   description?: string;
   /** 지정하면 `current` 로부터의 추론보다 우선한다 */
   status?: StepStatus;
+  /** 이 단계가 얼마나 왔는가(0~1) — 지금(`current`) · 보류(`hold`) 단계에서만 읽는다. 없으면 종전처럼 꽉 찬 표식이다. */
+  progress?: number;
+  /** 계획한 끝을 넘겼는가 — 상태와 따로다(진행 중이면서 늦을 수 있다). 끝난 단계와 건너뛴 단계에서는 읽지 않는다. */
+  overdue?: boolean;
 }
 
 /**
@@ -47,14 +51,17 @@ export interface StepItem {
  * 마지막으로 지나온 단계의 이름을 쓴다.
  * 기본(`line`)은 단계가 자기 폭에 다 들어가지 않으면 세로로 접힌다 — 단계마다 한 줄, 연결선은 표식 아래로. 폭이 다시 넉넉해지면
  * 가로로 돌아온다(단계 수를 CSS 가 알 수 없어 가로 배치의 실제 폭을 재서 가른다).
- * 보조기기에는 지금 단계를 `aria-current="step"` 으로, 완료·보류를 숨은 글자로 전한다.
+ * `items[].progress` 를 주면 지금(보류) 단계의 막대 · 칸 · 고리가 그 비율만큼만 찬다. `items[].overdue` 는 계획한 끝을 넘긴
+ * 단계다 — 위험 색과 함께 이름 앞에 시계 표식이 선다(`compact` 의 칸은 테두리로도).
+ * 보조기기에는 지금 단계를 `aria-current="step"` 으로, 완료 · 보류 · 늦음 · 진행 비율을 숨은 글자로 전한다.
  *
  * @csspart base - 바깥 상자
  * @csspart label - 트랙 이름 (`label` 을 줄 때만)
  * @csspart list - 단계 목록(`ol`)
- * @csspart step - 단계 하나 — `step-complete`·`step-current`·`step-hold`·`step-upcoming` 도 함께 붙는다
+ * @csspart step - 단계 하나 — `step-complete`·`step-current`·`step-hold`·`step-upcoming`·`step-skipped`, 늦은 단계는 `step-overdue` 도 함께 붙는다
  * @csspart marker - 단계 표식(고리·체크)
  * @csspart title - 단계 이름
+ * @csspart overdue - 늦은 단계의 이름 앞 시계 표식
  * @csspart description - 단계 보조 문구
  * @csspart connector - 단계 사이의 선
  * @csspart summary - `compact` 에서 칸 옆에 쓰는 지금 단계 이름
@@ -65,6 +72,7 @@ export interface StepItem {
  * @cssprop --steps-label-width - 트랙 이름 칸 폭 (기본 56px)
  * @cssprop --steps-bar-height - `bars` 의 막대 두께 (기본 6px)
  * @cssprop --steps-bar-color - `bars` 의 채운 막대 색 (기본 주 색)
+ * @cssprop --steps-overdue-color - 늦은 지금 단계의 채운 색 (기본 위험 색)
  * @cssprop --steps-segment-width - `compact` 의 칸 폭 (기본 0.875rem)
  * @cssprop --steps-current-color - `compact` 의 지금 칸 색 (기본 `--steps-bar-color`) — 주 색이 잉크인 테마에서 지나온 칸과 가르려고
  */
@@ -145,12 +153,40 @@ export class USteps extends UElement {
     return 'upcoming';
   }
 
-  /** `compact` 가 칸 옆에 쓰는 이름 — 지금(또는 보류) 단계, 없으면 마지막으로 지나온 단계. */
-  private summaryLabel(): string {
+  /** 그릴 진행 비율(0~1) — 지금 · 보류 단계에 수를 줬을 때만. */
+  private progressOf(index: number): number | undefined {
+    const status = this.statusOf(index);
+    const value = this.items[index].progress;
+    if ((status !== 'current' && status !== 'hold') || typeof value !== 'number' || !Number.isFinite(value)) return undefined;
+    return Math.min(1, Math.max(0, value));
+  }
+
+  /** 늦은 단계인가 — 끝났거나 건너뛴 단계는 늦지 않는다. */
+  private overdueAt(index: number): boolean {
+    const status = this.statusOf(index);
+    return !!this.items[index]?.overdue && status !== 'complete' && status !== 'skipped';
+  }
+
+  /** 보조기기가 이름 뒤에 듣는 말 — 화면은 표식의 모양 · 색 · 찬 정도로 말한다. */
+  private spokenState(index: number): string {
+    const status = this.statusOf(index);
+    const progress = this.progressOf(index);
+    const words: string[] = [];
+    if (status === 'complete' || status === 'hold' || status === 'skipped') words.push(Locale.getValue(STATUS_WORD[status]));
+    if (this.overdueAt(index)) words.push(Locale.getValue('stepOverdue'));
+    if (progress !== undefined) {
+      const percent = new Intl.NumberFormat(Locale.get(), { style: 'percent', maximumFractionDigits: 0 }).format(progress);
+      words.push(Locale.getValue('stepProgress', { percent }));
+    }
+    return words.join(', ');
+  }
+
+  /** `compact` 가 칸 옆에 이름을 쓰는 단계 — 지금(또는 보류) 단계, 없으면 마지막으로 지나온 단계(없으면 -1). */
+  private summaryIndex(): number {
     const statuses = this.items.map((_, i) => this.statusOf(i));
     let at = statuses.findIndex((st) => st === 'current' || st === 'hold');
     if (at < 0) at = statuses.lastIndexOf('complete');
-    return at < 0 ? '' : this.items[at].label;
+    return at;
   }
 
   protected render() {
@@ -158,6 +194,7 @@ export class USteps extends UElement {
     const bars = this.appearance === 'bars';
     const compact = this.appearance === 'compact';
     const plain = bars || compact;
+    const summary = compact ? this.summaryIndex() : -1;
     return html`
       <div class="base" part="base">
         ${this.label ? html`<span class="label" part="label" aria-hidden="true">${this.label}</span>` : nothing}
@@ -166,15 +203,18 @@ export class USteps extends UElement {
           ${this.items.map((item, i) => {
             const status = this.statusOf(i);
             const travelled = i < last && status === 'complete';
+            const progress = this.progressOf(i);
+            const overdue = this.overdueAt(i);
+            const spoken = this.spokenState(i);
             return html`
-              <li class="step" part="step step-${status}" data-status=${status}
+              <li class="step" part="step step-${status}${overdue ? ' step-overdue' : ''}" data-status=${status}
+                ?data-overdue=${overdue} ?data-progress=${progress !== undefined}
+                style=${ifDefined(progress === undefined ? undefined : `--_progress: ${progress * 100}%`)}
                 aria-current=${ifDefined(status === 'current' ? 'step' : undefined)}>
                 <span class="marker" part="marker" aria-hidden="true">${status === 'complete' && !plain ? CHECK : nothing}</span>
-                <span class="title" part="title"><bdi>${item.label}</bdi></span>
+                <span class="title" part="title">${overdue ? OVERDUE : nothing}<bdi>${item.label}</bdi></span>
                 ${item.description ? html`<span class="description" part="description">${item.description}</span>` : nothing}
-                ${status === 'complete' || status === 'hold' || status === 'skipped'
-                  ? html`<span class="sr-only">${Locale.getValue(STATUS_WORD[status])}</span>`
-                  : nothing}
+                ${spoken ? html`<span class="sr-only">${spoken}</span>` : nothing}
               </li>
               ${i < last && !plain
                 ? html`<li class="connector ${travelled ? 'travelled' : ''}" part="connector" aria-hidden="true"></li>`
@@ -182,7 +222,7 @@ export class USteps extends UElement {
             `;
           })}
         </ol>
-        ${compact ? html`<span class="summary" part="summary" aria-hidden="true">${this.summaryLabel()}</span>` : nothing}
+        ${compact ? html`<span class="summary" part="summary" aria-hidden="true">${this.overdueAt(summary) ? OVERDUE : nothing}${this.items[summary]?.label ?? ''}</span>` : nothing}
       </div>
     `;
   }
@@ -191,6 +231,8 @@ export class USteps extends UElement {
 const STATUS_WORD = { complete: 'stepComplete', hold: 'stepOnHold', skipped: 'stepSkipped' } as const;
 
 const CHECK = html`<svg viewBox="0 0 12 12" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 6.2 5 8.5 9.5 3.5"/></svg>`;
+
+const OVERDUE = html`<span class="overdue" part="overdue" aria-hidden="true"><svg viewBox="0 0 12 12" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="6" r="4.75"/><path d="M6 3.5V6l1.75 1.25"/></svg></span>`;
 
 declare global {
   interface HTMLElementTagNameMap {

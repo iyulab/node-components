@@ -35,6 +35,23 @@ When the steps do not fit the element's width, `line` folds to one step per row 
 markers) and goes back to one row when the width returns — nothing past the edge is cut off. In a fixed narrow place
 (a table cell, a card header) `compact` is still the better shape.
 
+### How far, and late — `progress` · `overdue`
+
+`progress` (0–1) on the current or held step fills its bar, segment or ring only that far; without it the marker is
+full, as it is for a step whose progress is not known. `overdue` marks a step past its planned end. It is not a
+status: a step can be current and late at once, while `hold` says it has stopped. A late step's name takes the danger
+colour with a clock in front (a `compact` segment is also outlined), and assistive tech hears «Overdue» and «40% through»
+(`stepOverdue`, `stepProgress`). Complete and skipped steps ignore both.
+
+```html
+<u-steps appearance="bars" current="2" .items=${[
+  { label: 'Order', description: '10/02' },
+  { label: 'Design', description: '10/14' },
+  { label: 'Purchase', description: 'due 10/21', progress: 0.4, overdue: true },
+  { label: 'Build' }, { label: 'Ship' },
+]}></u-steps>
+```
+
 ### Bars — `appearance="bars"`
 
 Each step takes an equal column: a bar on top, the step's name and its description (a date) under it. The travelled
@@ -69,7 +86,7 @@ the current one. With no current or held step the name shown is the last step pa
 
 | Property | Type | Default | Reflect | Description |
 |----------|------|---------|---------|-------------|
-| `items` | `StepItem[]` | `[]` | — | `{ label, description?, status? }` (property only) |
+| `items` | `StepItem[]` | `[]` | — | `{ label, description?, status?, progress?, overdue? }` (property only) |
 | `current` | `number` | — | — | Index of the current step; steps without `status` before it are `complete`, after it `upcoming` |
 | `label` | `string` | — | — | Track name shown at the start; also the list's accessible name |
 | `appearance` | `'line'\|'bars'\|'compact'` | `'line'` | ✓ | `line` markers and connectors · `bars` a bar per step with the text under it · `compact` a segment per step and the current step's name, on one line |
@@ -84,9 +101,10 @@ the inference from `current`.
 | `base` | Outer box |
 | `label` | Track name |
 | `list` | The `ol` |
-| `step` | One step — also `step-complete`, `step-current`, `step-hold`, `step-upcoming` |
+| `step` | One step — also `step-complete`, `step-current`, `step-hold`, `step-upcoming`, `step-skipped`, and `step-overdue` on a late one |
 | `marker` | Ring / check |
 | `title` | Step name |
+| `overdue` | The clock before a late step's name |
 | `description` | Step's secondary text |
 | `connector` | Line between steps |
 | `summary` | The current step's name beside the segments with `compact` |
@@ -101,5 +119,6 @@ the inference from `current`.
 | `--steps-label-width` | Width of the track name (default 56px) |
 | `--steps-bar-height` | Bar thickness with `bars` (default 6px) |
 | `--steps-bar-color` | Filled bar colour with `bars` (default the primary colour) |
+| `--steps-overdue-color` | Fill of a current step that is late (default the danger colour) |
 | `--steps-segment-width` | Segment width with `compact` (default 0.875rem) |
 | `--steps-current-color` | Current segment with `compact` (default `--steps-bar-color`) — set it where the primary colour is ink and would match the travelled segments |
