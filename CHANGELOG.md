@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- **`u-auto-scroll` and fields sized by `chars` no longer throw where `ResizeObserver` or `IntersectionObserver` is
+  missing** (jsdom, some test setups). The field keeps its width in `ch`; `u-auto-scroll` stands still.
+
 ## [3.9.0] - 2026-12-07
 
 ### Added

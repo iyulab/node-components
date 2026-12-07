@@ -92,6 +92,8 @@ export class UAutoScroll extends UElement {
     this.addEventListener('focusout', this.onFocusOut);
     this.addEventListener('keydown', this.onActivity);
     this.addEventListener('pointerdown', this.onActivity);
+    // 레이아웃이 없는 시험 환경(jsdom)에는 관찰자가 없다 — 굴릴 내용도 없으니 멈춘 채로 둔다.
+    if (typeof IntersectionObserver === 'undefined' || typeof ResizeObserver === 'undefined') return;
     this.intersection = new IntersectionObserver((entries) => {
       const now = entries.some((e) => e.isIntersecting);
       if (now && !this.visible) this.restart();

@@ -64,6 +64,8 @@ export class CharsWidthController implements ReactiveController {
   }
 
   private measure(): void {
+    // 관찰자가 없으면(레이아웃이 없는 시험 환경) 잴 수 없다 — 폭은 `Nch` 로 남는다.
+    if (typeof ResizeObserver === 'undefined') return;
     const n = charsCount(this.options.chars());
     const box = this.options.box();
     if (!n || !box) {
