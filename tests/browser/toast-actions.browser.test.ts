@@ -131,3 +131,22 @@ describe('Toast — the time waits for the reader', () => {
     expect(await toast.closed).toBe('timeout');
   });
 });
+
+describe('Toast actions over a modal dialog', () => {
+  it.each(['u-dialog', 'dialog'])('given as `target`, a modal %s lets Tab reach the action', async (tag) => {
+    document.body.innerHTML = `<${tag} modal><button>Inside</button></${tag}>`;
+    const dialog = document.body.firstElementChild as HTMLDialogElement;
+    if (tag === 'dialog') dialog.showModal();
+    else dialog.open = true;
+    await wait(400);
+    const undo = vi.fn();
+    const toast = await Toast.success('Saved', { target: dialog, closable: false, actions: [{ label: 'Undo', onClick: undo }] });
+    await wait(260);
+    dialog.querySelector('button')!.focus();
+    await userEvent.tab();
+    expect(document.activeElement).toBe(buttons()[0]);
+    await userEvent.keyboard('{Enter}');
+    expect(await toast.closed).toBe('action');
+    expect(undo).toHaveBeenCalledTimes(1);
+  });
+});
