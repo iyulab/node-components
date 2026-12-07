@@ -10,6 +10,14 @@
 - **`u-command-palette` emphasises the text that matches the query**, in the name and the description, so it shows why an item
   is in the list (`::part(match)`). A source that matches its own way gives `matches` on the item. `Locale.searchRanges` and
   `defaultSearchRanges` find the same ranges for a list of your own.
+- **Toasts can carry buttons: «Saved · Undo».** `actions: [{ label, onClick }]` on any `Toast` call; choosing one closes the
+  toast. Such a toast stays at least 8 seconds. Every `Toast` call now resolves to a handle: `closed` tells how the toast ended
+  (`'action'` · `'timeout'` · `'closed'`) and `close()` closes it. It still resolves when the toast is shown.
+
+### Changed
+
+- **The time of a toast, and of a `u-alert` with `duration`, stops while the pointer is on it or focus is inside**, and starts
+  again after. Its `hide` event says why it closed (`detail.reason`).
 
 ### Fixed
 

@@ -1,5 +1,7 @@
 import type { AlertAppearance, AlertStatus } from "../components/alert/UAlert.js";
+import type { AlertHideDetail } from "../components/alert/UAlert.js";
 import { UAlert } from "../components/alert/UAlert.js";
+import { UButton } from "../components/button/UButton.js";
 import { OverlayManager } from "./OverlayManager.js";
 
 /** 토스트 알림의 화면 위치 타입 */
@@ -7,6 +9,28 @@ export type ToastPosition =
   | "top-left" | "top-center" | "top-right"
   | "middle-left" | "middle-center" | "middle-right"
   | "bottom-left" | "bottom-center" | "bottom-right";
+
+/** 토스트 안의 작업 단추 하나 — «실행 취소» · «열기». */
+export interface ToastAction {
+  /** 단추 글자 */
+  label: string;
+  /** 눌렀을 때. 토스트는 그 앞에 닫힌다. */
+  onClick?: () => void;
+}
+
+/** 토스트가 끝난 까닭 — `action` 작업 단추 · `timeout` 시간이 다 됨 · `closed` 닫기 단추나 `close()`. */
+export type ToastResult = 'action' | 'timeout' | 'closed';
+
+/** 띄운 토스트. */
+export interface ToastHandle {
+  /** 토스트가 닫힐 때 그 까닭으로 풀린다. */
+  readonly closed: Promise<ToastResult>;
+  /** 지금 닫는다. */
+  close(): void;
+}
+
+/** 작업이 있는 토스트의 기본 표시 시간(ms) — 읽고 단추까지 가야 해서 보통 토스트(4초)보다 길다. */
+const ACTION_DURATION = 8000;
 
 /** 토스트 알림 옵션 */
 export interface ToastOptions {
@@ -18,10 +42,15 @@ export interface ToastOptions {
   title?: string;
   /** 표시 화면 위치 */
   position?: ToastPosition;
-  /** 알림 표시 시간 (밀리초 단위) */
+  /**
+   * 알림 표시 시간 (밀리초 단위, 0 이하면 자동으로 닫히지 않는다). 기본 4000, `actions` 가 있으면 8000 이상.
+   * 마우스를 올렸거나 초점이 안에 있는 동안은 세지 않는다.
+   */
   duration?: number;
   /** 닫기 버튼 표시 여부 */
   closable?: boolean;
+  /** 작업 단추 — «저장했습니다 · 실행 취소». 하나를 누르면 토스트가 닫힌다. */
+  actions?: ToastAction[];
 }
 
 /**
@@ -57,37 +86,45 @@ export class Toast {
   private constructor() {}
 
   /** 기본 메시지 알림 */
-  public static async message(content: string, options?: ToastOptions) {
+  public static async message(content: string, options?: ToastOptions): Promise<ToastHandle> {
     return this.show(undefined, content, options);
   }
 
   /** 일반 알림 */
-  public static async notice(content: string, options?: ToastOptions) {
+  public static async notice(content: string, options?: ToastOptions): Promise<ToastHandle> {
     return this.show('notice', content, options);
   }
 
   /** 정보 알림 */
-  public static async info(content: string, options?: ToastOptions) {
+  public static async info(content: string, options?: ToastOptions): Promise<ToastHandle> {
     return this.show('info', content, options);
   }
 
   /** 성공 알림 */
-  public static async success(content: string, options?: ToastOptions) {
+  public static async success(content: string, options?: ToastOptions): Promise<ToastHandle> {
     return this.show('success', content, options);
   }
 
   /** 경고 알림 */
-  public static async warning(content: string, options?: ToastOptions) {
+  public static async warning(content: string, options?: ToastOptions): Promise<ToastHandle> {
     return this.show('warning', content, options);
   }
 
   /** 에러 알림 */
-  public static async error(content: string, options?: ToastOptions) {
+  public static async error(content: string, options?: ToastOptions): Promise<ToastHandle> {
     return this.show('error', content, options);
   }
 
-  /** 토스트 알림을 생성합니다. */
-  public static async show(status?: AlertStatus, content?: string, options?: ToastOptions) {
+  /**
+   * 토스트 알림을 생성합니다. 화면에 보이면 풀리고, 닫히는 것은 돌려준 핸들의 `closed` 로 기다립니다.
+   *
+   * @example
+   * ```ts
+   * const toast = await Toast.success('Saved', { actions: [{ label: 'Undo', onClick: () => restore() }] });
+   * if (await toast.closed !== 'action') commit();
+   * ```
+   */
+  public static async show(status?: AlertStatus, content?: string, options?: ToastOptions): Promise<ToastHandle> {
     // 매 호출 시점의 DefaultOptions를 반영해야 하므로(런타임에 재설정 가능) 여기서 병합한다.
     const merged: ToastOptions = { ...this.DefaultOptions, ...options };
 
@@ -100,7 +137,18 @@ export class Toast {
     el.title = merged.title || '';
     el.closable = merged.closable ?? true;
     // duration 0 이하는 "자동으로 안 닫힘"을 의미(UAlert 자체 계약) — 필터링하지 않고 그대로 전달.
+    const actions = merged.actions ?? [];
     el.duration = merged.duration ?? 4000;
+    // 전역 기본 시간은 보통 토스트를 위한 값이다 — 그 호출이 시간을 직접 정하지 않았으면 작업 단추에 닿을 시간을 지킨다.
+    if (actions.length && options?.duration === undefined && el.duration > 0) el.duration = Math.max(el.duration, ACTION_DURATION);
+
+    let picked = false;
+    if (actions.length) el.appendChild(this.createActions(actions, (action) => {
+      if (picked || !el.open) return;
+      picked = true;
+      if (el.hide()) action.onClick?.();
+      else picked = false;
+    }));
 
     // 토스트 알림을 컨테이너에 추가합니다.
     const position = merged.position || "top-right";
@@ -120,16 +168,28 @@ export class Toast {
         '  A toast can only render inside a connected element — pass a target that is attached,\n' +
         '  or omit `target` to use document.body.'
       );
-      return;
+      return { closed: Promise.resolve('closed'), close: () => {} };
     }
+
+    // 초점이 토스트 안에 있을 때 닫히면 초점이 문서 맨 앞으로 떨어진다 — 들어오기 전 자리로 돌려준다.
+    let cameFrom: HTMLElement | null = null;
+    el.addEventListener('focusin', (e) => {
+      const from = e.relatedTarget;
+      if (from instanceof HTMLElement && !el.contains(from)) cameFrom = from;
+    });
 
     await el.updateComplete;
     el.show();
+
+    let settle!: (result: ToastResult) => void;
+    const closed = new Promise<ToastResult>((resolve) => { settle = resolve; });
 
     // UAlert 내장 duration으로 자동 hide 후, DOM에서 제거합니다.
     // content가 임의의 HTML이라 내부에 자체 hide를 쏘는 엘리먼트가 섞여있을 수 있어 target을 확인한다.
     el.addEventListener('hide', async (e) => {
       if (e.target !== el) return;
+      settle(picked ? 'action' : (e as CustomEvent<AlertHideDetail>).detail.reason);
+      if (el.matches(':focus-within') && cameFrom?.isConnected) cameFrom.focus();
       await new Promise((resolve) => setTimeout(resolve, 200));
       el.remove();
 
@@ -141,6 +201,25 @@ export class Toast {
         this.containers.get(target)?.delete(position);
       }
     });
+
+    return { closed, close: () => { el.hide(); } };
+  }
+
+  /** 작업 단추 줄 — 알림의 `footer` 슬롯에 선다. 글자는 글자로 넣는다(본문과 같은 이유). */
+  private static createActions(actions: readonly ToastAction[], pick: (action: ToastAction) => void): HTMLDivElement {
+    const row = document.createElement('div');
+    row.slot = 'footer';
+    row.style.cssText = 'display: flex; flex-wrap: wrap; gap: var(--u-space-sm, 8px); margin-top: var(--u-space-sm, 8px);';
+    for (const action of actions) {
+      const button = new UButton();
+      button.appearance = 'outlined';
+      button.color = 'neutral';
+      button.size = 'sm';
+      button.textContent = action.label;
+      button.addEventListener('click', () => pick(action));
+      row.appendChild(button);
+    }
+    return row;
   }
 
   /**

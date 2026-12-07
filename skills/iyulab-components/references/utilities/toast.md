@@ -35,6 +35,24 @@ await Toast.show('success', 'Custom message', {
 });
 ```
 
+### Actions — «Saved · Undo»
+
+```ts
+const toast = await Toast.success('Saved.', { actions: [{ label: 'Undo', onClick: () => restore() }] });
+if (await toast.closed !== 'action') commit();
+```
+
+`actions` are buttons under the message; choosing one closes the toast, then calls `onClick`. They suit a change that can be
+taken back, in place of asking first. A toast with actions stays at least 8 seconds unless that call sets `duration`
+(a shorter `DefaultOptions.duration` does not cut it). For every toast the time stops while the pointer is on it or focus
+is inside, and starts again after. When a toast closes with focus inside, focus goes back to where it came from.
+
+While a modal dialog is open, focus stays in the dialog, so the keyboard cannot reach a button outside it, and a native
+`<dialog>.showModal()` also blocks the pointer. Give that dialog as `target` when the toast belongs to it.
+
+The call resolves when the toast is **shown**. The handle it returns has `closed`, a promise of how it ended
+(`'action'` · `'timeout'` · `'closed'`), and `close()`.
+
 ## API
 
 | Method | Description |
@@ -56,8 +74,19 @@ interface ToastOptions {
   appearance?: AlertAppearance; // 'soft' | 'outlined' — default: 'soft'
   title?: string;             // Optional title override
   position?: ToastPosition;
-  duration?: number;          // Auto-dismiss ms (0 = no auto-dismiss)
+  duration?: number;          // Auto-dismiss ms (0 = no auto-dismiss) — default 4000, at least 8000 with actions
   closable?: boolean;
+  actions?: ToastAction[];    // buttons under the message; choosing one closes the toast
+}
+
+interface ToastAction {
+  label: string;
+  onClick?: () => void;
+}
+
+interface ToastHandle {
+  readonly closed: Promise<'action' | 'timeout' | 'closed'>;
+  close(): void;
 }
 
 type ToastPosition =

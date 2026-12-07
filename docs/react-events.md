@@ -28,7 +28,7 @@ import { UDialog } from '@iyulab/components/react';
 | React prop | 이벤트 | detail | 설명 |
 |---|---|---|---|
 | `onShow` | `show` | `ShowEventDetail` | Alert가 표시되기 직전 발생 (취소 가능) |
-| `onHide` | `hide` | `HideEventDetail` | Alert가 닫히기 직전 발생 (취소 가능) |
+| `onHide` | `hide` | `AlertHideDetail` | Alert가 닫히기 직전 발생 (취소 가능). `detail.reason`: `'timeout'`(자동 닫힘) · `'closed'` |
 
 ## `<u-breadcrumb-item>`
 

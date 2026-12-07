@@ -6,7 +6,6 @@ import '../icon/UIcon.js';
 import { UElement } from '../UElement.js';
 import { styles } from './UAlert.styles.js';
 import { ShowEventDetail } from '../../events/ShowEvent.js';
-import { HideEventDetail } from '../../events/HideEvent.js';
 import { Locale } from '../../utilities/Locale.js';
 import { devWarnOnce } from '../../utilities/devWarning.js';
 import { HostAria } from '../../utilities/hostAria.js';
@@ -37,6 +36,14 @@ const STATUS_SYNONYMS: Readonly<Record<string, AlertStatus>> = {
  */
 export type AlertAppearance = "soft" | "outlined";
 
+/** 알림이 닫힌 까닭 — `timeout` 자동 닫힘(`duration`) · `closed` 닫기 단추나 `hide()`. */
+export type AlertHideReason = 'timeout' | 'closed';
+
+/** `u-alert` 의 `hide` 이벤트 detail. */
+export interface AlertHideDetail {
+  reason: AlertHideReason;
+}
+
 /**
  * 사용자에게 메시지를 표시하는 Alert 컴포넌트입니다.
  * 자동 닫힘 타이머, 닫기 버튼, 다양한 상태(status) 및 외형(appearance)을 지원합니다.
@@ -62,7 +69,7 @@ export type AlertAppearance = "soft" | "outlined";
  * @cssprop --alert-border-width - 테두리 두께 (appearance 가 정한다)
  *
  * @event show - Alert가 표시되기 직전 발생 (취소 가능)
- * @event hide - Alert가 닫히기 직전 발생 (취소 가능)
+ * @event hide - Alert가 닫히기 직전 발생 (취소 가능). `detail.reason`: `'timeout'`(자동 닫힘) · `'closed'`
  */
 @customElement('u-alert')
 export class UAlert extends UElement {
@@ -84,7 +91,10 @@ export class UAlert extends UElement {
   @property({ type: String, reflect: true }) status?: AlertStatus;
   /** 타이틀 라벨 */
   @property({ type: String }) override title: string = '';
-  /** 자동 닫힘 타이머 (밀리초 단위, 0이하면 비활성화) */
+  /**
+   * 자동 닫힘 타이머 (밀리초 단위, 0이하면 비활성화). 마우스를 올렸거나 초점이 안에 있는 동안은 멈추고, 떠나면 처음부터 다시
+   * 센다 — 읽거나 단추로 가는 사이에 사라지지 않게(WCAG 2.2.1).
+   */
   @property({ type: Number }) duration: number = 0;
   /**
    * 떠 있는 알림(토스트)의 모양 — 내용 폭, 큰 그림자, 확대 전환이고 닫혀도 자리를 지킨다. `Toast` 가 붙인다.
@@ -97,6 +107,18 @@ export class UAlert extends UElement {
 
   /** 자동 닫힘 타이머 ID */
   private timeoutId?: number;
+  /** 포인터가 위에 있는가 · 초점이 안에 있는가 — 어느 하나라도 참이면 타이머가 멈춘다. */
+  private hovered = false;
+  private focused = false;
+
+  constructor() {
+    super();
+    // 터치는 누르는 동안만 «위» 다 — 떼면 pointerleave 가 온다.
+    this.addEventListener('pointerenter', () => { this.hovered = true; this.setTimer(this.open); });
+    this.addEventListener('pointerleave', () => { this.hovered = false; this.setTimer(this.open); });
+    this.addEventListener('focusin', () => { this.focused = true; this.setTimer(this.open); });
+    this.addEventListener('focusout', () => { this.focused = false; this.setTimer(this.open); });
+  }
 
   protected updated(changedProperties: PropertyValues) {
     super.updated(changedProperties);
@@ -158,13 +180,18 @@ export class UAlert extends UElement {
     return false;
   }
 
-  /** 
-   * Alert를 숨깁니다. 
+  /**
+   * Alert를 숨깁니다.
    */
   public hide(): boolean {
+    return this.dismiss('closed');
+  }
+
+  // 까닭을 `hide()` 의 인자로 받지 않는다 — `@click=${alert.hide}` 로 걸면 첫 인자가 이벤트다.
+  private dismiss(reason: AlertHideReason): boolean {
     if (!this.open) return true;
-    
-    if(this.fire<HideEventDetail>("hide", { bubbles: false, composed: false })) {
+
+    if(this.fire<AlertHideDetail>("hide", { detail: { reason }, bubbles: false, composed: false })) {
       this.open = false;
       return true;
     }
@@ -243,15 +270,10 @@ export class UAlert extends UElement {
 
   /** 자동 닫힘 타이머를 설정하거나 해제합니다. */
   private setTimer(open: boolean) {
-    if (open) {
-      if (this.duration && this.duration > 0) {
-        this.timeoutId = window.setTimeout(() => {
-          this.hide();
-        }, this.duration);
-      }
-    } else {
-      clearTimeout(this.timeoutId);
-    }
+    clearTimeout(this.timeoutId);
+    if (!open) this.hovered = this.focused = false;
+    if (!open || this.hovered || this.focused || !(this.duration > 0)) return;
+    this.timeoutId = window.setTimeout(() => this.dismiss('timeout'), this.duration);
   }
 }
 
