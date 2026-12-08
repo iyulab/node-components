@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- **Runtime dependency ranges follow the current patch releases** (`focus-trap` `^8.2.6`, `tabbable` `^6.5.3`). No behaviour change.
+
 ## [3.11.0] - 2026-12-09
 
 ### Added
