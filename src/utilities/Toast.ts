@@ -278,10 +278,10 @@ export class Toast {
 
     // 세로 축: top / middle / bottom
     if (position.startsWith("top")) {
-      container.style.top = isTargeted ? "8px" : "20px";
+      // 컨테이너는 캐시되므로 높이를 읽어 박지 않는다 — 머리 줄 · 막대가 생기고 사라지면 떠 있는 토스트도 따라간다.
+      container.style.top = isTargeted ? "8px" : "calc(20px + var(--u-viewport-inset-top, env(safe-area-inset-top, 0px)))";
       container.style.flexDirection = "column";
     } else if (position.startsWith("bottom")) {
-      // 컨테이너는 캐시되므로 높이를 읽어 박지 않는다 — 막대가 생기고 사라지면 떠 있는 토스트도 따라간다.
       container.style.bottom = isTargeted ? "8px" : "calc(20px + var(--u-viewport-inset-bottom, env(safe-area-inset-bottom, 0px)))";
       container.style.flexDirection = "column-reverse";
     } else {

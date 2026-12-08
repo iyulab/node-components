@@ -4,8 +4,9 @@
 
 ### Added
 
-- **`--u-viewport-inset-bottom`**: the height that something docked to the bottom of the screen takes, such as an app's bottom
-  bar. Toasts at a `bottom-*` position stand above it. Its default is the device's safe area, so a value you set includes it.
+- **`--u-viewport-inset-top` and `--u-viewport-inset-bottom`**: the height that something docked to that edge of the screen
+  takes, such as an app's header or bottom bar. Toasts at a `top-*` position stand below the first, those at a `bottom-*`
+  position above the second. The defaults are the device's safe area, so a value you set includes it.
 
 ### Fixed
 
