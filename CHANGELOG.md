@@ -1,5 +1,17 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **`--u-viewport-inset-bottom`**: the height that something docked to the bottom of the screen takes, such as an app's bottom
+  bar. Toasts at a `bottom-*` position stand above it. Its default is the device's safe area, so a value you set includes it.
+
+### Fixed
+
+- **A toast takes presses only where it is drawn.** The box that holds the toasts also took them between two toasts, beside a
+  narrow one and for a moment after one closed, so what lay below did not answer.
+
 ## [3.10.0] - 2026-12-08
 
 ### Added

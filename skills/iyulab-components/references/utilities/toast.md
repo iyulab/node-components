@@ -53,6 +53,17 @@ While a modal dialog is open, focus stays in the dialog, so the keyboard cannot 
 The call resolves when the toast is **shown**. The handle it returns has `closed`, a promise of how it ended
 (`'action'` · `'timeout'` · `'closed'`), and `close()`.
 
+### Above a bottom bar
+
+Toasts at a `bottom-*` position stand 20px above `--u-viewport-inset-bottom`. Its default is the device's safe area
+(`env(safe-area-inset-bottom)`). An app that docks its own bar to the bottom of the screen sets it on `:root` to the bar's
+whole height, safe area included; toasts already on screen follow. `u-sidebar-layout` of `@iyulab/modern-app` sets it for its
+`mobileBar`. A toast with `target` is placed in that element and does not use it.
+
+```css
+:root { --u-viewport-inset-bottom: calc(56px + env(safe-area-inset-bottom, 0px)); }
+```
+
 ## API
 
 | Method | Description |

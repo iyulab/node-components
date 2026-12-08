@@ -248,6 +248,9 @@ export class Toast {
     container.style.zIndex = String(OverlayManager.notificationZIndex);
     container.style.display = "flex";
     container.style.gap = "10px";
+    // 상자는 놓는 자리일 뿐이다 — 토스트 사이 · 좁은 토스트 옆 · 닫히는 중인 자리의 누름은 아래 화면의 것이다.
+    // 열린 토스트는 자기 스타일이 `pointer-events: auto` 를 갖는다.
+    container.style.pointerEvents = "none";
 
     const isTargeted = target !== document.body;
 
@@ -278,7 +281,8 @@ export class Toast {
       container.style.top = isTargeted ? "8px" : "20px";
       container.style.flexDirection = "column";
     } else if (position.startsWith("bottom")) {
-      container.style.bottom = isTargeted ? "8px" : "20px";
+      // 컨테이너는 캐시되므로 높이를 읽어 박지 않는다 — 막대가 생기고 사라지면 떠 있는 토스트도 따라간다.
+      container.style.bottom = isTargeted ? "8px" : "calc(20px + var(--u-viewport-inset-bottom, env(safe-area-inset-bottom, 0px)))";
       container.style.flexDirection = "column-reverse";
     } else {
       // middle
