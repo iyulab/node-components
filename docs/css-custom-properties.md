@@ -17,7 +17,7 @@ u-button.cta { --btn-color: #0f9d58; }
 전역 테마 토큰(`--u-*`)의 전체 목록은 [design-tokens.md](design-tokens.md),
 넣는 방법과 브랜딩 지침은 [theming.md](theming.md) 를 보세요.
 
-**컴포넌트 35개 · 프로퍼티 157개**
+**컴포넌트 35개 · 프로퍼티 159개**
 
 ## `<u-alert>`
 
@@ -271,6 +271,8 @@ u-button.cta { --btn-color: #0f9d58; }
 | `--steps-bar-color` | `bars` 의 채운 막대 색 (기본 주 색) |
 | `--steps-overdue-color` | 늦은 지금 단계의 채운 색 (기본 위험 색) |
 | `--steps-segment-width` | `compact` 의 칸 폭 (기본 0.875rem) |
+| `--steps-cell-padding` | `cells` 의 칸 안 여백 |
+| `--steps-stack-title-width` | `cells` 가 세로 목록일 때 이름 칸의 폭 (기본 6rem) |
 | `--steps-current-color` | `compact` 의 지금 칸 색 (기본 `--steps-bar-color`) — 주 색이 잉크인 테마에서 지나온 칸과 가르려고 |
 
 ## `<u-switch>`

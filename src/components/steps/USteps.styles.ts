@@ -222,6 +222,125 @@ export const styles = css`
     overflow-wrap: anywhere;
   }
 
+  /* ── 칸(appearance="cells") — 단계마다 고른 칸: 작은 표식과 이름, 그 아래 설명 줄들. 지금 칸은 위에 굵은 선 ── */
+  :host([appearance="cells"]) .base {
+    align-items: stretch;
+  }
+  :host([appearance="cells"]) .list {
+    display: grid;
+    grid-template-columns: repeat(var(--_count, 1), minmax(0, 1fr));
+    align-items: stretch;
+  }
+  :host([appearance="cells"]) .step {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-content: start;
+    align-items: center;
+    gap: 0 var(--u-space-xs, 6px);
+    box-sizing: border-box;
+    min-width: 0;
+    padding: var(--steps-cell-padding, var(--u-space-sm, 8px) var(--u-space-md, 12px));
+    border-block-start: 2px solid transparent;
+    border-inline-end: 1px solid var(--u-border-color-weak, #EEEEEE);
+    font-weight: 600;
+    color: var(--u-txt-color, #212121);
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  :host([appearance="cells"]) .step:last-of-type {
+    border-inline-end: 0;
+  }
+  :host([appearance="cells"]) .marker {
+    width: 8px;
+    height: 8px;
+    border: 4px solid var(--u-txt-color, #212121);
+    background: none;
+  }
+  :host([appearance="cells"]) .description {
+    grid-column: 1 / -1;
+    font-size: var(--u-text-caption-size, 12px);
+    line-height: var(--u-text-caption-leading, 1.5);
+    font-weight: 400;
+    color: var(--u-txt-color-weak, #616161);
+  }
+  .step .description[data-tone] {
+    font-weight: 600;
+  }
+  .step .description[data-tone="danger"] {
+    color: var(--u-danger-color-strong, #C62828);
+  }
+  .step .description[data-tone="warning"] {
+    color: var(--u-warning-color-strong, #8A4A00);
+  }
+  :host([appearance="cells"]) .step:is([data-status="upcoming"], [data-status="skipped"]) {
+    font-weight: 500;
+    color: var(--u-txt-color-weak, #616161);
+  }
+  :host([appearance="cells"]) .step[data-status="upcoming"] .marker {
+    border: 1.5px solid var(--u-border-color-strong, #BDBDBD);
+  }
+  :host([appearance="cells"]) .step[data-status="skipped"] .marker {
+    border: 4px solid var(--u-border-color-strong, #BDBDBD);
+  }
+  :host([appearance="cells"]) .step[data-status="skipped"] .title {
+    text-decoration: line-through;
+  }
+  :host([appearance="cells"]) .step:is([data-status="current"], [data-status="hold"]) {
+    border-block-start-color: var(--u-txt-color, #212121);
+    background: var(--u-canvas-bg-color, #F5F5F5);
+  }
+  :host([appearance="cells"]) .step[data-status="current"] .marker {
+    border: 4px solid var(--u-txt-color, #212121);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--u-txt-color, #212121) 22%, transparent);
+  }
+  :host([appearance="cells"]) .step[data-status="hold"] .marker,
+  :host([appearance="cells"]) .step[data-tone="warning"]:is([data-status="current"], [data-status="hold"]) .marker {
+    border: 4px solid var(--u-warning-color, #FDD835);
+    box-shadow: 0 0 0 3px var(--u-warning-bg-color, #FFF59D);
+  }
+  :host([appearance="cells"]) .step[data-tone="danger"]:is([data-status="current"], [data-status="hold"]) .marker {
+    border: 4px solid var(--u-danger-color, #D32F2F);
+    box-shadow: 0 0 0 3px var(--u-danger-bg-color, #FFEBEE);
+  }
+  /* 세로 목록(stack-below) — 단계마다 한 줄: 이름 칸과 설명 칸. 지금 단계의 굵은 선은 앞쪽 변으로 */
+  :host([appearance="cells"]) .list.stacked {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :host([appearance="cells"]) .list.stacked .step {
+    grid-template-columns: auto calc(var(--steps-stack-title-width, 6rem) - 14px) minmax(0, 1fr);
+    align-items: start;
+    border-block-start: 0;
+    border-inline-end: 0;
+    border-inline-start: 3px solid transparent;
+    border-block-end: 1px solid var(--u-border-color-weak, #EEEEEE);
+  }
+  :host([appearance="cells"]) .list.stacked .step:last-of-type {
+    border-block-end: 0;
+  }
+  :host([appearance="cells"]) .list.stacked .marker {
+    margin-block-start: 0.4em;
+  }
+  :host([appearance="cells"]) .list.stacked .description {
+    grid-column: 3;
+  }
+  :host([appearance="cells"]) .list.stacked .step:is([data-status="current"], [data-status="hold"]) {
+    border-inline-start-color: var(--u-txt-color, #212121);
+  }
+
+  /* ── 초점 받는 단계(interactive) ── */
+  :host([interactive]) .step {
+    cursor: default;
+    outline: none;
+  }
+  :host([interactive]) .step:hover {
+    background: var(--u-canvas-bg-color, #F5F5F5);
+  }
+  :host([interactive]) .step:focus-visible {
+    outline: 2px solid var(--u-focus-ring-color, #1565C0);
+    outline-offset: -2px;
+    background: var(--u-canvas-bg-color, #F5F5F5);
+  }
+
   /* ── 진행 비율(items[].progress) — 찬 쪽은 상태의 색, 남은 쪽은 그 색을 옅게 섞은 바탕이라 0% 인 지금 칸도 예정 칸과 갈린다 ── */
   .step[data-progress] {
     --_fill: var(--u-txt-color, #212121);
@@ -305,6 +424,19 @@ export const styles = css`
     }
     :host([appearance="compact"]) .step[data-overdue] .marker {
       outline-color: CanvasText;
+    }
+    /* 칸의 굵은 선 자리(투명 테두리)는 강제 색에서 칠해진다 — 지금 칸에만 서도록 나머지는 바탕색으로. */
+    :host([appearance="cells"]) .step {
+      border-block-start-color: Canvas;
+    }
+    :host([appearance="cells"]) .list.stacked .step {
+      border-inline-start-color: Canvas;
+    }
+    :host([appearance="cells"]) .step:is([data-status="current"], [data-status="hold"]) {
+      border-block-start-color: CanvasText;
+    }
+    :host([appearance="cells"]) .list.stacked .step:is([data-status="current"], [data-status="hold"]) {
+      border-inline-start-color: CanvasText;
     }
   }
 

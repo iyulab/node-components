@@ -21,7 +21,7 @@ import { UDialog } from '@iyulab/components/react';
 
 `detail` 열이 `unknown` 이면: 표준 DOM 이벤트 이름(`change`·`input`·`copy` …)은 그 DOM 타입(`HTMLElementEventMap[이름]` — `Event`·`ClipboardEvent` 등, `detail` 없음), 그 밖의 이름은 `CustomEvent`(detail 타입 미지정)로 노출된다.
 
-**컴포넌트 34개 · 이벤트 56개**
+**컴포넌트 35개 · 이벤트 57개**
 
 ## `<u-alert>`
 
@@ -192,6 +192,12 @@ import { UDialog } from '@iyulab/components/react';
 | `onShiftStart` | `shift-start` | `ShiftEventDetail` | 구분선 이동 시작 시 발생 |
 | `onShift` | `shift` | `ShiftEventDetail` | 구분선 이동 중 발생 |
 | `onShiftEnd` | `shift-end` | `ShiftEventDetail` | 구분선 이동 완료 시 발생 (포인터·키보드 공통) |
+
+## `<u-steps>`
+
+| React prop | 이벤트 | detail | 설명 |
+|---|---|---|---|
+| `onStepHighlight` | `step-highlight` | `StepHighlightDetail` | — |
 
 ## `<u-switch>`
 

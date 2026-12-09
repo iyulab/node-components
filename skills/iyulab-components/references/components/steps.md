@@ -80,19 +80,57 @@ the current one. With no current or held step the name shown is the last step pa
 <u-steps appearance="compact" label="Order C-271988" current="1" .items=${steps}></u-steps>
 ```
 
+### Cells — `appearance="cells"`
+
+Each step takes an equal cell: a small marker and the step's name, and its description lines under it — pass
+`description` as an array for a line each (a date, then who holds it), and give a line a `tone` (`'warning'`,
+`'danger'`) to make it stand out; the words still have to say why. The current cell has a rule on top, upcoming steps
+an empty marker, a skipped step's name is struck through. `tone` on the item colours the current step's marker when it
+needs an eye on it — it is not a status: a stopped step is `hold`, one past its planned end is `overdue`. Long lines
+wrap inside the cell; nothing is cut. With `stack-below` (px) the cells become a list — a row per step, name then lines
+— when the element is narrower than that.
+
+```html
+<u-steps appearance="cells" stack-below="520" current="3" .items=${[
+  { label: 'Intake', description: ['9/25', 'Kim · intake'] },
+  { label: 'Proof', description: ['none', 'no proof on this order'], status: 'skipped' },
+  { label: 'Plate', description: ['9/30 – 10/2', { text: '4 days behind plan', tone: 'danger' }] },
+  { label: 'Ship', description: ['day 2 · since 10/21', 'usually 2 days'], tone: 'warning' },
+]}></u-steps>
+```
+
+### Steps that point — `interactive`
+
+With `interactive` (any appearance) the steps take focus: Tab stops once, on the current step, and the arrow keys, Home
+and End move between steps. The step under the pointer or holding focus is announced with `step-highlight`
+(`detail.index`, `null` when it is left), so a picture beside the steps — a calendar, a map, a preview — can show that
+part. Nothing happens on a press: `u-steps` still does not move a record to its next step.
+
+```js
+steps.addEventListener('step-highlight', (e) => { lanes.highlight = e.detail.index === null ? null : [ids[e.detail.index]]; });
+```
+
 ---
 
 ## Properties
 
 | Property | Type | Default | Reflect | Description |
 |----------|------|---------|---------|-------------|
-| `items` | `StepItem[]` | `[]` | — | `{ label, description?, status?, progress?, overdue? }` (property only) |
+| `items` | `StepItem[]` | `[]` | — | `{ label, description?, status?, progress?, overdue?, tone? }` (property only) — `description` is a string or an array of lines (`string` or `{ text, tone? }`) |
 | `current` | `number` | — | — | Index of the current step; steps without `status` before it are `complete`, after it `upcoming` |
 | `label` | `string` | — | — | Track name shown at the start; also the list's accessible name |
-| `appearance` | `'line'\|'bars'\|'compact'` | `'line'` | ✓ | `line` markers and connectors · `bars` a bar per step with the text under it · `compact` a segment per step and the current step's name, on one line |
+| `appearance` | `'line'\|'bars'\|'compact'\|'cells'` | `'line'` | ✓ | `line` markers and connectors · `bars` a bar per step with the text under it · `compact` a segment per step and the current step's name, on one line · `cells` a cell per step with description lines |
+| `interactive` | `boolean` | `false` | ✓ | Steps take focus (one tab stop, arrow keys) and the pointed step is announced with `step-highlight` |
+| `stackBelow` | `number` | — | — | Attribute `stack-below`. With `cells`: the element width (px) under which the cells become a list |
 
 `StepStatus` = `'complete' | 'current' | 'hold' | 'upcoming' | 'skipped'`. An item's own `status` wins over
 the inference from `current`.
+
+## Events
+
+| Event | Cancelable | Description |
+|-------|------------|-------------|
+| `step-highlight` | — | With `interactive`: the step under the pointer or holding focus changed. `detail: { index: number \| null }` |
 
 ## CSS Parts
 
@@ -121,4 +159,6 @@ the inference from `current`.
 | `--steps-bar-color` | Filled bar colour with `bars` (default the primary colour) |
 | `--steps-overdue-color` | Fill of a current step that is late (default the danger colour) |
 | `--steps-segment-width` | Segment width with `compact` (default 0.875rem) |
+| `--steps-cell-padding` | Padding inside a cell with `cells` |
+| `--steps-stack-title-width` | Width of the name column when `cells` is a list (default 6rem) |
 | `--steps-current-color` | Current segment with `compact` (default `--steps-bar-color`) — set it where the primary colour is ink and would match the travelled segments |

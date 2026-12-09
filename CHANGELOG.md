@@ -2,6 +2,15 @@
 
 ## [Unreleased]
 
+### Added
+
+- **`u-steps` has a cell per step and steps that point.** `appearance="cells"` gives each step an equal cell — a small
+  marker and the name, description lines under it (`description` takes an array; a line can carry a `tone`), a rule on
+  top of the current cell, and `stack-below` turns the cells into a list in a narrow place. `tone` on an item colours the
+  current step's marker. With `interactive`, in any appearance, the steps take focus (one tab stop, arrow keys, Home, End)
+  and the step under the pointer or holding focus is announced with `step-highlight`, so a picture beside the steps can
+  show that part. Nothing changes for an element that sets none of these.
+
 ### Changed
 
 - **Runtime dependency ranges follow the current patch releases** (`focus-trap` `^8.2.6`, `tabbable` `^6.5.3`). No behaviour change.
