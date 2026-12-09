@@ -33,7 +33,7 @@ export const styles = css`
   }
   .mark[data-tone="info"] { --mark-color: var(--u-info-color, #1976D2); }
   .mark[data-tone="success"] { --mark-color: var(--u-success-color, #2E7D32); }
-  .mark[data-tone="warning"] { --mark-color: var(--u-warning-color, #ED6C02); }
+  .mark[data-tone="warning"] { --mark-color: var(--u-warning-color, #FDD835); }
   .mark[data-tone="danger"] { --mark-color: var(--u-danger-color, #D32F2F); }
   /* 속이 빈 표 — 색 말고 모양으로도 갈리는 묶음(멈춘 것 · 아직 아닌 것). */
   .mark[data-hollow] {
