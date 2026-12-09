@@ -135,7 +135,7 @@ npx skills add ./node_modules/@iyulab/components
 
 ## Components
 
-**Feedback** — `u-alert`, `u-badge`, `u-spinner`, `u-skeleton`, `u-progress-bar`, `u-progress-ring`, `u-meter`, `u-relative-time`
+**Feedback** — `u-alert`, `u-badge`, `u-spinner`, `u-skeleton`, `u-progress-bar`, `u-progress-ring`, `u-meter`, `u-unit-chart`, `u-relative-time`
 
 **Buttons & Actions** — `u-button`, `u-button-group`, `u-icon-button`, `u-copy-button`, `u-chip`
 

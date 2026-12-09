@@ -63,6 +63,7 @@ export * from './components/tooltip/UTooltip.js';
 export * from './components/tour/UTour.js';
 export * from './components/tree/UTree.js';
 export * from './components/tree-item/UTreeItem.js';
+export * from './components/unit-chart/UUnitChart.js';
 
 // Events
 export * from './events/CheckEvent';

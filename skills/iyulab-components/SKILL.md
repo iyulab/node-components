@@ -59,6 +59,7 @@ import { UButton, UInput } from '@iyulab/components/react';
 - [`u-progress-bar`](./references/components/progress-bar.md) — Linear progress indicator with buffer and segment support
 - [`u-progress-ring`](./references/components/progress-ring.md) — Circular progress indicator
 - [`u-meter`](./references/components/meter.md) — A measurement on a line: value, the range it lies in, named limits
+- [`u-unit-chart`](./references/components/unit-chart.md) — Counts as a pile of marks, one per item, coloured by group
 - [`u-relative-time`](./references/components/relative-time.md) — «3 minutes ago», kept current while on screen
 
 ### Buttons & Actions

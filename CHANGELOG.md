@@ -4,6 +4,10 @@
 
 ### Added
 
+- **`u-unit-chart` — counts as a pile of marks.** One mark is one item (or `per` items) and each group has its own tone,
+  so a count also shows how many of its items are a problem. `flow="up"` piles from the floor of a fixed height so
+  neighbouring charts share a scale, `max-marks` writes the rest as "+n", `hollow` draws a group as outlines. Exposed as
+  an image named by the total and each labelled group.
 - **`u-steps` has a cell per step and steps that point.** `appearance="cells"` gives each step an equal cell — a small
   marker and the name, description lines under it (`description` takes an array; a line can carry a `tone`), a rule on
   top of the current cell, and `stack-below` turns the cells into a list in a narrow place. `tone` on an item colours the
