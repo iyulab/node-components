@@ -372,6 +372,26 @@ export const styles = css`
   }
 
   /* ── 늦음(items[].overdue) — 이름 앞의 시계와 위험 색. 상태의 표식은 그대로 둔다 ── */
+  /* 지금 단계가 눈길을 받아야 할 때(tone) — 막대 · 칸도 cells 처럼 그 색으로. 늦음(overdue)이 아래에서 이긴다: 그것은 상태이고 말이 붙는다. */
+  :host(:is([appearance="bars"], [appearance="compact"])) .step[data-tone="warning"][data-status="current"] {
+    --_fill: var(--u-warning-color, #FDD835);
+  }
+  :host(:is([appearance="bars"], [appearance="compact"])) .step[data-tone="danger"][data-status="current"] {
+    --_fill: var(--u-danger-color, #D32F2F);
+  }
+  :host(:is([appearance="bars"], [appearance="compact"])) .step:is([data-tone="warning"], [data-tone="danger"])[data-status="current"]:not([data-progress]) .marker {
+    background: var(--_fill);
+  }
+  /* 지금 칸을 모양으로도 — 두께를 따로 줄 수 있다(기본은 같은 두께). 더 두꺼운 칸은 위아래로 고르게 넘쳐 이웃의 이름 줄을 밀지 않는다. */
+  :host(:is([appearance="bars"], [appearance="compact"])) .step[data-status="current"] .marker {
+    --_grow: calc((var(--steps-current-bar-height, var(--steps-bar-height, 6px)) - var(--steps-bar-height, 6px)) / 2);
+    height: var(--steps-current-bar-height, var(--steps-bar-height, 6px));
+    margin-block: calc(-1 * var(--_grow));
+  }
+  :host([appearance="bars"]) .step[data-status="current"] .marker {
+    margin-block-end: calc(var(--u-space-xs, 6px) - var(--_grow));
+  }
+
   .overdue {
     display: inline-block;
     margin-inline-end: var(--u-space-3xs, 2px);
@@ -411,7 +431,8 @@ export const styles = css`
     :host(:is([appearance="bars"], [appearance="compact"])) .step[data-status="complete"] .marker {
       background: CanvasText;
     }
-    :host(:is([appearance="bars"], [appearance="compact"])) .step:is([data-status="current"], [data-status="hold"]):not([data-progress]) .marker {
+    :host(:is([appearance="bars"], [appearance="compact"])) .step:is([data-status="current"], [data-status="hold"]):not([data-progress]) .marker,
+    :host(:is([appearance="bars"], [appearance="compact"])) .step[data-status="current"]:is([data-tone], [data-overdue]):not([data-progress]) .marker {
       background: Highlight;
     }
     .step[data-progress][data-status] {

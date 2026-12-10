@@ -37,7 +37,7 @@ export interface StepItem {
   label: string;
   /** 이름 옆의 짧은 보조 문구 — 완료 날짜, 담당 등. 배열이면 줄마다(`cells` 는 줄을 나눠 쌓고, 줄에 `tone` 을 줄 수 있다). */
   description?: string | StepLine[];
-  /** 표식의 색 — 지금 단계가 눈길을 받아야 할 때(`cells` 에서 읽는다). 상태가 아니다: 멈춘 단계는 `hold`, 계획을 넘긴 단계는 `overdue`. */
+  /** 표식의 색 — 지금 단계가 눈길을 받아야 할 때(`cells` 의 표식 · `bars` · `compact` 의 지금 칸). 상태가 아니다: 멈춘 단계는 `hold`, 계획을 넘긴 단계는 `overdue`(둘 다 주면 `overdue` 가 이긴다). */
   tone?: 'warning' | 'danger';
   /** 지정하면 `current` 로부터의 추론보다 우선한다 */
   status?: StepStatus;
@@ -93,6 +93,7 @@ export interface StepItem {
  * @cssprop --steps-cell-padding - `cells` 의 칸 안 여백
  * @cssprop --steps-stack-title-width - `cells` 가 세로 목록일 때 이름 칸의 폭 (기본 6rem)
  * @cssprop --steps-current-color - `compact` 의 지금 칸 색 (기본 `--steps-bar-color`) — 주 색이 잉크인 테마에서 지나온 칸과 가르려고
+ * @cssprop --steps-current-bar-height - `bars` · `compact` 의 지금 칸 두께 (기본 `--steps-bar-height`) — 색 말고 모양으로도 지금을 세우려고. 넘친 두께는 위아래로 고르게 나가 이웃의 이름 줄을 밀지 않는다
  */
 @customElement('u-steps')
 export class USteps extends UElement {

@@ -1,5 +1,14 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **`u-steps` — the current step's own tone and thickness with `bars` and `compact`.** `tone` on the current item now
+  colours its bar or segment, as it already coloured the `cells` marker (`overdue` still wins: it is a state and carries
+  words). `--steps-current-bar-height` makes the current bar thicker than the others; the extra spills evenly above and
+  below, so names stay on one line and a compact track stays centred. Both are opt-in — nothing changes until set.
+
 ## [3.12.0] - 2026-12-10
 
 ### Added

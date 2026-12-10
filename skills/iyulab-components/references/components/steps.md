@@ -85,7 +85,7 @@ the current one. With no current or held step the name shown is the last step pa
 Each step takes an equal cell: a small marker and the step's name, and its description lines under it — pass
 `description` as an array for a line each (a date, then who holds it), and give a line a `tone` (`'warning'`,
 `'danger'`) to make it stand out; the words still have to say why. The current cell has a rule on top, upcoming steps
-an empty marker, a skipped step's name is struck through. `tone` on the item colours the current step's marker when it
+an empty marker, a skipped step's name is struck through. `tone` on the item colours the current step's marker (with `bars` and `compact`, its bar or segment) when it
 needs an eye on it — it is not a status: a stopped step is `hold`, one past its planned end is `overdue`. Long lines
 wrap inside the cell; nothing is cut. With `stack-below` (px) the cells become a list — a row per step, name then lines
 — when the element is narrower than that.
@@ -162,3 +162,4 @@ the inference from `current`.
 | `--steps-cell-padding` | Padding inside a cell with `cells` |
 | `--steps-stack-title-width` | Width of the name column when `cells` is a list (default 6rem) |
 | `--steps-current-color` | Current segment with `compact` (default `--steps-bar-color`) — set it where the primary colour is ink and would match the travelled segments |
+| `--steps-current-bar-height` | Current bar or segment thickness with `bars` and `compact` (default `--steps-bar-height`) — thicker than the rest marks the current step by shape; the extra spills evenly above and below |
