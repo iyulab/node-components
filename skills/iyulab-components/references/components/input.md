@@ -90,9 +90,26 @@ the library does not infer one from field meaning.
 
 | Event | Description |
 |-------|-------------|
-| `input` | Fires on every keystroke |
-| `change` | Fires when the value is committed — on `Enter` or on blur, and only if it changed (like a native `<input>`). On `Enter` inside a form it fires before the form submits |
+| `input` | Fires on every keystroke, and when a combobox option is picked |
+| `change` | Fires when the value is committed — on `Enter` or on blur, and only if it changed (like a native `<input>`). On `Enter` inside a form it fires before the form submits. Picking a combobox option that changes the value fires `input` then `change` |
 | `search` | `type="search"` only — a search was committed: `Enter`, the clear button, or `Escape` (which clears a non-empty value; on an empty field `Escape` is left to the page, e.g. to close a dialog). `detail.query` is the value with surrounding spaces trimmed. This is the shape list sources take (`bindSource`, `u-list-page` in `@iyulab/enterprise`) |
+
+## Combobox keyboard
+
+With `u-option` children the field is a combobox (WAI-ARIA pattern). The focus stays in the field
+until the user moves into the list:
+
+| Key | In the field | On an option |
+|-----|--------------|--------------|
+| `ArrowDown` | Opens the list and moves to the first option | Next option (wraps) |
+| `ArrowUp` | — | Previous option (wraps) |
+| `Enter` | Keeps the typed text, closes the list (and submits the form — below) | Picks it, closes the list, back to the field |
+| `Escape` | Closes the list | Closes the list, back to the field |
+| `Tab` | Next field; the list closes | Next field; the list closes |
+
+Options are not Tab stops. A list closed by a pick, `Enter` or `Escape` stays closed until the user
+types again, presses `ArrowDown`, or comes back to the field from elsewhere — so a list that filters
+its options as the user types reopens on the next keystroke.
 
 ## Form submission
 

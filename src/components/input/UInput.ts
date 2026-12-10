@@ -164,6 +164,13 @@ export class UInput extends UFormControlElement<string> {
 
   private options: UOption[] = [];
 
+  /**
+   * 사용자가 목록을 닫았다(고름 · Enter · Escape). 다시 치거나 ↓ 를 누르거나 밖에서 다시 들어올 때까지 닫힌 채 둔다 —
+   * 고른 뒤 포커스가 입력으로 돌아오는 `focusin` 이 목록을 다시 열지 않게. 닫기와 그 `focusin` 의 열기는 둘 다 비동기라
+   * 순서로는 막을 수 없다.
+   */
+  private listClosedByUser = false;
+
   /** 묶음(`u-option-group`) 안의 선택지가 바뀌어도 모은다 — 슬롯의 `slotchange` 는 직속 자식의 변화만 알린다. */
   private readonly groupObserver = new MutationObserver((records) => {
     if (records.some((r) => r.target instanceof UOptionGroup)) this.collectOptions();
@@ -172,10 +179,12 @@ export class UInput extends UFormControlElement<string> {
   connectedCallback(): void {
     super.connectedCallback();
     this.groupObserver.observe(this, { childList: true, subtree: true });
+    this.addEventListener('focusin', this.handleHostFocusIn);
   }
 
   disconnectedCallback(): void {
     this.groupObserver.disconnect();
+    this.removeEventListener('focusin', this.handleHostFocusIn);
     this.cleanup(this.options);
     super.disconnectedCallback();
   }
@@ -442,6 +451,24 @@ export class UInput extends UFormControlElement<string> {
 
   private handleSlotChange = () => this.collectOptions();
 
+  /** 밖에서 들어오면 목록은 다시 열린다(`trigger="focus"`) — 안에서의 이동(선택지 → 입력)은 아니다. */
+  private handleHostFocusIn = (e: FocusEvent) => {
+    const from = e.relatedTarget as Node | null;
+    if (!from || !this.contains(from)) this.listClosedByUser = false;
+  };
+
+  /** 사용자의 뜻으로 목록을 닫는다. */
+  private closeList(): void {
+    this.listClosedByUser = true;
+    this.popoverEl?.hide();
+  }
+
+  /** 사용자의 뜻으로 목록을 연다(치기 · ↓). */
+  private openList(): void {
+    this.listClosedByUser = false;
+    if (this.options.length > 0 && !this.popoverEl?.open) this.popoverEl?.show(this.containerEl!);
+  }
+
   /** 슬롯의 선택지를 모은다 — 직속 `u-option` 과 묶음 안의 것(문서 순서). */
   private collectOptions(): void {
     const slot = this.renderRoot.querySelector<HTMLSlotElement>('u-popover > slot:not([name])');
@@ -494,6 +521,8 @@ export class UInput extends UFormControlElement<string> {
     if (!e.isTrusted && next === this.value) return;
     this.value = next;
     this.relay(e);
+    // 목록을 닫은 뒤 다시 치면 다시 연다 — 소비자가 선택지를 `hidden` 으로 거르면 `slotchange` 가 없다.
+    if (hasFocusWithin(this)) this.openList();
   }
 
   /**
@@ -537,6 +566,8 @@ export class UInput extends UFormControlElement<string> {
       if (this.type === 'search' && !isImeComposing(e) && !this.composing && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
         this.fireSearch();
       }
+      // 입력 칸의 Enter 는 친 글을 그대로 확정한다 — 열린 목록은 닫는다(네이티브 자동완성과 같다). 조합을 확정하는 Enter 는 아니다.
+      if (!isImeComposing(e) && !this.composing && this.popoverEl?.open) this.closeList();
       this.handleImplicitSubmission(e);
       return;
     }
@@ -560,7 +591,7 @@ export class UInput extends UFormControlElement<string> {
     switch (e.key) {
       case 'ArrowDown': {
         e.preventDefault();
-        this.popoverEl?.show(this.containerEl!);
+        this.openList();
         const first = this.options.find(o => !o.hidden && !o.disabled);
         first?.focus();
         break;
@@ -569,7 +600,7 @@ export class UInput extends UFormControlElement<string> {
         // 목록이 닫혀 있으면 이 키로 할 일이 없다 — 소비하지 않아야 바깥(오버레이·소비자)이 받는다.
         if (!this.popoverEl?.open) break;
         e.preventDefault();
-        this.popoverEl.hide();
+        this.closeList();
         break;
       }
     }
@@ -693,9 +724,15 @@ export class UInput extends UFormControlElement<string> {
     const option = e.currentTarget as UOption;
     if (option.disabled) return;
 
-    this.value = option.value || option.getText();
-    this.popoverEl?.hide();
+    const next = option.value || option.getText();
+    this.closeList();
     this.focus();
+    if (next === this.value) return;
+    this.value = next;
+    // 고른 것도 값을 바꾸는 입력이다 — 타이핑 · 지우기 · 증감과 같은 두 신호를 낸다(`input` → `change`).
+    this.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true }));
+    if (!this.novalidate) this.validate();
+    this.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
   };
 
   private handleOptionKeydown = (e: KeyboardEvent) => {
@@ -726,7 +763,7 @@ export class UInput extends UFormControlElement<string> {
       }
       case 'Escape': {
         e.preventDefault();
-        this.popoverEl?.hide();
+        this.closeList();
         this.focus();
         break;
       }
@@ -736,7 +773,7 @@ export class UInput extends UFormControlElement<string> {
   /** 옵션이 없으면 열지 않는다. ⚠닫힘은 막지 않는다 — 종전에는 같은 조건으로 `hide` 도 취소해,
    *  열린 채 옵션이 모두 사라지면 **빈 팝오버가 닫히지 못하고** 페이지 위에 남았다. */
   private handlePopoverShow = (e: Event) => {
-    if (this.options.length === 0) {
+    if (this.options.length === 0 || this.listClosedByUser) {
       e.preventDefault();
     }
   };

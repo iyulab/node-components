@@ -9,6 +9,15 @@
   words). `--steps-current-bar-height` makes the current bar thicker than the others; the extra spills evenly above and
   below, so names stay on one line and a compact track stays centred. Both are opt-in — nothing changes until set.
 
+### Fixed
+
+- **`u-input` combobox — picking an option says so, options are not Tab stops, and `Enter` closes the list.** Picking
+  an option (click, or `Enter` on it) changed the value without `input` or `change`, so a listener on `input` kept the
+  old value. It now fires both, like typing does. The options were Tab stops: `Tab` from the field with the list open
+  went to the first option instead of the next field. They are now reached with the arrow keys only, and `Tab` leaves
+  the field and closes the list. `Enter` in the field (no option picked) now closes the list as well as submitting, and
+  a list closed by a pick, `Enter` or `Escape` reopens on the next keystroke.
+
 ## [3.12.0] - 2026-12-10
 
 ### Added

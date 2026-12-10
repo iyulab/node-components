@@ -68,11 +68,19 @@ export class UOption extends UElement {
     super.connectedCallback();
     this.setAttribute('role', 'option');
     // 라디오 그룹 안에서는 그룹이 로빙 tabindex 를 정한다(`URadio.updateRoving`).
-    if (!this.inRadioGroup) this.setAttribute('tabindex', this.disabled ? '-1' : '0');
+    if (!this.inRadioGroup) this.setAttribute('tabindex', this.ownTabIndex);
   }
 
   private get inRadioGroup() {
     return this.parentElement?.localName === 'u-radio';
+  }
+
+  /**
+   * Tab 순서에 드는가. combobox(`u-input`) 의 선택지는 들지 않는다 — WAI-ARIA combobox 에서 Tab 은 목록을 닫고 다음 칸으로
+   * 가고, 목록 안 이동은 화살표 몫이다(`UInput` 이 `focus()` 로 옮긴다 — `-1` 도 프로그램 포커스는 받는다).
+   */
+  private get ownTabIndex(): '0' | '-1' {
+    return this.disabled || this.closest('u-input') ? '-1' : '0';
   }
 
   protected updated(changed: PropertyValues): void {
@@ -89,7 +97,7 @@ export class UOption extends UElement {
     this.removeAttribute(isRadio ? 'aria-selected' : 'aria-checked');
     this.setAttribute(isRadio ? 'aria-checked' : 'aria-selected', String(this.selected));
     this.setAttribute('aria-disabled', String(this.disabled));
-    if (!this.inRadioGroup) this.setAttribute('tabindex', this.disabled ? '-1' : '0');
+    if (!this.inRadioGroup) this.setAttribute('tabindex', this.ownTabIndex);
   }
 
   render() {

@@ -17,6 +17,7 @@ const WEBKIT_AXIS = [
   'select-change-semantics', 'auto-scroll', 'popover-contextmenu-key',
   'calendar-week-start', 'calendar-range-focus-ring',
   'tour', 'menu-button',
+  'input-combobox-keyboard',
 ];
 
 export default defineConfig({
