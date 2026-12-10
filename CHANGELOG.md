@@ -36,6 +36,16 @@
 
 ## [3.12.0] - 2026-12-10
 
+### Changed — breaking
+
+- **CDN icon libraries are opt-in.** Importing the package used to register `tabler`, `heroicons`, `lucide` and
+  `bootstrap` as a side effect, so every app that drew a `u-icon` shipped four jsDelivr addresses in its bundle — even one
+  that used only the built-in set and its own libraries, which fails a build-output check for outside addresses. Now only
+  the built-in `internal` library is registered. **Migration**: an app that uses any of the four calls
+  `registerCdnIconLibraries()` once at startup (or `registerCdnIconLibraries(['lucide'])` for only some). Before that call
+  such an icon draws its `fallback` and warns once in development, naming the call. An app that registered its own
+  resolver under one of those names keeps it.
+
 ### Added
 
 - **`u-unit-chart` — counts as a pile of marks.** One mark is one item (or `per` items) and each group has its own tone,

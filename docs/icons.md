@@ -6,7 +6,7 @@
 
 Built-in icons are bundled at **build time** via Vite's `import.meta.glob` into `src/assets/icons/` — no network request needed.
 
-Third-party libraries (Tabler, Heroicons, Lucide, Bootstrap) are fetched from CDN on first use and cached.
+Third-party libraries (Tabler, Heroicons, Lucide, Bootstrap) are **opt-in**: call `registerCdnIconLibraries()` once at startup and they are fetched from jsDelivr on first use and cached. Until then the bundle carries no outside address — an app that uses only the built-in set and its own libraries makes no request to a CDN and has none to find in its build output.
 
 ---
 
@@ -47,11 +47,18 @@ setDefaultBaseUrl('https://cdn.example.com/icons/');
 
 ---
 
-## Pre-registered third-party libraries
+## Third-party libraries (opt-in)
+
+```ts
+import { registerCdnIconLibraries } from '@iyulab/components';
+registerCdnIconLibraries();                 // all four
+registerCdnIconLibraries(['lucide']);       // or only the ones you use
+```
+
+A `u-icon` that names one of these libraries before the call draws its `fallback` (or nothing) and, in development, warns once with the call to make.
 
 | `lib` | Style variants | CDN version |
 |-------|----------------|-------------|
-| `internal` | bundled | — |
 | `tabler` | `name` / `name:filled` | 3.40.0 |
 | `heroicons` | `name` / `name:solid` | 2.2.0 |
 | `lucide` | `name` | 0.577.0 |
@@ -92,9 +99,9 @@ The registry owns caching — a resolver is a **pure lookup** and is called at m
 
 Do **not** return `undefined` for transient failures — let the error propagate (`throw`) so the registry can retry later. Do not implement your own memoization inside a resolver; the registry already deduplicates concurrent lookups and caches results.
 
-### Overriding a pre-registered library
+### Serving a third-party library from your own files
 
-Registering a `lib` name that already exists **replaces** it — to serve a built-in CDN library from a local bundle (e.g. in an air-gapped network), register it again. Replacing evicts that library's cached entries, and a lookup that was still in flight with the old resolver does not land in the cache:
+Registering a `lib` name that already exists **replaces** it. To keep the names of a CDN library but serve the files yourself (e.g. in an air-gapped network), register that name with your own resolver and do not call `registerCdnIconLibraries()`. Replacing evicts that library's cached entries, and a lookup that was still in flight with the old resolver does not land in the cache:
 
 ```ts
 IconRegistry.register('bootstrap', async (name) => {

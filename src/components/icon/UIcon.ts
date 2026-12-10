@@ -8,6 +8,9 @@ import { getDefaultBaseUrl, IconRegistry } from "../../utilities/icons.js";
 import { devWarnOnce } from "../../utilities/devWarning.js";
 import { styles } from "./UIcon.styles.js";
 
+/** The libraries `registerCdnIconLibraries()` registers — named in the warning when one is used without it. */
+const CDN_LIBRARIES = new Set<string>(['tabler', 'heroicons', 'lucide', 'bootstrap']);
+
 export type IconLibrary = (string & {})
   | "internal" | "tabler" | "heroicons" | "lucide" | "bootstrap";
 
@@ -71,7 +74,9 @@ export class UIcon extends UElement {
     let where: string;
     if (this.lib) {
       html = await IconRegistry.resolve(this.lib, name);
-      where = IconRegistry.has(this.lib) ? `lib "${this.lib}"` : `lib "${this.lib}" (not registered)`;
+      where = IconRegistry.has(this.lib) ? `lib "${this.lib}"`
+        : CDN_LIBRARIES.has(this.lib) ? `lib "${this.lib}" (not registered — it is fetched from a CDN only after registerCdnIconLibraries() is called)`
+        : `lib "${this.lib}" (not registered)`;
     } else {
       const baseUrl = getDefaultBaseUrl();
       const url = `${baseUrl.replace(/\/$/, '')}/${name}.svg`;

@@ -1,5 +1,6 @@
-import { describe, it, expect, afterEach, vi } from 'vitest';
+import { describe, it, expect, afterEach, beforeEach, vi } from 'vitest';
 import { IconCache, IconRegistry } from '../../src/utilities/icons.js';
+import { registerCdnIconLibraries } from '../../src/utilities/icon-cdn.js';
 
 // IconCache/IconRegistry는 static 싱글톤이라 테스트 간 등록이 남는다 —
 // 각 테스트는 고유한 lib 이름을 사용하고 afterEach에서 캐시를 비운다.
@@ -256,7 +257,11 @@ describe('IconRegistry.resolveUrl (URL 직접 리졸브 캐싱)', () => {
   });
 });
 
-describe('내장 리졸버 순수화 (fetch 계약)', () => {
+describe('CDN 리졸버 순수화 (fetch 계약)', () => {
+  // CDN 라이브러리는 opt-in 이다 — 이 묶음은 등록한 뒤의 fetch 계약을 잰다.
+  beforeEach(() => registerCdnIconLibraries(['bootstrap']));
+  afterEach(() => IconRegistry.unregister('bootstrap'));
+
   it('bootstrap: HTTP 404 → undefined(not-found) → 네거티브 캐시로 fetch 1회만', async () => {
     const fetchMock = vi.fn(async () => new Response('nope', { status: 404 }));
     vi.stubGlobal('fetch', fetchMock);

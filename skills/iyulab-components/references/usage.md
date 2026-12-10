@@ -189,7 +189,7 @@ setDefaultBaseUrl('/static/icons/');
 
 ### Using a third-party icon library
 
-Third-party libraries are loaded on-demand from CDN. Supported libraries:
+Third-party libraries are loaded on demand from a CDN once you opt in with `registerCdnIconLibraries()` (call it once at startup; without it no CDN address is in your bundle). Supported libraries:
 
 | `lib` value | Source | Notes |
 |---|---|---|

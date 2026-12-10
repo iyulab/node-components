@@ -262,64 +262,6 @@ IconRegistry.register("internal", (name: string) => {
   return InternalIconBundle.get(name);
 });
 
-// Tabler 아이콘 등록 (CDN 사용) - https://tabler.io/icons
-// - 약 5000+ 이상의 매우 많은 아이콘 제공
-// - 기본적으로 얇고 깔끔한 outline 스타일
-// - 대시보드, 관리자 UI, SaaS UI에 많이 사용
-// - outline / filled 스타일 제공
-// 내장 CDN 리졸버는 순수 fetch만 담당한다 — 캐싱(성공/네거티브)과 in-flight dedupe는
-// IconRegistry.resolve()가 소유한다. IconResolver 계약에 따라:
-// - HTTP 실패(404 등) → undefined 반환 (not-found 확정, 네거티브 캐시 대상)
-// - 네트워크 오류 → throw 전파 (일시 오류, 캐시하지 않고 재시도 허용)
-IconRegistry.register("tabler", async (name: string) => {
-  const [iconName, style = 'outline'] = name.split(':');
-  const version = '3.40.0';
-  const url = `https://cdn.jsdelivr.net/npm/@tabler/icons@${version}/icons/${style}/${iconName}.svg`;
-  const response = await fetch(url);
-  if (!response.ok) return undefined;
-  return await response.text();
-});
-
-// Heroicons 아이콘 등록 (CDN 사용) - https://heroicons.com/
-// - Tailwind Labs에서 만든 아이콘
-// - Tailwind + modern UI 디자인과 매우 잘 어울림
-// - outline / solid 스타일 제공
-// - 아이콘 수는 비교적 적지만 디자인 완성도가 높음
-IconRegistry.register("heroicons", async (name: string) => {
-  const [iconName, style = 'outline', size = '24'] = name.split(':');
-  const version = '2.2.0';
-  const url = `https://cdn.jsdelivr.net/npm/heroicons@${version}/${size}/${style}/${iconName}.svg`;
-  const response = await fetch(url);
-  if (!response.ok) return undefined;
-  return await response.text();
-});
-
-// Lucide 아이콘 등록 (CDN 사용) - https://lucide.dev/
-// - Feather Icons의 현대적인 fork
-// - 매우 미니멀하고 균형 잡힌 디자인
-// - React/Vue/Svelte 등 다양한 생태계에서 인기
-// - 일반적인 웹앱 UI에 무난하게 사용 가능
-IconRegistry.register("lucide", async (name: string) => {
-  const version = '0.577.0';
-  const url = `https://cdn.jsdelivr.net/npm/lucide-static@${version}/icons/${name}.svg`;
-  const response = await fetch(url);
-  if (!response.ok) return undefined;
-  return await response.text();
-});
-
-// Bootstrap 아이콘 등록 (CDN 사용) - https://icons.getbootstrap.com/
-// - Bootstrap 디자인 시스템용 아이콘
-// - 비교적 두꺼운 선 스타일
-// - 일반적인 웹 UI, 관리자 페이지에서 많이 사용
-// - Bootstrap 기반 프로젝트와 특히 잘 맞음
-IconRegistry.register("bootstrap", async (name: string) => {
-  const version = '1.13.1';
-  const url = `https://cdn.jsdelivr.net/npm/bootstrap-icons@${version}/icons/${name}.svg`;
-  const response = await fetch(url);
-  if (!response.ok) return undefined;
-  return await response.text();
-});
-
 //#endregion
 
 export {

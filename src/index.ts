@@ -92,6 +92,7 @@ export * from './utilities/listenInShadow.js';
 export * from './utilities/format.js';
 export * from './utilities/numberFormat.js';
 export * from './utilities/icons.js';
+export * from './utilities/icon-cdn.js';
 export * from './utilities/keyboard.js';
 export * from './utilities/composition.js';
 export * from './utilities/search.js';

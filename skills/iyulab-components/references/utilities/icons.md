@@ -4,7 +4,13 @@
 import { IconRegistry, getDefaultBaseUrl, setDefaultBaseUrl } from '@iyulab/components';
 ```
 
-Manages icon library resolvers. Built-in libraries (`internal`, `tabler`, `heroicons`, `lucide`, `bootstrap`) are pre-registered.
+Manages icon library resolvers. Only the bundled `internal` library is registered by default. The CDN libraries (`tabler`, `heroicons`, `lucide`, `bootstrap`) are registered by calling `registerCdnIconLibraries()` once at startup — until then the bundle carries no outside address.
+
+```ts
+import { registerCdnIconLibraries } from '@iyulab/components';
+registerCdnIconLibraries();                 // all four
+registerCdnIconLibraries(['lucide']);       // or only the ones you use
+```
 
 ## Base URL
 

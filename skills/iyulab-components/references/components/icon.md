@@ -12,6 +12,7 @@ Renders an SVG icon by name from a registered icon library. Inline `src` also ac
 <!-- Built-in -->
 <u-icon lib="internal" name="check-circle-fill"></u-icon>
 
+<!-- CDN libraries need registerCdnIconLibraries() once at startup -->
 <!-- Tabler (CDN) -->
 <u-icon lib="tabler" name="home"></u-icon>
 <u-icon lib="tabler" name="home:filled"></u-icon>
