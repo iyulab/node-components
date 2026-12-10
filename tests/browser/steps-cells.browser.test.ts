@@ -6,6 +6,7 @@ import type { USteps, StepHighlightDetail } from '../../src/components/steps/USt
 import { Locale } from '../../src/utilities/Locale.js';
 import { axTree, axProp } from './ax.js';
 import { forcedColors, expectPaintMode } from './forced-colors.js';
+import { parkPointer } from './pointer.js';
 
 /**
  * `u-steps appearance="cells"` — a cell per step: a small marker and the name, description lines under it. With
@@ -16,6 +17,7 @@ import { forcedColors, expectPaintMode } from './forced-colors.js';
 afterEach(async () => { document.body.replaceChildren(); Locale.set('en'); await forcedColors(false); });
 
 async function mount(init: (el: USteps) => void = () => {}): Promise<USteps> {
+  await parkPointer();
   const el = document.createElement('u-steps') as USteps;
   el.setAttribute('appearance', 'cells');
   el.style.width = '380px';
