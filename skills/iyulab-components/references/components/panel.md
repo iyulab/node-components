@@ -1,7 +1,7 @@
 # u-panel
 
 ```ts
-import '@iyulab/components/dist/components/panel/UPanel.js';
+import '@iyulab/components/panel';
 ```
 
 **Tag:** `u-panel`

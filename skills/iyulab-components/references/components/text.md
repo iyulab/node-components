@@ -1,7 +1,7 @@
 # u-text
 
 ```ts
-import '@iyulab/components/dist/components/text/UText.js';
+import '@iyulab/components/text';
 ```
 
 **Tag:** `u-text`

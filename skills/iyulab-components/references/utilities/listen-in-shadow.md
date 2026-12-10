@@ -7,7 +7,7 @@ import { delegate, listenInShadow } from '@iyulab/components';
 Without the barrel's component registrations:
 
 ```ts
-import { delegate, listenInShadow } from '@iyulab/components/dist/utilities/listenInShadow.js';
+import { delegate, listenInShadow } from '@iyulab/components/utilities/listen-in-shadow';
 ```
 
 Event handlers for the parts of a component's shadow tree, heard on the shadow root instead of on the part.

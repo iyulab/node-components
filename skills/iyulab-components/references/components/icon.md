@@ -1,7 +1,7 @@
 # u-icon
 
 ```ts
-import '@iyulab/components/dist/components/icon/UIcon.js';
+import '@iyulab/components/icon';
 ```
 
 **Tag:** `u-icon`

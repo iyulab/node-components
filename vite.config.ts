@@ -1,11 +1,22 @@
 import { resolve } from 'path';
-import { rmSync } from 'fs';
+import { readFileSync, rmSync } from 'fs';
 import { defineConfig } from 'vite';
 import dts from "vite-plugin-dts";
 import { viteStaticCopy as copy } from 'vite-plugin-static-copy';
 import react from './plugins/vite-plugin-react-wrapper';
 import glob from './plugins/vite-plugin-glob-resolve';
 import stripCssComments from './plugins/vite-plugin-strip-css-comments';
+
+/**
+ * 빌드 엔트리 = `exports` 가 가리키는 소스 모듈 전부. 배럴만 엔트리로 두면 다시 내보내기만 하는 모듈(`./base` ·
+ * `./events`)을 Rollup 이 합쳐 없애 그 서브패스가 게시본에서 풀리지 않는다 — 키를 더하면 엔트리도 따라온다.
+ */
+const exportEntries: string[] = Object.values(
+  JSON.parse(readFileSync(resolve(__dirname, 'package.json'), 'utf-8')).exports as Record<string, unknown>,
+)
+  .flatMap(v => (typeof v === 'string' ? [v] : typeof v === 'object' && v ? Object.values(v) : []))
+  .filter((v): v is string => typeof v === 'string' && v.startsWith('./src/') && v.endsWith('.js') && !v.includes('*'))
+  .map(v => resolve(__dirname, v.replace(/\.js$/, '.ts')));
 
 export default defineConfig({
   // 개발 서버 설정
@@ -22,9 +33,7 @@ export default defineConfig({
     copyPublicDir: false,
     minify: false,
     lib: {
-      entry: [
-        resolve(__dirname, 'src/index.ts'),
-      ],
+      entry: [...new Set([resolve(__dirname, 'src/index.ts'), ...exportEntries])],
       formats: ['es'],
       fileName: (format: string, entry: string): string => {
         return format === 'es' ? `${entry}.js` : `${entry}.${format}.js`;

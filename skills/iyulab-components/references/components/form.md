@@ -1,7 +1,7 @@
 # u-form
 
 ```ts
-import '@iyulab/components/dist/components/form/UForm.js';
+import '@iyulab/components/form';
 ```
 
 **Tag:** `u-form`

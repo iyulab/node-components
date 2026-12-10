@@ -1,7 +1,7 @@
 # u-command-palette
 
 ```ts
-import '@iyulab/components/dist/components/command-palette/UCommandPalette.js';
+import '@iyulab/components/command-palette';
 import { filterCommands } from '@iyulab/components';
 ```
 

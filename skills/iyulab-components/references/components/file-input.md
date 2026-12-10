@@ -1,7 +1,7 @@
 # u-file-input
 
 ```ts
-import '@iyulab/components/dist/components/file-input/UFileInput.js';
+import '@iyulab/components/file-input';
 ```
 
 **Tag:** `u-file-input`

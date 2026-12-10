@@ -28,11 +28,11 @@ await Theme.init(); // optional — applies system/light/dark theme
 ```
 
 Import individual components (tree-shakable) — and then import utilities individually too
-(`@iyulab/components/dist/utilities/Theme.js`): the barrel registers every component even when you take one value from it:
+(`@iyulab/components/utilities/theme`): the barrel registers every component even when you take one value from it:
 
 ```ts
-import '@iyulab/components/dist/components/button/UButton.js';
-import '@iyulab/components/dist/components/input/UInput.js';
+import '@iyulab/components/button';
+import '@iyulab/components/input';
 ```
 
 React wrappers (requires `@lit/react`):

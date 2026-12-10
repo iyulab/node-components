@@ -1,7 +1,7 @@
 # u-tour
 
 ```ts
-import '@iyulab/components/dist/components/tour/UTour.js';
+import '@iyulab/components/tour';
 ```
 
 **Tag:** `u-tour`
@@ -16,7 +16,7 @@ card, manages focus and tells assistive technology.
 ```
 
 ```ts
-import type { UTour } from '@iyulab/components/dist/components/tour/UTour.js';
+import type { UTour } from '@iyulab/components/tour';
 
 const tour = document.querySelector<UTour>('#tour')!;
 tour.steps = [

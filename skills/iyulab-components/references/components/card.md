@@ -1,7 +1,7 @@
 # u-card
 
 ```ts
-import '@iyulab/components/dist/components/card/UCard.js';
+import '@iyulab/components/card';
 ```
 
 **Tag:** `u-card`

@@ -1,7 +1,7 @@
 # u-pagination
 
 ```ts
-import '@iyulab/components/dist/components/pagination/UPagination.js';
+import '@iyulab/components/pagination';
 ```
 
 **Tag:** `u-pagination`

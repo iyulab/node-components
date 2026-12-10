@@ -1,7 +1,7 @@
 # u-input
 
 ```ts
-import '@iyulab/components/dist/components/input/UInput.js';
+import '@iyulab/components/input';
 ```
 
 **Tag:** `u-input`

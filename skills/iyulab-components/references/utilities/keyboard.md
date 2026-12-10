@@ -2,7 +2,7 @@
 
 ```ts
 import { isImeComposing } from '@iyulab/components';
-// or: import { isImeComposing } from '@iyulab/components/dist/utilities/keyboard.js';
+// or: import { isImeComposing } from '@iyulab/components/utilities/keyboard';
 ```
 
 ## `isImeComposing(event: KeyboardEvent): boolean`
@@ -30,7 +30,7 @@ onKeydown(e: KeyboardEvent) {
 
 ```ts
 import { CompositionTracker, replayInput } from '@iyulab/components';
-// or: '@iyulab/components/dist/utilities/composition.js'
+// or: '@iyulab/components/utilities/composition'
 ```
 
 An input that filters or searches on every `input` event sees each step of an IME composition: typing

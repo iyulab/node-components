@@ -1,7 +1,7 @@
 # u-carousel
 
 ```ts
-import '@iyulab/components/dist/components/carousel/UCarousel.js';
+import '@iyulab/components/carousel';
 ```
 
 **Tag:** `u-carousel`

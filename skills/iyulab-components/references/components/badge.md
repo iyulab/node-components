@@ -1,7 +1,7 @@
 # u-badge
 
 ```ts
-import '@iyulab/components/dist/components/badge/UBadge.js';
+import '@iyulab/components/badge';
 ```
 
 **Tag:** `u-badge`

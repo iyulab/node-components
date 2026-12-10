@@ -1,7 +1,7 @@
 # u-checkbox
 
 ```ts
-import '@iyulab/components/dist/components/checkbox/UCheckbox.js';
+import '@iyulab/components/checkbox';
 ```
 
 **Tag:** `u-checkbox`

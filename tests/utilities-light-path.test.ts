@@ -4,7 +4,7 @@ import { readFileSync, readdirSync, existsSync } from 'fs';
 import { resolve, dirname, join } from 'path';
 
 /**
- * A utility's own module (`@iyulab/components/dist/utilities/<name>.js`) is the light path the docs teach to apps that
+ * A utility's own module (`@iyulab/components/utilities/<name>`) is the light path the docs teach to apps that
  * import components one by one — the barrel registers every component even when one value is taken from it. That path
  * stays light only while no utility reaches a component module (each one registers a tag as a side effect).
  */

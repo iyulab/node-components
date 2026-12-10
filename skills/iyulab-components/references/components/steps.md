@@ -1,7 +1,7 @@
 # u-steps
 
 ```ts
-import '@iyulab/components/dist/components/steps/USteps.js';
+import '@iyulab/components/steps';
 ```
 
 **Tag:** `u-steps`

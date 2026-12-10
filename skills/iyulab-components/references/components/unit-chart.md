@@ -1,7 +1,7 @@
 # u-unit-chart
 
 ```ts
-import '@iyulab/components/dist/components/unit-chart/UUnitChart.js';
+import '@iyulab/components/unit-chart';
 ```
 
 **Tag:** `u-unit-chart`

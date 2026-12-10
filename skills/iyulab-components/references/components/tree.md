@@ -1,8 +1,8 @@
 # u-tree / u-tree-item
 
 ```ts
-import '@iyulab/components/dist/components/tree/UTree.js';
-import '@iyulab/components/dist/components/tree-item/UTreeItem.js';
+import '@iyulab/components/tree';
+import '@iyulab/components/tree-item';
 ```
 
 **Tags:** `u-tree`, `u-tree-item`

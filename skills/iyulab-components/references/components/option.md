@@ -1,7 +1,7 @@
 # u-option
 
 ```ts
-import '@iyulab/components/dist/components/option/UOption.js';
+import '@iyulab/components/option';
 ```
 
 **Tag:** `u-option`

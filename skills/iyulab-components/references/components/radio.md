@@ -1,8 +1,8 @@
 # u-radio
 
 ```ts
-import '@iyulab/components/dist/components/radio/URadio.js';
-import '@iyulab/components/dist/components/option/UOption.js';
+import '@iyulab/components/radio';
+import '@iyulab/components/option';
 ```
 
 **Tag:** `u-radio`

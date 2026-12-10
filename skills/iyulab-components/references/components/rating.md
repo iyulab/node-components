@@ -1,7 +1,7 @@
 # u-rating
 
 ```ts
-import '@iyulab/components/dist/components/rating/URating.js';
+import '@iyulab/components/rating';
 ```
 
 **Tag:** `u-rating`

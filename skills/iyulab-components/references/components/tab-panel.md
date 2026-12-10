@@ -1,9 +1,9 @@
 # u-tab-panel / u-tab
 
 ```ts
-import '@iyulab/components/dist/components/tab-panel/UTabPanel.js';
-import '@iyulab/components/dist/components/tab/UTab.js';
-import '@iyulab/components/dist/components/panel/UPanel.js';
+import '@iyulab/components/tab-panel';
+import '@iyulab/components/tab';
+import '@iyulab/components/panel';
 ```
 
 **Tags:** `u-tab-panel`, `u-tab`

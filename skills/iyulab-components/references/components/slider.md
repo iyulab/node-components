@@ -1,7 +1,7 @@
 # u-slider
 
 ```ts
-import '@iyulab/components/dist/components/slider/USlider.js';
+import '@iyulab/components/slider';
 ```
 
 **Tag:** `u-slider`

@@ -1,7 +1,7 @@
 # u-drawer
 
 ```ts
-import '@iyulab/components/dist/components/drawer/UDrawer.js';
+import '@iyulab/components/drawer';
 ```
 
 **Tag:** `u-drawer`

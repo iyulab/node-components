@@ -1,8 +1,5 @@
 // Base Components
-export * from './components/UElement.js';
-export * from './components/UFloatingElement.js';
-export * from './components/UFormControlElement.js';
-export * from './components/UOverlayElement.js';
+export * from './base.js';
 
 // Components
 export * from './components/alert/UAlert.js';
@@ -66,15 +63,7 @@ export * from './components/tree-item/UTreeItem.js';
 export * from './components/unit-chart/UUnitChart.js';
 
 // Events
-export * from './events/CheckEvent';
-export * from './events/CollapseEvent';
-export * from './events/ExpandEvent';
-export * from './events/HideEvent';
-export * from './events/NavigateEvent';
-export * from './events/PickEvent';
-export * from './events/RemoveEvent';
-export * from './events/ShiftEvent';
-export * from './events/ShowEvent';
+export * from './events/index.js';
 
 // Utilities
 export * from './utilities/BrowserStorage.js';

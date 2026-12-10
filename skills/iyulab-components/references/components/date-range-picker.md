@@ -1,7 +1,7 @@
 # u-date-range-picker
 
 ```ts
-import '@iyulab/components/dist/components/date-range-picker/UDateRangePicker.js';
+import '@iyulab/components/date-range-picker';
 ```
 
 **Tag:** `u-date-range-picker`

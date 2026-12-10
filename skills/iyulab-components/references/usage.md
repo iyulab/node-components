@@ -19,8 +19,8 @@ import '@iyulab/components';
 ### Individual (tree-shakable)
 
 ```ts
-import '@iyulab/components/dist/components/button/UButton.js';
-import '@iyulab/components/dist/components/input/UInput.js';
+import '@iyulab/components/button';
+import '@iyulab/components/input';
 ```
 
 ### Utilities without the barrel
@@ -30,10 +30,10 @@ module. An app that imports components one by one should import utilities one by
 brings the whole library (measured: 158 KB → 19 KB gzip for `Theme` alone):
 
 ```ts
-import { Theme } from '@iyulab/components/dist/utilities/Theme.js';
-import { Toast } from '@iyulab/components/dist/utilities/Toast.js';
-import { Locale } from '@iyulab/components/dist/utilities/Locale.js';
-import { formatCurrency } from '@iyulab/components/dist/utilities/format.js';
+import { Theme } from '@iyulab/components/utilities/theme';
+import { Toast } from '@iyulab/components/utilities/toast';
+import { Locale } from '@iyulab/components/utilities/locale';
+import { formatCurrency } from '@iyulab/components/utilities/format';
 ```
 
 ### React wrappers

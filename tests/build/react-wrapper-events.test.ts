@@ -220,7 +220,7 @@ describe('react wrapper — 이벤트 수집', () => {
         writeFileSync(join(fixtureSrc, p), text);
       };
       write('components/blocks/UFileBlock.ts', [
-        "import { RemoveEventDetail } from '@iyulab/components/dist/events/RemoveEvent.js';",
+        "import { RemoveEventDetail } from '@iyulab/components/events';",
         "@customElement('u-file-block')",
         'export class UFileBlock extends UElement {',
         "  remove() { this.fire<RemoveEventDetail>('remove'); }",
@@ -254,7 +254,7 @@ describe('react wrapper — 이벤트 수집', () => {
     it('다른 패키지에서 import 한 detail 은 그 지정자 그대로', () => {
       const e = ev(join(fixtureSrc, 'components/blocks/UFileBlock.ts'), 'remove');
       expect(e?.detailType).toBe('RemoveEventDetail');
-      expect(e?.detailSpecifier).toBe('@iyulab/components/dist/events/RemoveEvent.js');
+      expect(e?.detailSpecifier).toBe('@iyulab/components/events');
     });
 
     it('@event 만 있는 이벤트(컨트롤러가 발화)는 이벤트 맵 선언에서 타입을 얻는다', () => {

@@ -1,7 +1,7 @@
 # u-textarea
 
 ```ts
-import '@iyulab/components/dist/components/textarea/UTextarea.js';
+import '@iyulab/components/textarea';
 ```
 
 **Tag:** `u-textarea`

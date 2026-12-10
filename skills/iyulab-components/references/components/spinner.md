@@ -1,7 +1,7 @@
 # u-spinner
 
 ```ts
-import '@iyulab/components/dist/components/spinner/USpinner.js';
+import '@iyulab/components/spinner';
 ```
 
 **Tag:** `u-spinner`

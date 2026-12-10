@@ -1,7 +1,7 @@
 # u-progress-bar
 
 ```ts
-import '@iyulab/components/dist/components/progress-bar/UProgressBar.js';
+import '@iyulab/components/progress-bar';
 ```
 
 **Tag:** `u-progress-bar`

@@ -1,7 +1,7 @@
 # u-copy-button
 
 ```ts
-import '@iyulab/components/dist/components/copy-button/UCopyButton.js';
+import '@iyulab/components/copy-button';
 ```
 
 **Tag:** `u-copy-button`

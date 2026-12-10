@@ -1,7 +1,7 @@
 # u-split-panel
 
 ```ts
-import '@iyulab/components/dist/components/split-panel/USplitPanel.js';
+import '@iyulab/components/split-panel';
 ```
 
 **Tag:** `u-split-panel`

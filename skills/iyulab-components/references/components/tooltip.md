@@ -1,7 +1,7 @@
 # u-tooltip
 
 ```ts
-import '@iyulab/components/dist/components/tooltip/UTooltip.js';
+import '@iyulab/components/tooltip';
 ```
 
 **Tag:** `u-tooltip`

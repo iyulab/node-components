@@ -1,7 +1,7 @@
 # u-divider
 
 ```ts
-import '@iyulab/components/dist/components/divider/UDivider.js';
+import '@iyulab/components/divider';
 ```
 
 **Tag:** `u-divider`

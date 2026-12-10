@@ -2,7 +2,7 @@
 
 ```ts
 import { encodeTsv, decodeTsv } from '@iyulab/components';
-// or: import { encodeTsv, decodeTsv } from '@iyulab/components/dist/utilities/tsv.js';
+// or: import { encodeTsv, decodeTsv } from '@iyulab/components/utilities/tsv';
 ```
 
 The clipboard format spreadsheets use for copy and paste (Excel, Google Sheets, LibreOffice): cells

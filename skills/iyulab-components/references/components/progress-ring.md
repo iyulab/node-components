@@ -1,7 +1,7 @@
 # u-progress-ring
 
 ```ts
-import '@iyulab/components/dist/components/progress-ring/UProgressRing.js';
+import '@iyulab/components/progress-ring';
 ```
 
 **Tag:** `u-progress-ring`

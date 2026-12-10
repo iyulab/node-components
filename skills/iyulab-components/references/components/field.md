@@ -1,7 +1,7 @@
 # u-field
 
 ```ts
-import '@iyulab/components/dist/components/field/UField.js';
+import '@iyulab/components/field';
 ```
 
 **Tag:** `u-field`

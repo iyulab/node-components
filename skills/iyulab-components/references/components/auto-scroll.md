@@ -1,7 +1,7 @@
 # u-auto-scroll
 
 ```ts
-import '@iyulab/components/dist/components/auto-scroll/UAutoScroll.js';
+import '@iyulab/components/auto-scroll';
 ```
 
 **Tag:** `u-auto-scroll`

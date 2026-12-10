@@ -1,7 +1,7 @@
 # u-option-group
 
 ```ts
-import '@iyulab/components/dist/components/option-group/UOptionGroup.js';
+import '@iyulab/components/option-group';
 ```
 
 **Tag:** `u-option-group`

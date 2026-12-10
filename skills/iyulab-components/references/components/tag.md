@@ -1,7 +1,7 @@
 # u-tag
 
 ```ts
-import '@iyulab/components/dist/components/tag/UTag.js';
+import '@iyulab/components/tag';
 ```
 
 **Tag:** `u-tag`

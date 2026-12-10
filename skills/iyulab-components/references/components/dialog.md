@@ -1,7 +1,7 @@
 # u-dialog
 
 ```ts
-import '@iyulab/components/dist/components/dialog/UDialog.js';
+import '@iyulab/components/dialog';
 ```
 
 **Tag:** `u-dialog`

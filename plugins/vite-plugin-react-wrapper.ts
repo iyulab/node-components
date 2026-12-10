@@ -20,7 +20,7 @@ interface ComponentEvent {
    */
   detailSource: string;
   /**
-   * detail 타입을 **다른 패키지**에서 가져올 때의 지정자(예: `@iyulab/components/dist/events/RemoveEvent.js`).
+   * detail 타입을 **다른 패키지**에서 가져올 때의 지정자(예: `@iyulab/components/events`).
    * 그 경우 `detailSource` 는 비고, d.ts 는 이 지정자 그대로 import 한다 — 비워 두면 래퍼 d.ts 가
    * import 없이 이름만 써서 소비자 쪽에서 풀리지 않는다(`TS2304`).
    */
@@ -67,8 +67,8 @@ export default function reactWrapperPlugin(options: PluginOptions): Plugin {
   let rootDir: string;
   let buildOutDir: string;
   let outDir: string;
-  /** 자기 패키지 이름 — 래퍼가 원본 클래스를 «패키지 스펙»으로 가리키기 위해 필요하다. 손으로 쓰지 않고 매니페스트에서 읽는다. */
-  let pkgName: string;
+  /** 자기 패키지의 공개 경로 — 래퍼가 원본 클래스를 «패키지 스펙»으로 가리키기 위해 필요하다. 손으로 쓰지 않고 매니페스트에서 읽는다. */
+  let pkgName: PackageSpecs;
 
   return {
     name: 'vite-plugin-react-wrapper',
@@ -77,7 +77,7 @@ export default function reactWrapperPlugin(options: PluginOptions): Plugin {
       rootDir = config.root;
       buildOutDir = resolve(rootDir, config.build.outDir);
       outDir = resolve(buildOutDir, options.output || 'react');
-      pkgName = JSON.parse(readFileSync(resolve(rootDir, 'package.json'), 'utf-8')).name;
+      pkgName = readPackageSpecs(rootDir);
     },
 
     closeBundle() {
@@ -467,8 +467,8 @@ function writeFile(filePath: string, content: string, buildOutDir: string): File
  *
  * 🔴**상대 경로가 아니라 «패키지 스펙»으로 낸다**. 상대 경로는 패키지
  * `exports` 맵을 거치지 않으므로, 로컬 워크스페이스에서 래퍼는 **항상 진짜 `dist`**
- * 의 클래스를 싣는다. 그런데 같은 워크스페이스의 소비자가 하는 deep import 는
- * `"./dist/*": "./src/*"` 리다이렉트를 타 **`src` 의 클래스**를 싣는다 — 같은 논리적
+ * 의 클래스를 싣는다. 그런데 같은 워크스페이스의 소비자가 하는 서브패스 import 는
+ * `exports` 의 `./src/…` 대상을 타 **`src` 의 클래스**를 싣는다 — 같은 논리적
  * 컴포넌트가 **두 nominal 타입**으로 존재하게 되고, 둘 다 같은 태그로
  * `HTMLElementTagNameMap` 을 병합하려 해 `TS2717` 이 난다.
  *
@@ -476,15 +476,62 @@ function writeFile(filePath: string, content: string, buildOutDir: string): File
  * 리다이렉트를 타 `src` 로, 게시본에서는 배포 워크플로가 `./src/` 를 `./dist/` 로
  * 치환하므로 진짜 `dist` 로 간다. **두 세계 모두에서 클래스가 하나다.**
  *
- * ⚠**`.js` 확장자를 `.d.ts` 쪽에서도 유지한다** — `exports` 서브패스 매칭은 문자
- * 그대로라 확장자를 떼면 `"./dist/*"` 패턴이 다른 문자열을 만든다.
+ * 경로는 패키지의 `exports` 에서 거꾸로 찾는다(`readPackageSpecs`) — 명명 서브패스(`./button`)가 있으면 그 키,
+ * 없고 `"./dist/*": "./src/*"` 를 둔 패키지면 `/dist/<경로>.js`(확장자를 유지한다 — 패턴 매칭은 문자 그대로다),
+ * 둘 다 없으면 빌드를 멈춘다.
  */
-function computeImportPath(to: string, buildOutDir: string, pkgName: string): string {
+export function computeImportPath(to: string, buildOutDir: string, pkg: PackageSpecs): string {
   const sub = relative(buildOutDir, to).split(sep).join('/');
-  return pkgName + '/dist/' + sub;
+  const key = pkg.byTarget.get(`./src/${sub}`);
+  if (key) return key === '.' ? pkg.name : `${pkg.name}/${key.slice(2)}`;
+  if (pkg.distWildcard) return pkg.name + '/dist/' + sub;
+  throw new Error(
+    `[react-wrapper] ${pkg.name} 의 exports 에 ./src/${sub} 를 가리키는 키가 없다 — 래퍼가 원본을 가리킬 공개 경로가 없다. ` +
+    `그 모듈(또는 그것을 다시 내보내는 모듈)에 서브패스를 준다.`,
+  );
 }
 
-function writeWrapper(comp: ComponentInfo, outDir: string, buildOutDir: string, pkgName: string): FileInfo[] {
+/** 패키지 이름과 «소스 모듈 → 공개 서브패스 키» 역색인. */
+export interface PackageSpecs {
+  name: string;
+  /** `./src/<경로>.js` → 그 모듈을 내보내는 키(`./button`). 다시 내보내기만 하는 모듈의 키(`./events`)는 그 모듈들에도 건다. */
+  byTarget: Map<string, string>;
+  /** `"./dist/*": "./src/*"` 를 둔 패키지 — 키가 없는 모듈은 종전처럼 `/dist/<경로>` 로 가리킨다. */
+  distWildcard: boolean;
+}
+
+/**
+ * 매니페스트의 `exports` 를 거꾸로 읽는다. 값이 `./src/…` 인 키만 본다(게시 워크플로가 `./src/` 를 `./dist/` 로 바꾸므로
+ * 소스 기준 경로가 두 세계에서 같은 키로 간다). 대상이 `export * from` 만 담은 모듈이면 그 모듈들에도 같은 키를 건다 —
+ * 직접 키가 있는 모듈은 직접 키가 이긴다.
+ */
+export function readPackageSpecs(rootDir: string): PackageSpecs {
+  const manifest = JSON.parse(readFileSync(resolve(rootDir, 'package.json'), 'utf-8'));
+  const exportsMap: Record<string, unknown> = manifest.exports ?? {};
+  const byTarget = new Map<string, string>();
+  const viaBarrel = new Map<string, string>();
+  let distWildcard = false;
+  for (const [key, raw] of Object.entries(exportsMap)) {
+    // 값은 문자열이거나 조건 객체(`{ types, import }`) — 런타임이 따르는 쪽(`import` · `default`)을 본다
+    const value = typeof raw === 'string' ? raw
+      : raw && typeof raw === 'object' ? ((raw as Record<string, unknown>).import ?? (raw as Record<string, unknown>).default) : undefined;
+    if (key === './dist/*' && value === './src/*') { distWildcard = true; continue; }
+    if (typeof value !== 'string' || key.includes('*') || !value.startsWith('./src/') || !value.endsWith('.js')) continue;
+    byTarget.set(value, key);
+    const file = resolve(rootDir, value.replace(/\.js$/, '.ts'));
+    if (!existsSync(file)) continue;
+    const src = readFileSync(file, 'utf-8');
+    const body = src.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
+    const reexports = [...body.matchAll(/^export \* from '(\.{1,2}\/[^']+?)(?:\.js)?';/gm)].map(m => m[1]);
+    if (!reexports.length || /\b(class|function|const|let|var)\b/.test(body)) continue;
+    const dir = dirname(value);
+    for (const r of reexports) viaBarrel.set(`./${join(dir, r).split(sep).join('/')}.js`, key);
+  }
+  for (const [target, key] of viaBarrel) if (!byTarget.has(target)) byTarget.set(target, key);
+  return { name: manifest.name, byTarget, distWildcard };
+}
+
+function writeWrapper(comp: ComponentInfo, outDir: string, buildOutDir: string, pkgName: PackageSpecs): FileInfo[] {
   const { className, tagName, events } = comp;
   const jsPath = join(outDir, `${className}.js`);
   const dtsPath = join(outDir, `${className}.d.ts`);

@@ -1,9 +1,9 @@
 # u-menu / u-menu-item / u-menu-button
 
 ```ts
-import '@iyulab/components/dist/components/menu/UMenu.js';
-import '@iyulab/components/dist/components/menu-item/UMenuItem.js';
-import '@iyulab/components/dist/components/menu-button/UMenuButton.js';
+import '@iyulab/components/menu';
+import '@iyulab/components/menu-item';
+import '@iyulab/components/menu-button';
 ```
 
 **Tags:** `u-menu`, `u-menu-item`, `u-menu-button`

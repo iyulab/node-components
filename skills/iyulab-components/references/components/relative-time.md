@@ -1,7 +1,7 @@
 # u-relative-time
 
 ```ts
-import '@iyulab/components/dist/components/relative-time/URelativeTime.js';
+import '@iyulab/components/relative-time';
 ```
 
 **Tag:** `u-relative-time`

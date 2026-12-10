@@ -1,7 +1,7 @@
 # u-alert
 
 ```ts
-import '@iyulab/components/dist/components/alert/UAlert.js';
+import '@iyulab/components/alert';
 ```
 
 **Tag:** `u-alert`

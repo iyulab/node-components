@@ -1,7 +1,7 @@
 # u-chip
 
 ```ts
-import '@iyulab/components/dist/components/chip/UChip.js';
+import '@iyulab/components/chip';
 ```
 
 **Tag:** `u-chip`

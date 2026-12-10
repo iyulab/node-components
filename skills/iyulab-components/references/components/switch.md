@@ -1,7 +1,7 @@
 # u-switch
 
 ```ts
-import '@iyulab/components/dist/components/switch/USwitch.js';
+import '@iyulab/components/switch';
 ```
 
 **Tag:** `u-switch`

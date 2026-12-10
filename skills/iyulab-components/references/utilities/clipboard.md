@@ -2,7 +2,7 @@
 
 ```ts
 import { copyFromKey, pasteFromKey, isTextEntry } from '@iyulab/components';
-// or: import { copyFromKey, pasteFromKey, isTextEntry } from '@iyulab/components/dist/utilities/clipboard.js';
+// or: import { copyFromKey, pasteFromKey, isTextEntry } from '@iyulab/components/utilities/clipboard';
 ```
 
 Copy and paste for a keyboard shortcut on something that is not a text field — a grid's selected

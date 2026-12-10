@@ -7,7 +7,7 @@ import { applyNumberFormat, type NumberFormat } from '@iyulab/components';
 Without the barrel's component registrations:
 
 ```ts
-import { applyNumberFormat } from '@iyulab/components/dist/utilities/numberFormat.js';
+import { applyNumberFormat } from '@iyulab/components/utilities/number-format';
 ```
 
 One number-format vocabulary for tables, sheets and widgets. A `NumberFormat` is either a

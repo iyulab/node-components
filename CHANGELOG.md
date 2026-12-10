@@ -2,6 +2,39 @@
 
 ## [Unreleased]
 
+### Changed — breaking
+
+- **Public paths are named subpaths; the file layout is no longer one.** The `./dist/*` wildcard is gone, so a path inside
+  the build output no longer resolves. Each element has its own subpath, which registers it:
+  `@iyulab/components/<name>` for `u-<name>` (`@iyulab/components/button`, `@iyulab/components/date-picker`). Each utility
+  module the package exports has `@iyulab/components/utilities/<kebab-name>` (`./utilities/locale`, `./utilities/theme`,
+  `./utilities/number-format`, `./utilities/overlay-manager`). The base classes are `@iyulab/components/base`
+  (`UElement`, `UFloatingElement`, `UFormControlElement`, `UOverlayElement`) and the event classes
+  `@iyulab/components/events`; neither registers anything. `.`, `./react`, `./react/*`, `./styles/*` and `./plugins/*`
+  are unchanged. **Migration** is mechanical:
+
+  | 3.x | 4.0 |
+  |---|---|
+  | `@iyulab/components/dist/components/<name>/U<Name>.js` | `@iyulab/components/<name>` |
+  | `@iyulab/components/dist/utilities/<Module>.js` | `@iyulab/components/utilities/<kebab-module>` |
+  | `@iyulab/components/dist/components/U<Base>Element.js` | `@iyulab/components/base` |
+  | `@iyulab/components/dist/events/<Name>Event.js` | `@iyulab/components/events` |
+  | `@iyulab/components/dist/styles/<file>` | `@iyulab/components/styles/<file>` |
+
+  A component's style module and other files inside a component folder have no public path. Packages that import
+  `@iyulab/components` by these paths (`@iyulab/modern-app`, `@iyulab/flex-table` and the other `@iyulab/*` siblings)
+  move to them in their releases that accept 4.0 — upgrade `@iyulab/*` packages together.
+- **The React wrapper plugin points a wrapper at the package's named subpath** when its `exports` has one for the
+  element's module, and stops the build when the package has neither such a key nor a `./dist/*` wildcard (the wrapper
+  would point at a path that does not resolve). A package that keeps `"./dist/*": "./src/*"` is unchanged.
+- **CDN icon libraries are opt-in.** Importing the package used to register `tabler`, `heroicons`, `lucide` and
+  `bootstrap` as a side effect, so every app that drew a `u-icon` shipped four jsDelivr addresses in its bundle — even one
+  that used only the built-in set and its own libraries, which fails a build-output check for outside addresses. Now only
+  the built-in `internal` library is registered. **Migration**: an app that uses any of the four calls
+  `registerCdnIconLibraries()` once at startup (or `registerCdnIconLibraries(['lucide'])` for only some). Before that call
+  such an icon draws its `fallback` and warns once in development, naming the call. An app that registered its own
+  resolver under one of those names keeps it.
+
 ### Changed
 
 - **`u-date-picker` · `u-date-range-picker` — the value follows the typed text.** The value used to move only when the
@@ -35,16 +68,6 @@
   `change`.
 
 ## [3.12.0] - 2026-12-10
-
-### Changed — breaking
-
-- **CDN icon libraries are opt-in.** Importing the package used to register `tabler`, `heroicons`, `lucide` and
-  `bootstrap` as a side effect, so every app that drew a `u-icon` shipped four jsDelivr addresses in its bundle — even one
-  that used only the built-in set and its own libraries, which fails a build-output check for outside addresses. Now only
-  the built-in `internal` library is registered. **Migration**: an app that uses any of the four calls
-  `registerCdnIconLibraries()` once at startup (or `registerCdnIconLibraries(['lucide'])` for only some). Before that call
-  such an icon draws its `fallback` and warns once in development, naming the call. An app that registered its own
-  resolver under one of those names keeps it.
 
 ### Added
 

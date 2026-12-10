@@ -1,8 +1,8 @@
 # u-tab-nav
 
 ```ts
-import '@iyulab/components/dist/components/tab-nav/UTabNav.js';
-import '@iyulab/components/dist/components/tab/UTab.js';
+import '@iyulab/components/tab-nav';
+import '@iyulab/components/tab';
 ```
 
 **Tags:** `u-tab-nav`, `u-tab` (with `href`)

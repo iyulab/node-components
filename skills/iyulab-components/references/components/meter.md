@@ -1,7 +1,7 @@
 # u-meter
 
 ```ts
-import '@iyulab/components/dist/components/meter/UMeter.js';
+import '@iyulab/components/meter';
 ```
 
 **Tag:** `u-meter`

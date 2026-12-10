@@ -1,7 +1,7 @@
 # u-expander
 
 ```ts
-import '@iyulab/components/dist/components/expander/UExpander.js';
+import '@iyulab/components/expander';
 ```
 
 **Tag:** `u-expander`

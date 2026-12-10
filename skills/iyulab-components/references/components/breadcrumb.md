@@ -1,8 +1,8 @@
 # u-breadcrumb / u-breadcrumb-item
 
 ```ts
-import '@iyulab/components/dist/components/breadcrumb/UBreadcrumb.js';
-import '@iyulab/components/dist/components/breadcrumb-item/UBreadcrumbItem.js';
+import '@iyulab/components/breadcrumb';
+import '@iyulab/components/breadcrumb-item';
 ```
 
 **Tags:** `u-breadcrumb`, `u-breadcrumb-item`

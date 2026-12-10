@@ -1,7 +1,7 @@
 # u-avatar
 
 ```ts
-import '@iyulab/components/dist/components/avatar/UAvatar.js';
+import '@iyulab/components/avatar';
 ```
 
 **Tag:** `u-avatar`

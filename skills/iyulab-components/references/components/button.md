@@ -1,7 +1,7 @@
 # u-button
 
 ```ts
-import '@iyulab/components/dist/components/button/UButton.js';
+import '@iyulab/components/button';
 ```
 
 **Tag:** `u-button`

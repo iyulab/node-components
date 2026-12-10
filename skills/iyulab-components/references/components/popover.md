@@ -1,7 +1,7 @@
 # u-popover
 
 ```ts
-import '@iyulab/components/dist/components/popover/UPopover.js';
+import '@iyulab/components/popover';
 ```
 
 **Tag:** `u-popover`

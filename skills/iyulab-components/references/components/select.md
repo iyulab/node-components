@@ -1,8 +1,8 @@
 # u-select
 
 ```ts
-import '@iyulab/components/dist/components/select/USelect.js';
-import '@iyulab/components/dist/components/option/UOption.js';
+import '@iyulab/components/select';
+import '@iyulab/components/option';
 ```
 
 **Tag:** `u-select`

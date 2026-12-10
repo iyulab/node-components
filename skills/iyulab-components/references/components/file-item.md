@@ -1,7 +1,7 @@
 # u-file-item
 
 ```ts
-import '@iyulab/components/dist/components/file-item/UFileItem.js';
+import '@iyulab/components/file-item';
 ```
 
 **Tag:** `u-file-item`
