@@ -171,6 +171,13 @@ export class UInput extends UFormControlElement<string> {
    */
   private listClosedByUser = false;
 
+  /**
+   * ↓/↑ 로 고른 후보 — Enter 가 이것을 고른다. 포커스는 입력에 머물고(WAI-ARIA combobox), 후보는 선택지의 `active` 와 입력의
+   * `aria-activedescendant` 로 알린다. 종전에는 DOM 포커스를 선택지로 옮겨 ⑴입력이 blur 되며 친 글로 `change` 가 먼저 나갔고
+   * ⑵고른 뒤 입력으로 돌아오는 `focusin` 이 목록을 다시 열었다.
+   */
+  private activeOption?: UOption;
+
   /** 묶음(`u-option-group`) 안의 선택지가 바뀌어도 모은다 — 슬롯의 `slotchange` 는 직속 자식의 변화만 알린다. */
   private readonly groupObserver = new MutationObserver((records) => {
     if (records.some((r) => r.target instanceof UOptionGroup)) this.collectOptions();
@@ -179,12 +186,14 @@ export class UInput extends UFormControlElement<string> {
   connectedCallback(): void {
     super.connectedCallback();
     this.groupObserver.observe(this, { childList: true, subtree: true });
-    this.addEventListener('focusin', this.handleHostFocusIn);
+    // capture — 브라우저가 낸 이벤트는 리스너 사이에 마이크로태스크를 돌려, 섀도 안 앵커의 `focusin` 이 연 목록의 `show` 가
+    // 버블 단계의 호스트 리스너보다 먼저 판정된다. 호스트 capture 는 앵커보다 먼저 돈다.
+    this.addEventListener('focusin', this.handleHostFocusIn, true);
   }
 
   disconnectedCallback(): void {
     this.groupObserver.disconnect();
-    this.removeEventListener('focusin', this.handleHostFocusIn);
+    this.removeEventListener('focusin', this.handleHostFocusIn, true);
     this.cleanup(this.options);
     super.disconnectedCallback();
   }
@@ -436,17 +445,42 @@ export class UInput extends UFormControlElement<string> {
   private setup(options: UOption[]) {
     for (const option of options) {
       option.removeEventListener('click', this.handleOptionClick);
-      option.removeEventListener('keydown', this.handleOptionKeydown);
+      option.removeEventListener('mousedown', this.keepFocusInField);
       option.addEventListener('click', this.handleOptionClick);
-      option.addEventListener('keydown', this.handleOptionKeydown);
+      option.addEventListener('mousedown', this.keepFocusInField);
     }
   }
 
   private cleanup(options: UOption[]) {
     for (const option of options) {
       option.removeEventListener('click', this.handleOptionClick);
-      option.removeEventListener('keydown', this.handleOptionKeydown);
+      option.removeEventListener('mousedown', this.keepFocusInField);
     }
+  }
+
+  /** 선택지를 누르는 동안 포커스는 입력에 남는다 — 누름이 입력을 blur 시키면 친 글로 `change` 가 먼저 나간다. */
+  private keepFocusInField = (e: MouseEvent) => e.preventDefault();
+
+  private setActiveOption(option: UOption | undefined) {
+    if (this.activeOption === option) return;
+    if (this.activeOption) this.activeOption.active = false;
+    this.activeOption = option;
+    if (option) {
+      option.active = true;
+      option.scrollIntoView?.({ block: 'nearest' });
+    }
+    // 선택지는 이 요소의 light DOM 이고 입력은 섀도 안이다 — IDREF 는 그 경계를 못 넘지만 요소 반영은 넘는다(조상 트리 참조).
+    const input = this.inputEl as (HTMLInputElement & { ariaActiveDescendantElement?: Element | null }) | undefined;
+    if (input && 'ariaActiveDescendantElement' in input) input.ariaActiveDescendantElement = option ?? null;
+  }
+
+  /** 후보를 `step` 만큼 옮긴다(끝에서 돈다) — 후보가 없으면 ↓ 는 처음, ↑ 는 끝에서 시작한다. */
+  private moveActive(step: 1 | -1) {
+    const options = this.options.filter(o => !o.hidden && !o.disabled);
+    if (options.length === 0) return;
+    const at = this.activeOption ? options.indexOf(this.activeOption) : -1;
+    const next = at === -1 ? (step > 0 ? 0 : options.length - 1) : (at + step + options.length) % options.length;
+    this.setActiveOption(options[next]);
   }
 
   private handleSlotChange = () => this.collectOptions();
@@ -454,12 +488,21 @@ export class UInput extends UFormControlElement<string> {
   /** 밖에서 들어오면 목록은 다시 열린다(`trigger="focus"`) — 안에서의 이동(선택지 → 입력)은 아니다. */
   private handleHostFocusIn = (e: FocusEvent) => {
     const from = e.relatedTarget as Node | null;
-    if (!from || !this.contains(from)) this.listClosedByUser = false;
+    if (from && (this.contains(from) || this.shadowRoot?.contains(from))) return;
+    this.listClosedByUser = false;
+    this.committedValue = this.value ?? '';
   };
+
+  /**
+   * 마지막으로 확정된 값 — 들어올 때의 값, 그 뒤 `change` 로 알린 값. 고르기가 `change` 를 낸 뒤에도 네이티브 입력은 «사용자가
+   * 쳤다» 를 기억해 나갈 때 같은 값으로 `change` 를 한 번 더 낸다 — 확정된 값과 같으면 옮기지 않는다.
+   */
+  private committedValue = '';
 
   /** 사용자의 뜻으로 목록을 닫는다. */
   private closeList(): void {
     this.listClosedByUser = true;
+    this.setActiveOption(undefined);
     this.popoverEl?.hide();
   }
 
@@ -476,6 +519,7 @@ export class UInput extends UFormControlElement<string> {
     this.cleanup(this.options);
     this.options = collectOptions(slot.assignedElements({ flatten: true }));
     this.setup(this.options);
+    if (this.activeOption && !this.options.includes(this.activeOption)) this.setActiveOption(undefined);
     // 옵션이 도착했다고 목록을 여는 것은 **사용자가 이 입력에 있을 때**뿐이다 — 자동완성 결과가
     // 타이핑 중에 들어오는 경우. 정적 옵션(마크업에 적힌 것)으로 처음 그려질 때 열면 사용자가
     // 아무것도 하지 않았는데 목록이 페이지 위에 떠 있고, `trigger="focus"` 라 입력에 들렀다
@@ -521,6 +565,8 @@ export class UInput extends UFormControlElement<string> {
     if (!e.isTrusted && next === this.value) return;
     this.value = next;
     this.relay(e);
+    // 친 글이 바뀌면 후보는 놓는다 — 남은 후보를 Enter 가 고르면 친 글이 덮인다.
+    this.setActiveOption(undefined);
     // 목록을 닫은 뒤 다시 치면 다시 연다 — 소비자가 선택지를 `hidden` 으로 거르면 `slotchange` 가 없다.
     if (hasFocusWithin(this)) this.openList();
   }
@@ -541,6 +587,8 @@ export class UInput extends UFormControlElement<string> {
     if (!this.novalidate) {
       this.validate();
     }
+    if ((this.value ?? '') === this.committedValue) return;
+    this.committedValue = this.value ?? '';
     this.dispatchEvent(new Event('change', {
       bubbles: true,
       composed: true
@@ -548,6 +596,7 @@ export class UInput extends UFormControlElement<string> {
   }
 
   private handleInputBlur = (_: FocusEvent) => {
+    this.setActiveOption(undefined);
     if (this.type === 'number') {
       this.syncNumberFromText(this.inputEl?.value ?? '');
       // 읽을 수 있는 수는 로케일 모양으로 다시 보인다(`1.234,5` → `1234,5`). 못 읽는 글자는 그대로 둔다 — 고칠 대상이다.
@@ -563,6 +612,12 @@ export class UInput extends UFormControlElement<string> {
 
   private handleInputKeydown = (e: KeyboardEvent) => {
     if (e.key === 'Enter') {
+      // 후보가 있으면 Enter 는 그것을 고른다 — 검색도 제출도 아니다(네이티브 자동완성과 같다).
+      if (this.activeOption && this.popoverEl?.open && !isImeComposing(e) && !this.composing) {
+        e.preventDefault();
+        this.pick(this.activeOption);
+        return;
+      }
       if (this.type === 'search' && !isImeComposing(e) && !this.composing && !e.shiftKey && !e.ctrlKey && !e.altKey && !e.metaKey) {
         this.fireSearch();
       }
@@ -589,11 +644,13 @@ export class UInput extends UFormControlElement<string> {
     if (this.options.length === 0) return;
 
     switch (e.key) {
-      case 'ArrowDown': {
+      case 'ArrowDown':
+      case 'ArrowUp': {
         e.preventDefault();
+        const wasOpen = !!this.popoverEl?.open;
         this.openList();
-        const first = this.options.find(o => !o.hidden && !o.disabled);
-        first?.focus();
+        // 닫힌 목록을 여는 ↓ 는 첫 후보까지 간다(APG 의 «열고 첫 항목») — ↑ 는 끝에서.
+        if (wasOpen || !this.activeOption) this.moveActive(e.key === 'ArrowDown' ? 1 : -1);
         break;
       }
       case 'Escape': {
@@ -664,6 +721,7 @@ export class UInput extends UFormControlElement<string> {
       bubbles: true,
       composed: true
     }));
+    this.committedValue = this.value ?? '';
     this.dispatchEvent(new Event('change', {
       bubbles: true,
       composed: true
@@ -717,13 +775,18 @@ export class UInput extends UFormControlElement<string> {
     this.value = String(next);
     this.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true }));
     if (!this.novalidate) this.validate();
+    this.committedValue = this.value ?? '';
     this.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
   }
 
   private handleOptionClick = (e: PointerEvent) => {
     const option = e.currentTarget as UOption;
     if (option.disabled) return;
+    this.pick(option);
+  };
 
+  /** 선택지를 고른다 — 값을 바꾸고 목록을 닫는다. 값이 바뀌었으면 타이핑과 같은 두 신호를 낸다. */
+  private pick(option: UOption) {
     const next = option.value || option.getText();
     this.closeList();
     this.focus();
@@ -732,43 +795,9 @@ export class UInput extends UFormControlElement<string> {
     // 고른 것도 값을 바꾸는 입력이다 — 타이핑 · 지우기 · 증감과 같은 두 신호를 낸다(`input` → `change`).
     this.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true }));
     if (!this.novalidate) this.validate();
+    this.committedValue = next;
     this.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
-  };
-
-  private handleOptionKeydown = (e: KeyboardEvent) => {
-    const options = this.options.filter(o => !o.hidden && !o.disabled);
-    if (options.length === 0) return;
-    const currentOption = e.currentTarget as UOption;
-    const currentIndex = options.indexOf(currentOption);
-    if (currentIndex === -1) return;
-
-    switch (e.key) {
-      case 'ArrowDown': {
-        e.preventDefault();
-        const nextIndex = currentIndex < options.length - 1 ? currentIndex + 1 : 0;
-        options[nextIndex].focus();
-        break;
-      }
-      case 'ArrowUp': {
-        e.preventDefault();
-        const prevIndex = currentIndex > 0 ? currentIndex - 1 : options.length - 1;
-        options[prevIndex].focus();
-        break;
-      }
-      case 'Enter':
-      case ' ': {
-        e.preventDefault();
-        currentOption.click();
-        break;
-      }
-      case 'Escape': {
-        e.preventDefault();
-        this.closeList();
-        this.focus();
-        break;
-      }
-    }
-  };
+  }
 
   /** 옵션이 없으면 열지 않는다. ⚠닫힘은 막지 않는다 — 종전에는 같은 조건으로 `hide` 도 취소해,
    *  열린 채 옵션이 모두 사라지면 **빈 팝오버가 닫히지 못하고** 페이지 위에 남았다. */

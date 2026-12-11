@@ -16,7 +16,10 @@
   old value. It now fires both, like typing does. The options were Tab stops: `Tab` from the field with the list open
   went to the first option instead of the next field. They are now reached with the arrow keys only, and `Tab` leaves
   the field and closes the list. `Enter` in the field (no option picked) now closes the list as well as submitting, and
-  a list closed by a pick, `Enter` or `Escape` reopens on the next keystroke.
+  a list closed by a pick, `Enter` or `Escape` reopens on the next keystroke. The focus now stays in the field while the
+  arrow keys highlight an option (`aria-activedescendant`, as in `u-select`): moving into the list no longer blurs the
+  field, which had sent a `change` with the half-typed text before the pick, and leaving after a pick sends no second
+  `change`.
 
 ## [3.12.0] - 2026-12-10
 

@@ -96,20 +96,22 @@ the library does not infer one from field meaning.
 
 ## Combobox keyboard
 
-With `u-option` children the field is a combobox (WAI-ARIA pattern). The focus stays in the field
-until the user moves into the list:
+With `u-option` children the field is a combobox (WAI-ARIA pattern). The focus stays in the field:
+the arrow keys move a highlighted option (`active`, announced through the field's
+`aria-activedescendant`), and clicking an option does not take the focus either.
 
-| Key | In the field | On an option |
-|-----|--------------|--------------|
-| `ArrowDown` | Opens the list and moves to the first option | Next option (wraps) |
-| `ArrowUp` | — | Previous option (wraps) |
-| `Enter` | Keeps the typed text, closes the list (and submits the form — below) | Picks it, closes the list, back to the field |
-| `Escape` | Closes the list | Closes the list, back to the field |
-| `Tab` | Next field; the list closes | Next field; the list closes |
+| Key | List closed | List open |
+|-----|-------------|-----------|
+| `ArrowDown` / `ArrowUp` | Opens the list on the first / last option | Next / previous option (wraps) |
+| `Enter` | Submits the form (below) | Picks the highlighted option — no submit; with none highlighted, keeps the typed text, closes the list and submits |
+| `Escape` | Left to the page | Closes the list |
+| `Tab` | Next field | Next field; the list closes |
 
-Options are not Tab stops. A list closed by a pick, `Enter` or `Escape` stays closed until the user
-types again, presses `ArrowDown`, or comes back to the field from elsewhere — so a list that filters
-its options as the user types reopens on the next keystroke.
+Options are not Tab stops. Typing drops the highlight. A list closed by a pick, `Enter` or
+`Escape` stays closed until the user types again, presses an arrow key, or comes back to the field
+from elsewhere — so a list that filters its options as the user types reopens on the next
+keystroke. A pick that changes the value fires `input` then `change`; leaving the field afterwards
+does not fire `change` again.
 
 ## Form submission
 

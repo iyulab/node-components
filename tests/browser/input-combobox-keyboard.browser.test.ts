@@ -78,12 +78,21 @@ describe('u-input combobox — keyboard and events', () => {
     expect(popover(host).open).toBe(false);
   });
 
-  it('Tab from an option reached by the arrows goes to the next field, not the next option', async () => {
-    const { host, next } = await mount();
+  it('the arrows move the highlighted option while the focus stays in the field; Tab still leaves', async () => {
+    const { host, next, events } = await mount();
     await tabIntoField(host);
     await userEvent.keyboard('{ArrowDown}');
     await settle();
-    expect(document.activeElement?.getAttribute('value'), 'the arrow moves into the list').toBe('kim');
+    const active = () => [...host.querySelectorAll('u-option[active]')].map((o) => o.getAttribute('value'));
+    expect(active(), 'the arrow highlights the first option').toEqual(['kim']);
+    expect(host.shadowRoot!.activeElement?.localName, 'the focus stays in the field').toBe('input');
+    await userEvent.keyboard('{ArrowDown}');
+    await settle();
+    expect(active()).toEqual(['lee']);
+    await userEvent.keyboard('{ArrowDown}');
+    await settle();
+    expect(active(), 'wraps').toEqual(['kim']);
+    expect(events, 'moving the highlight changes nothing').toEqual([]);
     await userEvent.tab();
     await afterLeaving();
     expect(document.activeElement).toBe(next);
@@ -107,6 +116,34 @@ describe('u-input combobox — keyboard and events', () => {
     await userEvent.keyboard('{Escape}');
     await settle();
     expect(popover(host).open).toBe(false);
+  });
+
+  it('typing, then picking, then leaving the field sends change once', async () => {
+    const { host, next, events } = await mount();
+    await tabIntoField(host);
+    await userEvent.keyboard('Le');
+    await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}');
+    await settle();
+    await userEvent.tab();
+    await afterLeaving();
+    expect(document.activeElement).toBe(next);
+    expect(host.value).toBe('lee');
+    expect(events.filter((e) => e.startsWith('change')), 'the pick commits; leaving adds no second change').toEqual(['change:lee']);
+  });
+
+  it('a list closed by a pick opens again when the user comes back to the field', async () => {
+    const { host, next } = await mount();
+    await tabIntoField(host);
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    await settle();
+    expect(popover(host).open).toBe(false);
+    await userEvent.tab();
+    await afterLeaving();
+    expect(document.activeElement).toBe(next);
+    await userEvent.tab({ shift: true });
+    await settle();
+    expect(host.shadowRoot!.activeElement?.localName).toBe('input');
+    expect(popover(host).open).toBe(true);
   });
 
   it('typing after Enter opens the list again', async () => {
