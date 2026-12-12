@@ -15,7 +15,7 @@ import { dateTextPattern, formatDateText, formatDateTimeText, parseDate, parseDa
 import { UCalendar } from "../calendar/UCalendar.js";
 import { DateTextController } from "../calendar/date-text-controller.js";
 import { isDayUnavailable, parseISODate, toISODate, type DateDisabledFn } from "../calendar/dates.js";
-import { normalizeTime, sameDateTime, splitDateTime, toDateTimeOffset } from "../calendar/datetime.js";
+import { normalizeTime, splitDateTime, toDateTimeOffset } from "../calendar/datetime.js";
 import { UPopover } from "../popover/UPopover.js";
 import { styles as pickerStyles } from "../calendar/picker.styles.js";
 import { styles } from "./UDatePicker.styles.js";
@@ -89,7 +89,10 @@ export type { DateDisabledFn } from "../calendar/dates.js";
  *   narrow box, the field overflows its host instead of folding the text to nothing.
  * @cssprop --date-picker-popover-width - width of the calendar popover (default: 296px, independent of trigger width — a fixed-width calendar reads more naturally)
  *
- * @event change - fires when the user clicks a date cell, confirms via keyboard, changes the
+ * @event input - fires on each keystroke in the text box, after `value` has followed the typed text (empty while the
+ *   text is not a date). Comes from the text box itself, so it carries no detail.
+ * @event change - fires when the user clicks a date cell, confirms via keyboard, commits typed
+ *   text (Enter or leaving the field — `value` itself follows the typing), changes the
  *   time input (datetime mode, once a date is set), or clicks the clear button — with `confirm`,
  *   calendar picks fire it only when Apply commits a different value. Programmatic
  *   value assignment does not fire it (same contract as native form controls).
@@ -168,6 +171,8 @@ export class UDatePicker extends UFormControlElement<string> {
   @state() private pendingTime: string = '00:00';
   /** With `confirm`, the choice made in the open calendar that Apply would commit. */
   @state() private staged?: string;
+  /** The working value when the current typing began (see `timeSource`). */
+  private typedFrom?: string;
   /** The typed-date text box — what is being typed, committing it, opening the calendar. */
   private readonly textEntry = new DateTextController(this, {
     toValue: (text) => {
@@ -180,6 +185,8 @@ export class UDatePicker extends UFormControlElement<string> {
     dayOf: (text) => this.parseTyped(text)?.date ?? null,
     shown: () => this.shownText(),
     onChange: () => this.emitChange(),
+    onTyped: () => this.setValidity(),
+    typingStarted: () => { this.typedFrom = this.working; },
     onBadText: () => { if (!this.novalidate) this.validate(); },
     popover: () => this.popoverEl,
     calendar: () => this.calendarEl,
@@ -218,6 +225,12 @@ export class UDatePicker extends UFormControlElement<string> {
       // that resolves is a no-op because it is still `visibility: hidden`.
       this.textEntry.calendarOpened(this.value ? toISODate(splitValue(this.value).date) : new Date());
     }
+  }
+
+  /** Where the time of day comes from: the working value — or, while typing has emptied it (text that is
+   *  not a date yet), the value the typing started from, so a day typed key by key keeps its time. */
+  private get timeSource(): string | undefined {
+    return this.working ?? (this.textEntry.draft !== null ? this.typedFrom : undefined);
   }
 
   /** What the open calendar shows and edits: the staged choice with `confirm`, otherwise the value. */
@@ -334,7 +347,8 @@ export class UDatePicker extends UFormControlElement<string> {
 
   private renderTimeRow() {
     if (this.mode !== 'datetime') return '';
-    const time = this.working ? splitValue(this.working).time : this.pendingTime;
+    const source = this.timeSource;
+    const time = source ? splitValue(source).time : this.pendingTime;
     return html`
       <div class="calendar-time" part="calendar-time">
         <input type="time" class="time-input" part="time-input"
@@ -376,17 +390,15 @@ export class UDatePicker extends UFormControlElement<string> {
    *  alone doesn't clobber a time the user already picked. */
   private selectDay(date: Date, timeOverride?: string): void {
     if (this.unavailable(date)) return;
-    const time = timeOverride ?? (this.working ? splitValue(this.working).time : this.pendingTime);
+    const source = this.timeSource;
+    const time = timeOverride ?? (source ? splitValue(source).time : this.pendingTime);
     const iso = buildValue(date, this.mode, time);
     if (this.mode === 'datetime') this.pendingTime = time;
     if (this.confirm) {
       this.staged = iso;
       return;
     }
-    const changed = !sameDateTime(iso, this.value);
-    this.textEntry.clear();
-    if (changed) this.value = iso;
-    if (changed) this.emitChange();
+    if (this.textEntry.settle(iso)) this.emitChange();
     this.popoverEl?.hide();
     (this.textInputEl ?? this.containerEl)?.focus();
   }
@@ -404,10 +416,7 @@ export class UDatePicker extends UFormControlElement<string> {
     }
     if (!this.value) return;
     const iso = buildValue(splitValue(this.value).date, this.mode, time);
-    const changed = !sameDateTime(iso, this.value);
-    this.textEntry.clear();
-    if (changed) this.value = iso;
-    if (changed) this.emitChange();
+    if (this.textEntry.settle(iso)) this.emitChange();
   };
 
   private handleDaySelect = (e: CustomEvent<{ date: string }>) => {
@@ -425,7 +434,8 @@ export class UDatePicker extends UFormControlElement<string> {
       const date = parseDate(text, { format: this.format });
       return date ? { date, time: this.pendingTime } : null;
     }
-    const keep = this.value ? splitValue(this.value).time : this.pendingTime;
+    const source = this.timeSource;
+    const keep = source ? splitValue(source).time : this.pendingTime;
     const dt = parseDateTime(text, { format: this.format, defaultTime: keep, seconds: this.seconds });
     return dt ? { date: dt.slice(0, 10), time: dt.slice(11) } : null;
   }
@@ -483,10 +493,7 @@ export class UDatePicker extends UFormControlElement<string> {
   /** `confirm` 모드의 «적용» — 달력에서 고른 것을 값으로 확정한다(비운 채면 값을 비운다). */
   private handleApplyClick = () => {
     const next = this.staged;
-    const changed = !sameDateTime(next, this.value);
-    this.textEntry.clear();
-    if (changed) this.value = next;
-    if (changed) this.emitChange();
+    if (this.textEntry.settle(next)) this.emitChange();
     this.popoverEl?.hide();
     (this.textInputEl ?? this.containerEl)?.focus();
   };
@@ -498,10 +505,7 @@ export class UDatePicker extends UFormControlElement<string> {
   };
 
   private resetValue(): void {
-    const hadValue = !!this.value;
-    this.textEntry.clear();
-    this.value = undefined;
-    if (hadValue) this.emitChange();
+    if (this.textEntry.settle(undefined)) this.emitChange();
   }
 
   /** suffix `u-icon`은 순수 표시 요소(버튼 아님)라 네이티브 키보드 활성화가 없다 —
@@ -522,7 +526,7 @@ export class UDatePicker extends UFormControlElement<string> {
     let flags: ValidityStateFlags = {};
     let message = '';
 
-    if (this.textEntry.badText) {
+    if (this.textEntry.unreadable) {
       flags = { badInput: true };
       message = Locale.getValue('badInput');
     } else if (this.required && !this.value) {

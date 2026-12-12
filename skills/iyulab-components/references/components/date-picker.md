@@ -19,7 +19,10 @@ Form-associated.
 > The calendar week starts on the locale's first day of the week (Monday in `de` `fr` `ru`, Saturday in `fa` `ar-EG`, Sunday in `en` `ko` `ja`); a browser that reports no week information gets Sunday.
 
 **Typing a date (`mode="date"`).** The field is a text box. Type `2026-10-02`, `2026/10/2`,
-`20261002`, or just `10-02` (this year), then press Enter or leave the field. The text shows as
+`20261002`, or just `10-02` (this year), then press Enter or leave the field. The value follows the typing, as in a native input: readable text is the value at once
+(a button that takes no focus, `new FormData(form)` and a form submission all see it), text that
+is not (yet) a date empties it and reports `badInput`, and `change` waits for Enter, leaving the
+field or a calendar pick. The text shows as
 `YYYY-MM-DD` in every browser language; `format="locale"` shows and reads the locale's numeric
 order instead (`10/02/2026` in `en-US`, `02.10.2026` in `de` — ISO is still read). Clicking the
 field opens the calendar and keeps the caret in the text box; ArrowDown (or Alt+ArrowDown) moves
@@ -107,7 +110,8 @@ starts from the value. Typing in the text box still commits on Enter or leaving 
 
 | Event | Description |
 |-------|-------------|
-| `change` | Fires when the user clicks a date cell, confirms via keyboard, commits typed text (Enter or leaving the field, when the value changes), changes the time input (`mode="datetime"`, once a date is set), or clicks the clear button — with `confirm`, calendar picks fire it only when Apply commits a different value. Programmatic value assignment does not fire it. |
+| `input` | Fires on each keystroke in the text box, after `value` has followed the typed text (empty while the text is not a date). For state that should follow the field as it is typed; `change` is the commit. |
+| `change` | Fires when the user clicks a date cell, confirms via keyboard, commits typed text (Enter or leaving the field, when the value differs from the one the typing started from — the value itself already follows the typing), changes the time input (`mode="datetime"`, once a date is set), or clicks the clear button — with `confirm`, calendar picks fire it only when Apply commits a different value. Programmatic value assignment does not fire it. |
 
 ## Methods
 

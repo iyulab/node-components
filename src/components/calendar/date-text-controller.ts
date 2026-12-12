@@ -13,6 +13,11 @@ export interface DateTextControllerOptions {
   shown(): string;
   /** Called after a commit that changed the value — the picker validates and fires `change`. */
   onChange(): void;
+  /** Called after each keystroke has moved the value — the picker recomputes its validity, so a
+   *  form check or submission in the middle of typing judges the typed text. */
+  onTyped(): void;
+  /** Called when a new typing begins (the first keystroke after a commit or a pick), before the value moves. */
+  typingStarted(): void;
   /** Called when unreadable text is committed without a value change — the picker re-validates. */
   onBadText(): void;
   popover(): UPopover | undefined;
@@ -30,12 +35,22 @@ type Host = ReactiveControllerHost & HTMLElement & { value?: string };
  * (`draft`), whether the last commit was unreadable (`badText`), committing on Enter and blur,
  * opening the calendar on a click (caret stays in the box) or ArrowDown (focus moves into the grid),
  * and following the typing in an open calendar.
+ *
+ * The value follows the typing (the native text and date inputs' contract): each keystroke that
+ * leaves readable text moves `value`, and text that is not (yet) a date empties it and reports
+ * `badInput`. `change` waits for the commit — Enter, leaving the field, a calendar pick — and
+ * compares with the value the typing started from. So whatever reads the value without moving focus
+ * (a button that takes no focus, `new FormData(form)`, a form submission) sees what is in the box.
  */
 export class DateTextController implements ReactiveController {
   /** What the person is typing, until it is committed; `null` shows the value. */
   draft: string | null = null;
-  /** The committed text was not readable — the value is empty and validity reports `badInput`. */
+  /** The committed text was not readable — the field shows it as invalid (`aria-invalid`). */
   badText = false;
+  /** The text in the box is not a date — validity reports `badInput` (while typing, too). */
+  unreadable = false;
+  /** The value when the typing began: `change` fires when a commit leaves a different one. */
+  private committed: string | undefined;
   private focusGridOnOpen = false;
 
   constructor(private readonly host: Host, private readonly options: DateTextControllerOptions) {
@@ -53,7 +68,18 @@ export class DateTextController implements ReactiveController {
   clear(): void {
     this.draft = null;
     this.badText = false;
+    this.unreadable = false;
     this.host.requestUpdate();
+  }
+
+  /** Sets `next` as the value by another way than the text (a calendar pick, Apply, the clear
+   *  button), dropping what was typed. Returns whether it differs from the value the typing started
+   *  from — the caller fires `change` then, even when the typing already moved the value there. */
+  settle(next: string | undefined): boolean {
+    const before = this.draft !== null ? this.committed : this.host.value;
+    this.clear();
+    if (!sameDateTime(next, this.host.value)) this.host.value = next;
+    return !sameDateTime(next, before);
   }
 
   /** Called when the calendar has opened: show the typed (or current) month and, if the opening
@@ -79,8 +105,17 @@ export class DateTextController implements ReactiveController {
   }
 
   handleInput = (e: Event): void => {
+    if (this.draft === null) {
+      this.committed = this.host.value;
+      this.options.typingStarted();
+    }
     this.draft = (e.target as HTMLInputElement).value;
+    const next = this.options.toValue(this.draft);
+    this.unreadable = next === null;
+    const value = next ?? undefined;
+    if (!sameDateTime(value, this.host.value)) this.host.value = value;
     this.host.requestUpdate();
+    this.options.onTyped();
     const day = this.options.dayOf(this.draft);
     if (day && this.options.popover()?.open) this.options.calendar()?.showDate(day);
   };
@@ -136,9 +171,12 @@ export class DateTextController implements ReactiveController {
     const text = this.draft;
     const next = this.options.toValue(text);
     this.badText = next === null;
+    this.unreadable = this.badText;
     const value = next ?? undefined;
-    const changed = !sameDateTime(value, this.host.value);
-    if (changed) this.host.value = value;
+    if (!sameDateTime(value, this.host.value)) this.host.value = value;
+    const changed = !sameDateTime(value, this.committed);
+    // Unreadable text stays to be fixed; what it committed (no value) is the new starting point.
+    this.committed = value;
     this.draft = this.badText ? text : null;
     this.host.requestUpdate();
     if (changed) this.options.onChange();

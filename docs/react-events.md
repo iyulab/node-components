@@ -21,7 +21,7 @@ import { UDialog } from '@iyulab/components/react';
 
 `detail` 열이 `unknown` 이면: 표준 DOM 이벤트 이름(`change`·`input`·`copy` …)은 그 DOM 타입(`HTMLElementEventMap[이름]` — `Event`·`ClipboardEvent` 등, `detail` 없음), 그 밖의 이름은 `CustomEvent`(detail 타입 미지정)로 노출된다.
 
-**컴포넌트 35개 · 이벤트 57개**
+**컴포넌트 35개 · 이벤트 59개**
 
 ## `<u-alert>`
 
@@ -73,13 +73,15 @@ import { UDialog } from '@iyulab/components/react';
 
 | React prop | 이벤트 | detail | 설명 |
 |---|---|---|---|
-| `onChange` | `change` | `unknown` | fires when the user clicks a date cell, confirms via keyboard, changes the time input (datetime mode, once a date is set), or clicks the clear button — with `confirm`, calendar picks fire it only when Apply commits a different value. Programmatic value assignment does not fire it (same contract as native form controls). |
+| `onInput` | `input` | `unknown` | fires on each keystroke in the text box, after `value` has followed the typed text (empty while the text is not a date). Comes from the text box itself, so it carries no detail. |
+| `onChange` | `change` | `unknown` | fires when the user clicks a date cell, confirms via keyboard, commits typed text (Enter or leaving the field — `value` itself follows the typing), changes the time input (datetime mode, once a date is set), or clicks the clear button — with `confirm`, calendar picks fire it only when Apply commits a different value. Programmatic value assignment does not fire it (same contract as native form controls). |
 
 ## `<u-date-range-picker>`
 
 | React prop | 이벤트 | detail | 설명 |
 |---|---|---|---|
-| `onChange` | `change` | `unknown` | fires when the user completes a range or clears it (with `confirm`, when Apply commits a different value). Programmatic value assignment does not fire it (same contract as native form controls). |
+| `onInput` | `input` | `unknown` | fires on each keystroke in the text box, after `value` has followed the typed text (empty while the text is not a range). Comes from the text box itself, so it carries no detail. |
+| `onChange` | `change` | `unknown` | fires when the user completes a range, commits typed text (Enter or leaving the field — `value` itself follows the typing) or clears it (with `confirm`, when Apply commits a different value). Programmatic value assignment does not fire it (same contract as native form controls). |
 
 ## `<u-dialog>`
 

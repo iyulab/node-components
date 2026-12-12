@@ -27,7 +27,10 @@ code is put in order (no `change`).
 **Typing a range.** The field is a text box: type `2026-10-01 ~ 2026-10-31` (also `–`, ` - `, the ISO
 interval `2026-10-01/2026-10-31`, a short second day such as `10-31` — the first day's year, or the
 next year when it would fall before the first day — or one day for a one-day range) and press Enter
-or leave the field. It shows `YYYY-MM-DD – YYYY-MM-DD` in every browser language; `format="locale"`
+or leave the field. The value follows the typing, as in a native input: readable text is the value at once
+(a button that takes no focus, `new FormData(form)` and a form submission all see it), text that
+is not (yet) a range empties it and reports `badInput`, and `change` waits for Enter, leaving the
+field or a calendar pick. It shows `YYYY-MM-DD – YYYY-MM-DD` in every browser language; `format="locale"`
 uses the locale's numeric order for each day. Clicking the field opens the calendar and keeps the
 caret in the text box; ArrowDown (or Alt+ArrowDown) moves into the calendar. Text that is not a range
 clears the value and reports `badInput` (the text stays to be fixed). The reader and writer are
@@ -168,7 +171,8 @@ Validation: `required` with no value → `valueMissing`; a value that is not two
 
 | Event | Description |
 |-------|-------------|
-| `change` | Fires when the user completes a range or clears it (with `confirm`, when Apply commits a different value). Programmatic value assignment does not fire it. |
+| `input` | Fires on each keystroke in the text box, after `value` has followed the typed text (empty while the text is not a range). For state that should follow the field as it is typed; `change` is the commit. |
+| `change` | Fires when the user completes a range, commits typed text (Enter or leaving the field, when the value differs from the one the typing started from) or clears it (with `confirm`, when Apply commits a different value). Programmatic value assignment does not fire it. |
 
 ## Methods
 

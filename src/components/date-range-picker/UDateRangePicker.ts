@@ -116,7 +116,10 @@ const dayPart = (half: string) => splitDateTime(half).day;
  * @cssprop --date-range-picker-min-text - minimum width of the text area (default: 4ch). When the suffix buttons (clear · calendar) share a
  *   narrow box, the field overflows its host instead of folding the text to nothing.
  *
- * @event change - fires when the user completes a range or clears it (with `confirm`, when Apply
+ * @event input - fires on each keystroke in the text box, after `value` has followed the typed text (empty while the
+ *   text is not a range). Comes from the text box itself, so it carries no detail.
+ * @event change - fires when the user completes a range, commits typed text (Enter or leaving the
+ *   field — `value` itself follows the typing) or clears it (with `confirm`, when Apply
  *   commits a different value). Programmatic value
  *   assignment does not fire it (same contract as native form controls).
  */
@@ -229,6 +232,8 @@ export class UDateRangePicker extends UFormControlElement<string> {
   @state() private open: boolean = false;
   /** With `confirm`, the range chosen in the open calendar that Apply would commit. */
   @state() private staged?: string;
+  /** The working value when the current typing began (see `timeSource`). */
+  private typedFrom?: string;
   /** `mode="datetime"`: the times the next range takes while there is none yet — once a range
    *  exists, the time inputs read and write its halves instead. */
   @state() private pendingTimes?: { start: string; end: string };
@@ -261,6 +266,8 @@ export class UDateRangePicker extends UFormControlElement<string> {
         : formatDateRangeText(range.start, range.end, this.format);
     },
     onChange: () => this.emitChange(),
+    onTyped: () => this.setValidity(),
+    typingStarted: () => { this.typedFrom = this.working; },
     onBadText: () => { if (!this.novalidate) this.validate(); },
     popover: () => this.popoverEl,
     calendar: () => this.calendarEl,
@@ -283,13 +290,19 @@ export class UDateRangePicker extends UFormControlElement<string> {
   }
 
   /** What the open calendar shows and edits: the staged range with `confirm`, otherwise the value. */
+  /** Where the time of day comes from: the working value — or, while typing has emptied it (text that is
+   *  not a date yet), the value the typing started from, so days typed key by key keep their times. */
+  private get timeSource(): string | undefined {
+    return this.working ?? (this.textEntry.draft !== null ? this.typedFrom : undefined);
+  }
+
   private get working(): string | undefined {
     return this.confirm && this.open ? this.staged : this.value;
   }
 
   /** The times the working range has — or, without one, the ones the next range takes. */
   private workingTimes(): { start: string; end: string } {
-    const range = parseInterval(this.working, this.mode);
+    const range = parseInterval(this.timeSource, this.mode);
     if (this.mode !== 'datetime' || !range) return this.pendingTimes ?? this.wholeDay;
     return { start: splitDateTime(range.start, true).time, end: splitDateTime(range.end, true).time };
   }
@@ -488,10 +501,7 @@ export class UDateRangePicker extends UFormControlElement<string> {
       this.staged = next;
       return;
     }
-    const changed = !sameDateTime(next, this.value);
-    this.textEntry.clear();
-    if (changed) this.value = next;
-    if (changed) this.emitChange();
+    if (this.textEntry.settle(next)) this.emitChange();
   }
 
   private renderPresets(presets: ResolvedPreset[]) {
@@ -539,10 +549,7 @@ export class UDateRangePicker extends UFormControlElement<string> {
   /** Commits `next` as the value (firing `change` when it differs), closes the calendar and
    *  returns focus to the text box. */
   private commitValue(next: string | undefined): void {
-    const changed = !sameDateTime(next, this.value);
-    this.textEntry.clear();
-    if (changed) this.value = next;
-    if (changed) this.emitChange();
+    if (this.textEntry.settle(next)) this.emitChange();
     this.popoverEl?.hide();
     this.textInputEl?.focus();
   }
@@ -597,10 +604,7 @@ export class UDateRangePicker extends UFormControlElement<string> {
   };
 
   private resetValue(): void {
-    const hadValue = !!this.value;
-    this.textEntry.clear();
-    this.value = undefined;
-    if (hadValue) this.emitChange();
+    if (this.textEntry.settle(undefined)) this.emitChange();
   }
 
   /** The clear icon is a display element — relay Enter/Space to its click handler
@@ -622,7 +626,7 @@ export class UDateRangePicker extends UFormControlElement<string> {
     const parsed = parseInterval(this.value, this.mode);
     const range = parsed && { start: dayPart(parsed.start), end: dayPart(parsed.end) };
 
-    if (this.textEntry.badText) {
+    if (this.textEntry.unreadable) {
       flags = { badInput: true };
       message = Locale.getValue('badInput');
     } else if (this.required && !this.value) {

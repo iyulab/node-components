@@ -1,5 +1,18 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- **`u-date-picker` · `u-date-range-picker` — the value follows the typed text.** The value used to move only when the
+  typed text was committed (Enter or leaving the field). A press that does not move focus — Safari's `<button>`, a
+  programmatic `click()` — then read the old value, and `new FormData(form)` and a form submission carried it. Now, as in a
+  native input, readable text is the value at once (and the form's value and validity with it); text that is not (yet)
+  a date empties the value and reports `badInput`, while the field is marked invalid only once the text is committed.
+  `change` still fires on the commit, comparing with the value the typing started from. Code that set `value` back from
+  its own state on every render while the person types should update that state on `input` too.
+  `input` is now a documented event of both elements, so the React wrappers take `onInput`.
+
 ## [3.13.0] - 2026-12-11
 
 ### Added
