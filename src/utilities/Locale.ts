@@ -66,6 +66,7 @@ export type LocaleMessageKey =
   | 'close'
   | 'copy'
   | 'copied'
+  | 'copyFailed'
   | 'chooseFile'
   | 'noFileChosen'
   | 'filesSelected'

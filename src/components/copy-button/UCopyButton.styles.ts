@@ -14,12 +14,28 @@ export const styles = css`
     padding: 0.2em;
   }
 
-  :host([copied]) u-icon-button {
+  /* 결과는 아이콘 · 글과 함께 바탕 위 글자색으로 강조한다. solid 는 면이 색이라 그 위에 역할 글자를 얹으면 읽히지 않는다 —
+     아이콘과 글이 말하고 글자색은 면의 짝을 그대로 쓴다. */
+  :host([copied]:not([appearance="solid"])) :is(u-icon-button, u-button) {
     color: var(--u-success-color-strong, #1B5E20);
   }
+  :host([failed]:not([appearance="solid"])) :is(u-icon-button, u-button) {
+    color: var(--u-danger-color-strong, #C62828);
+  }
 
-  /* 라벨 형태(아이콘+텍스트): 복사 완료 시 아이콘/텍스트를 성공색으로 강조 */
-  :host([copied]) u-button {
-    color: var(--u-success-color-strong, #1B5E20);
+  /* 보이지 않는 상태 영역 — 호스트 밖으로 자리를 차지하지 않게 호스트를 기준으로 둔다. */
+  :host {
+    position: relative;
+  }
+  .status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
   }
 `;

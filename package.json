@@ -119,6 +119,7 @@
     "./utilities/enumerated": "./src/utilities/enumerated.js",
     "./utilities/file-size": "./src/utilities/fileSize.js",
     "./utilities/format": "./src/utilities/format.js",
+    "./utilities/icon-cdn": "./src/utilities/icon-cdn.js",
     "./utilities/icons": "./src/utilities/icons.js",
     "./utilities/keyboard": "./src/utilities/keyboard.js",
     "./utilities/listen-in-shadow": "./src/utilities/listenInShadow.js",

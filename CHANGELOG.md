@@ -1,5 +1,29 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **`<u-copy-button>` says when the copy failed.** On a page without a secure context, or when the clipboard is refused,
+  the button did nothing anyone could see. It now shows a `failed` state — an alert icon in the danger colour, "Copy
+  failed" as its name, label or tooltip — for at least three seconds, and pressing it again retries. New locale key:
+  `copyFailed`.
+- **`<u-copy-button>` reports the result.** `copied` (`detail: { text }`) fires once the text is on the clipboard and
+  `clipboard-error` (`detail: { action: 'copy', error }`) when it could not be written; `copy` still fires before the write.
+- **`@iyulab/components/utilities/icon-cdn`** — `registerCdnIconLibraries()` without importing every element through the
+  package entry.
+
+### Changed
+
+- **`<u-copy-button label="…">` reads "Copied" for a moment after a copy**, as its icon-only form already did, and keeps
+  its width while it does. Both forms announce the result to a screen reader.
+
+### Fixed
+
+- **`<u-copy-button>` with a `delay` of 0 or less stays in the copied state**, as documented; it never entered it.
+- **A `solid` `<u-copy-button>` is readable while it shows the result.** Its text took the success colour on the solid
+  face; it now keeps the face's own text colour, and the icon and the word say the result.
+
 ## [4.0.0] - 2026-12-16
 
 ### Changed — breaking

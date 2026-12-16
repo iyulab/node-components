@@ -42,6 +42,7 @@
   "close": "閉じる",
   "copy": "コピー",
   "copied": "コピーしました",
+  "copyFailed": "コピーできませんでした",
   "chooseFile": "ファイルを選択",
   "noFileChosen": "ファイルが選択されていません",
   "filesSelected": "{count}個のファイルを選択しました",

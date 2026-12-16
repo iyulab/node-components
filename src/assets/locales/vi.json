@@ -42,6 +42,7 @@
   "close": "Đóng",
   "copy": "Sao chép",
   "copied": "Đã sao chép",
+  "copyFailed": "Không sao chép được",
   "chooseFile": "Chọn tệp",
   "noFileChosen": "Chưa chọn tệp nào",
   "filesSelected": "Đã chọn {count} tệp",

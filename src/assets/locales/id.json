@@ -42,6 +42,7 @@
   "close": "Tutup",
   "copy": "Salin",
   "copied": "Disalin",
+  "copyFailed": "Gagal menyalin",
   "chooseFile": "Pilih berkas",
   "noFileChosen": "Tidak ada berkas dipilih",
   "filesSelected": "{count} berkas dipilih",

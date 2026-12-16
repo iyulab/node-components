@@ -42,6 +42,7 @@
   "close": "Cerrar",
   "copy": "Copiar",
   "copied": "Copiado",
+  "copyFailed": "No se pudo copiar",
   "chooseFile": "Elegir archivo",
   "noFileChosen": "Ningún archivo elegido",
   "filesSelected": "{count} archivos seleccionados",

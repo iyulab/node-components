@@ -42,6 +42,7 @@
   "close": "닫기",
   "copy": "복사",
   "copied": "복사됨",
+  "copyFailed": "복사하지 못함",
   "chooseFile": "파일 선택",
   "noFileChosen": "선택된 파일 없음",
   "filesSelected": "{count}개 파일 선택됨",

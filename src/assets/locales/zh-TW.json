@@ -42,6 +42,7 @@
   "close": "關閉",
   "copy": "複製",
   "copied": "已複製",
+  "copyFailed": "複製失敗",
   "chooseFile": "選擇檔案",
   "noFileChosen": "未選擇檔案",
   "filesSelected": "已選擇{count}個檔案",

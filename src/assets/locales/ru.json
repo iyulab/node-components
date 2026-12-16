@@ -42,6 +42,7 @@
   "close": "Закрыть",
   "copy": "Копировать",
   "copied": "Скопировано",
+  "copyFailed": "Не удалось скопировать",
   "chooseFile": "Выбрать файл",
   "noFileChosen": "Файл не выбран",
   "filesSelected": "Выбрано файлов: {count}",

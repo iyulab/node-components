@@ -6,7 +6,8 @@ import '@iyulab/components/copy-button';
 
 **Tag:** `u-copy-button`
 
-Copies text to the clipboard and shows a transient confirmation by swapping its icon.
+Copies text to the clipboard and shows the result for a moment — `copied` or `failed` — by swapping its icon, its
+accessible name and, in the labelled shape, its text. A screen reader is told too.
 
 Two shapes:
 
@@ -37,6 +38,16 @@ button.addEventListener('copy', (e: ClipboardEvent) => {
 });
 ```
 
+## Knowing whether it worked
+
+A page without a secure context (plain HTTP outside localhost) has no Clipboard API, and a browser can refuse the write.
+The button shows its `failed` state either way and can be pressed again; an app that wants to offer something else listens:
+
+```ts
+button.addEventListener('copied', (e) => log(e.detail.text));
+button.addEventListener('clipboard-error', (e) => showTextToSelect(e.detail.error));
+```
+
 ---
 
 ## Slots
@@ -53,9 +64,10 @@ button.addEventListener('copy', (e: ClipboardEvent) => {
 | `rounded` | `boolean` | `false` | ✓ | Circular shape |
 | `disabled` | `boolean` | `false` | ✓ | Disabled state |
 | `copied` | `boolean` | `false` | ✓ | Currently showing the copied state |
+| `failed` | `boolean` | `false` | ✓ | Currently showing that the copy failed; pressing again retries |
 | `tooltipPlacement` | `Placement` | `"top"` | | Tooltip placement (`tooltip-placement`) |
 | `tooltipOffset` | `OffsetOptions` | `4` | | Tooltip distance (`tooltip-offset`) |
-| `delay` | `number` | `1_000` | | Milliseconds before leaving the copied state; `0` or less keeps it |
+| `delay` | `number` | `1_000` | | Milliseconds the result is shown (a failure: at least 3 seconds); `0` or less keeps it |
 | `value` | `string` | — | | Text to copy |
 | `label` | `string` | — | | Inline label; switches to the icon + label shape |
 
@@ -64,6 +76,8 @@ button.addEventListener('copy', (e: ClipboardEvent) => {
 | Event | Detail | Description |
 |-------|--------|-------------|
 | `copy` | native `ClipboardEvent` | Fires before the write. `preventDefault()` cancels it; `clipboardData.setData` replaces the payload |
+| `copied` | `{ text }` | The text is on the clipboard |
+| `clipboard-error` | `{ action: 'copy', error }` | The text could not be written |
 
 ## CSS Parts
 

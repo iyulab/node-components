@@ -21,7 +21,7 @@ import { UDialog } from '@iyulab/components/react';
 
 `detail` 열이 `unknown` 이면: 표준 DOM 이벤트 이름(`change`·`input`·`copy` …)은 그 DOM 타입(`HTMLElementEventMap[이름]` — `Event`·`ClipboardEvent` 등, `detail` 없음), 그 밖의 이름은 `CustomEvent`(detail 타입 미지정)로 노출된다.
 
-**컴포넌트 35개 · 이벤트 59개**
+**컴포넌트 35개 · 이벤트 61개**
 
 ## `<u-alert>`
 
@@ -68,6 +68,8 @@ import { UDialog } from '@iyulab/components/react';
 | React prop | 이벤트 | detail | 설명 |
 |---|---|---|---|
 | `onCopy` | `copy` | `unknown` | 클립보드에 실제로 쓰기 전에 발생하는 네이티브 ClipboardEvent. `preventDefault()`로 복사를 취소하거나, `clipboardData.setData('text/plain', ...)`로 복사될 값을 바꿀 수 있음 |
+| `onCopied` | `copied` | `UCopyButtonCopiedDetail` | 글이 클립보드에 들어간 뒤 발생(`detail: { text }`) |
+| `onClipboardError` | `clipboard-error` | `UCopyButtonErrorDetail` | 클립보드에 쓰지 못했을 때 발생(`detail: { action: 'copy', error }`) — 권한 거부, 또는 보안 컨텍스트가 아니라(HTTPS · localhost 밖) 클립보드 API 가 없는 페이지 |
 
 ## `<u-date-picker>`
 

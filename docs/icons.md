@@ -50,7 +50,7 @@ setDefaultBaseUrl('https://cdn.example.com/icons/');
 ## Third-party libraries (opt-in)
 
 ```ts
-import { registerCdnIconLibraries } from '@iyulab/components';
+import { registerCdnIconLibraries } from '@iyulab/components/utilities/icon-cdn';
 registerCdnIconLibraries();                 // all four
 registerCdnIconLibraries(['lucide']);       // or only the ones you use
 ```
