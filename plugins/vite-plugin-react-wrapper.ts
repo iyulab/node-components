@@ -506,8 +506,15 @@ export interface PackageSpecs {
 }
 
 /**
- * 매니페스트의 `exports` 를 거꾸로 읽는다. 값이 `./src/…` 인 키만 본다(게시 워크플로가 `./src/` 를 `./dist/` 로 바꾸므로
- * 소스 기준 경로가 두 세계에서 같은 키로 간다). 대상이 `export * from` 만 담은 모듈이면 그 모듈들에도 같은 키를 건다 —
+ * `exports` 의 대상을 소스 기준 경로로. 게시 워크플로는 **빌드하기 전에** `./src/…` 를 `./dist/…` 로 바꾸므로, 빌드 중에
+ * `exports` 를 읽는 코드는 두 모양을 다 만난다 — 한쪽만 알면 로컬 빌드는 초록이고 게시 빌드만 멈춘다.
+ */
+export function toSourceTarget(value: string): string {
+  return value.replace(/^\.\/dist\//, './src/');
+}
+
+/**
+ * 매니페스트의 `exports` 를 거꾸로 읽는다(대상은 `toSourceTarget` 로 소스 기준). 대상이 `export * from` 만 담은 모듈이면 그 모듈들에도 같은 키를 건다 —
  * 직접 키가 있는 모듈은 직접 키가 이긴다.
  */
 export function readPackageSpecs(rootDir: string): PackageSpecs {
@@ -518,8 +525,9 @@ export function readPackageSpecs(rootDir: string): PackageSpecs {
   let distWildcard = false;
   for (const [key, raw] of Object.entries(exportsMap)) {
     // 값은 문자열이거나 조건 객체(`{ types, import }`) — 런타임이 따르는 쪽(`import` · `default`)을 본다
-    const value = typeof raw === 'string' ? raw
+    const target = typeof raw === 'string' ? raw
       : raw && typeof raw === 'object' ? ((raw as Record<string, unknown>).import ?? (raw as Record<string, unknown>).default) : undefined;
+    const value = typeof target === 'string' ? toSourceTarget(target) : undefined;
     if (key === './dist/*' && value === './src/*') { distWildcard = true; continue; }
     if (typeof value !== 'string' || key.includes('*') || !value.startsWith('./src/') || !value.endsWith('.js')) continue;
     byTarget.set(value, key);
