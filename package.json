@@ -32,6 +32,10 @@
   "sideEffects": [
     "./dist/components/*/U*.js",
     "./src/components/*/U*.ts",
+    "./dist/utilities/Dialog.js",
+    "./src/utilities/Dialog.ts",
+    "./dist/utilities/Toast.js",
+    "./src/utilities/Toast.ts",
     "./dist/index.js",
     "./src/index.ts",
     "./dist/react/index.js"
