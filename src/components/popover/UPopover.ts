@@ -100,6 +100,7 @@ export class UPopover extends UFloatingElement {
   disconnectedCallback(): void {
     clearTimeout(this.safeTimer);
     OverlayManager.closeLayer(this);
+    this.forgetPointedContent();
     if (this.anchors) this.unbind(this.anchors);
     super.disconnectedCallback();
   }
@@ -107,6 +108,7 @@ export class UPopover extends UFloatingElement {
   protected updated(changedProperties: PropertyValues): void {
     super.updated(changedProperties);
 
+    if (changedProperties.has('open') && !this.open) this.forgetPointedContent();
     if (changedProperties.has('open') && this.open && this.autofocus) {
       this.focusTo(0);
     }
@@ -270,8 +272,33 @@ export class UPopover extends UFloatingElement {
     e.stopPropagation();
 
     const virtualEl = this.createVirtualTarget(e);
+    this.watchPointedContent(virtualEl, path);
     this.show(virtualEl);
   };
+
+  /** 우클릭이 가리킨 자리 — 좌표 앵커와, 그 자리를 담은 노드들(눌린 요소에서 문서까지). */
+  private pointed?: { target: object; path: Set<EventTarget> };
+  private pointedScrollStops: Array<() => void> = [];
+
+  /**
+   * 좌표가 가리킨 내용을 담은 상자들을 기억한다 — 그중 하나가 스크롤할 때만 좌표가 의미를 잃는다.
+   * 섀도 트리 안의 `scroll` 은 composed 가 아니라 문서에 오지 않으므로, 경로의 섀도 루트에서 따로 듣는다.
+   */
+  private watchPointedContent(target: object, path: EventTarget[]): void {
+    this.forgetPointedContent();
+    this.pointed = { target, path: new Set(path) };
+    if (!this.dismiss.includes('scroll')) return;
+    for (const node of path) {
+      if (!(node instanceof ShadowRoot)) continue;
+      node.addEventListener('scroll', this.handleDocumentScroll, true);
+      this.pointedScrollStops.push(() => node.removeEventListener('scroll', this.handleDocumentScroll, true));
+    }
+  }
+
+  private forgetPointedContent(): void {
+    for (const stop of this.pointedScrollStops.splice(0)) stop();
+    this.pointed = undefined;
+  }
 
   /**
    * 메뉴 키 · Shift+F10 — 우클릭의 키보드 등가(WAI-ARIA). Chromium · Firefox 는 이 키를 스스로 `contextmenu` 로 바꾸지만 Safari 는
@@ -410,8 +437,10 @@ export class UPopover extends UFloatingElement {
     return !!this.targetEl && !(this.targetEl instanceof Element);
   }
 
-  private handleDocumentScroll = () => {
+  private handleDocumentScroll = (e: Event) => {
     if (!this.isCoordinateAnchored) return;
+    // 가리킨 내용을 담지 않은 상자(옆의 로그 · 메뉴 자신)의 스크롤은 좌표를 어긋나게 하지 않는다.
+    if (this.pointed?.target === this.targetEl && e.target && !this.pointed!.path.has(e.target)) return;
     this.hide();
   };
 

@@ -46,6 +46,7 @@ Inherits all `UFloatingElement` properties (see [floating.md](../extensions/floa
 | `hideDelay` | `number` | `0` | — | Close delay in ms |
 | `trigger` | `'click'\|'contextmenu'\|'hover'\|'focus'\|'manual'` | `'click'` | ✓ | Open trigger |
 | `dismiss` | `string[]` | `['click','escape','scroll','resize']` | ✓ | Close triggers — see note below |
+| `dismissEvent` | `string[]` | `[]` | ✓ | Events from the content that close the popover (attribute `dismiss-event`, e.g. `pick`) |
 | `autofocus` | `boolean` | `false` | ✓ | Focus first focusable element on open |
 
 > **Placement fallback**: whenever `placement` is set, floating-ui's `flip` middleware is
@@ -77,9 +78,23 @@ document.addEventListener('keydown', (e) => {
 `trigger="contextmenu"` also opens from the keyboard: the menu key or Shift+F10 on the anchor opens it at the focused
 element, in every browser (Safari fires no `contextmenu` for those keys, so the popover takes them).
 
+A context menu closes on the menu's `pick` event — a menu item does not let its click reach the document, so say so
+with `dismiss-event`:
+
+```html
+<div id="list">…</div>
+<u-popover for="#list" trigger="contextmenu" dismiss-event="pick">
+  <u-menu>
+    <u-menu-item value="rename">Rename</u-menu-item>
+    <u-menu-item value="delete">Delete</u-menu-item>
+  </u-menu>
+</u-popover>
+```
+
 `scroll` and `resize` are viewport-geometry changes and **only close the popover when it is
 anchored to a coordinate** — i.e. the virtual anchor created by `trigger="contextmenu"`, whose
-`clientX`/`clientY` stop matching whatever they pointed at once the page reflows.
+`clientX`/`clientY` stop matching whatever they pointed at once the page reflows. A scroll closes it only when the box
+that scrolled holds the right-clicked element; a log scrolling beside the anchor, or the menu's own content, does not.
 
 A popover anchored to a **real element** is not closed by scrolling or resizing: `autoUpdate`
 keeps it pinned to its anchor. If the anchor scrolls out of its clipping area entirely, the

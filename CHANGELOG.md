@@ -21,6 +21,9 @@
 ### Fixed
 
 - **`<u-copy-button>` with a `delay` of 0 or less stays in the copied state**, as documented; it never entered it.
+- **A `<u-popover trigger="contextmenu">` no longer closes when something else scrolls.** Any scroll in the document closed
+  it, so a log following its newest line beside the list, or the menu's own content, took the menu away. Only a scroll of a
+  box that holds the right-clicked element closes it — including a box inside a shadow root, which did not before.
 - **A `solid` `<u-copy-button>` is readable while it shows the result.** Its text took the success colour on the solid
   face; it now keeps the face's own text colour, and the icon and the word say the result.
 
