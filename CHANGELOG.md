@@ -34,6 +34,10 @@
   `registerCdnIconLibraries()` once at startup (or `registerCdnIconLibraries(['lucide'])` for only some). Before that call
   such an icon draws its `fallback` and warns once in development, naming the call. An app that registered its own
   resolver under one of those names keeps it.
+- **`glob` is no longer a peer dependency.** Only the build plugin `plugins/vite-plugin-react-wrapper.js` read it, yet a
+  package manager that resolves optional peers could place it in the production tree of an app that never runs the plugin.
+  The plugin now uses the `fs.globSync` built into Node, so **a build that uses the plugin needs Node 22.17 or later**.
+  **Migration**: remove `glob` from your `devDependencies` if it was there for this plugin. Apps are not affected.
 
 ### Changed
 

@@ -1,8 +1,7 @@
 import type { Plugin } from 'vite';
 import { resolve, join, relative, dirname, basename, sep } from 'path';
-import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, globSync } from 'fs';
 import { gzipSync } from 'zlib';
-import { globSync } from 'glob';
 
 interface ComponentEvent {
   name: string;         // 원본 이벤트명 (예: show, shift-start)
@@ -86,10 +85,10 @@ export default function reactWrapperPlugin(options: PluginOptions): Plugin {
 
       // 컴포넌트 수집
       const inputPattern = (options.input || 'src/components') + '/**/*.ts';
-      let files = globSync(inputPattern, { cwd: rootDir, absolute: true });
+      let files = findFiles(inputPattern, rootDir);
       if (options.exclude?.length) {
         const excluded = new Set(
-          options.exclude.flatMap(p => globSync(p, { cwd: rootDir, absolute: true }))
+          options.exclude.flatMap(p => findFiles(p, rootDir))
         );
         files = files.filter((f: string) => !excluded.has(f));
       }
@@ -354,13 +353,19 @@ export function readEventMapEntries(content: string): { map: string; name: strin
 }
 
 const GLOBAL_EVENT_MAPS = new Set(['HTMLElementEventMap', 'GlobalEventHandlersEventMap']);
+/** 패턴에 맞는 파일의 절대 경로 — Node 내장 glob(22.17 이상)이라 소비자가 따로 깔 것이 없다. 순서는 이름순으로 고정한다. */
+function findFiles(pattern: string, cwd: string): string[] {
+  return globSync(pattern, { cwd }).map(f => resolve(cwd, f)).sort();
+}
+
 const globalMapCache = new Map<string, { name: string; type: string; file: string }[]>();
 
 function globalEventMapEntries(srcRoot: string): { name: string; type: string; file: string }[] {
   let entries = globalMapCache.get(srcRoot);
   if (!entries) {
     entries = [];
-    for (const file of globSync('**/*.ts', { cwd: srcRoot, absolute: true, ignore: ['**/*.test.ts', '**/*.d.ts'] })) {
+    for (const file of findFiles('**/*.ts', srcRoot)) {
+      if (file.endsWith('.test.ts') || file.endsWith('.d.ts')) continue;
       const content = readFileSync(file, 'utf-8');
       if (!content.includes('EventMap')) continue;
       for (const e of readEventMapEntries(content)) {

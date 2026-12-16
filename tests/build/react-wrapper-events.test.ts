@@ -1,8 +1,7 @@
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { resolve, join, dirname } from 'path';
-import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'fs';
+import { readFileSync, mkdtempSync, mkdirSync, writeFileSync, rmSync, globSync } from 'fs';
 import { tmpdir } from 'os';
-import { globSync } from 'glob';
 import {
   collectComponentEvents,
   findEventDeclarationViolations,
@@ -151,10 +150,7 @@ describe('react wrapper — 이벤트 수집', () => {
 
     it('현재 소스 전체에 위반이 0건이다 (게이트를 켤 수 있는 상태)', () => {
       // 위반이 있으면 빌드가 실패하므로, 게이트 도입 시점의 기준선을 테스트로 고정한다.
-      const files = globSync('src/components/**/*.ts', {
-        cwd: resolve(__dirname, '../..'),
-        absolute: true,
-      });
+      const files = globSync('src/components/**/*.ts', { cwd: root }).map(p => resolve(root, p));
       const all = files.flatMap(f => {
         const content = readFileSync(f, 'utf-8');
         const tag = content.match(/@customElement\s*\(\s*['"]([^'"]+)['"]\s*\)/);
@@ -291,7 +287,7 @@ describe('react wrapper — 이벤트 수집', () => {
       for (const name of ['components', 'chat-components', 'data-components', 'editor-components', 'modern-app']) {
         // workspace-only: 형제가 없는 단독 클론에서는 glob 이 비어 자기 패키지만 잰다
         const root = resolve(__dirname, '../../..', name);
-        for (const f of globSync('src/**/*.ts', { cwd: root, absolute: true })) {
+        for (const f of globSync('src/**/*.ts', { cwd: root }).map(p => resolve(root, p))) {
           if (!/@customElement\s*\(/.test(readFileSync(f, 'utf-8'))) continue;
           for (const e of collectComponentEvents(f)) {
             if (e.detailType === 'unknown' || !/^\w+$/.test(e.detailType)) continue;
