@@ -24,7 +24,7 @@ describe('CDN icon libraries are opt-in', () => {
       expect(readFileSync(file, 'utf8'), file).not.toMatch(/jsdelivr|unpkg|cdnjs/);
     }
     const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { sideEffects: string[] };
-    expect(pkg.sideEffects.some((g) => /icon-cdn|utilities/.test(g))).toBe(false);
+    expect(pkg.sideEffects.some((g) => /icon|utilities\/\*/i.test(g))).toBe(false);
   });
 
   it('registerCdnIconLibraries() registers all four, or the ones named', () => {
