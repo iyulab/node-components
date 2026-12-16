@@ -21,6 +21,9 @@
 ### Fixed
 
 - **`<u-copy-button>` with a `delay` of 0 or less stays in the copied state**, as documented; it never entered it.
+- **A `<label>` outside a form control names it for a screen reader.** `<label for="due">Due</label><u-date-picker id="due">`
+  named only the host, so the box that takes the focus was read by its placeholder. Every form control now takes the text of
+  its `<label>` — `for` or wrapping — when it has no `label` or `aria-label` of its own.
 - **A `<u-popover trigger="contextmenu">` no longer closes when something else scrolls.** Any scroll in the document closed
   it, so a log following its newest line beside the list, or the menu's own content, took the menu away. Only a scroll of a
   box that holds the right-clicked element closes it — including a box inside a shadow root, which did not before.

@@ -188,6 +188,40 @@ export abstract class UFormControlElement<T> extends UElement {
       this.internals = this.attachInternals();
     }
     if ((this.constructor as typeof UFormControlElement).fieldBox) setCustomState(this.internals, 'field', true);
+    this.addEventListener('focusin', this.refreshOuterLabel);
+  }
+
+  disconnectedCallback(): void {
+    this.removeEventListener('focusin', this.refreshOuterLabel);
+    super.disconnectedCallback();
+  }
+
+  /** 마지막으로 그릴 때 읽은 바깥 `<label>` 의 글. */
+  private drawnOuterLabel?: string;
+
+  protected willUpdate(changedProperties: PropertyValues): void {
+    super.willUpdate(changedProperties);
+    this.drawnOuterLabel = this.outerLabel;
+  }
+
+  /** 바깥 `<label>` 은 나중에 붙거나 글이 바뀌어도 알려 주지 않는다 — 이름이 읽히는 때(초점)에 다시 맞춘다. */
+  private refreshOuterLabel = (): void => {
+    if (this.outerLabel !== this.drawnOuterLabel) this.requestUpdate();
+  };
+
+  /**
+   * 이 컨트롤을 가리키는 바깥 `<label>`(`for` · 감싼 것)의 글. 브라우저는 그 이름을 호스트에만 주고 초점을 받는
+   * 안쪽 컨트롤에는 주지 않는다. 감싼 라벨에서는 컨트롤 자신의 내용(`u-select` 의 선택지 등)을 뺀다.
+   */
+  private get outerLabel(): string | undefined {
+    const parts: string[] = [];
+    for (const label of this.internals?.labels ?? []) {
+      const walker = document.createTreeWalker(label, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, (node) =>
+        node === this ? NodeFilter.FILTER_REJECT : node instanceof Text ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP);
+      while (walker.nextNode()) parts.push(walker.currentNode.nodeValue ?? '');
+      parts.push(' ');
+    }
+    return parts.join('').replace(/\s+/g, ' ').trim() || undefined;
   }
 
   /** 자기 `validate()` 가 `internals.checkValidity()` 를 부르는 동안 — 그때 오는 `invalid` 는 보고가 아니다. */
@@ -235,10 +269,11 @@ export abstract class UFormControlElement<T> extends UElement {
 
   /**
    * 내부 네이티브 컨트롤에 실을 접근성 이름. 자기 `label` 이 우선이고, 없으면 호스트의
-   * `aria-label` 을 쓴다 — 후자는 `u-field` 같은 «바깥 라벨 소유자» 가 채우는 경로다.
+   * `aria-label` 을 쓴다 — 후자는 `u-field` 같은 «바깥 라벨 소유자» 가 채우는 경로다. 둘 다 없으면 이 컨트롤을
+   * 가리키는 `<label>` 의 글이다.
    */
   protected get resolvedAriaLabel(): string | undefined {
-    return this.label ?? this.getAttribute('aria-label') ?? undefined;
+    return this.label ?? this.getAttribute('aria-label') ?? this.outerLabel;
   }
 
   /**
@@ -252,7 +287,7 @@ export abstract class UFormControlElement<T> extends UElement {
    */
   protected get contentAriaLabel(): string | undefined {
     if (this.label || this.hasSlottedLabel) return undefined;
-    return this.getAttribute('aria-label') ?? undefined;
+    return this.getAttribute('aria-label') ?? this.outerLabel;
   }
 
   @state() protected hasSlottedLabel = false;

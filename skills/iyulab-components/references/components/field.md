@@ -30,6 +30,9 @@ is copied onto the slotted element as `aria-label` (and `description` as `aria-d
 `u-*` form controls pass that through to the native control inside their shadow root.
 `aria-labelledby` is not used: it does not cross shadow boundaries.
 
+Without `u-field`, a plain `<label>` does the same: a `u-*` form control with no `label` or `aria-label` of its own takes the
+text of the `<label for="…">` that points at it, or of the `<label>` around it.
+
 **Set the label in one place only.** If the slotted control already carries its own `label`,
 `aria-label`, or `aria-labelledby`, the field leaves it alone — overriding it would make the visible
 label and the accessible name disagree (WCAG SC 2.5.3 Label in Name). Setting `label` on *both*
