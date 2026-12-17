@@ -12,6 +12,11 @@
   `copyFailed`.
 - **`<u-copy-button>` reports the result.** `copied` (`detail: { text }`) fires once the text is on the clipboard and
   `clipboard-error` (`detail: { action: 'copy', error }`) when it could not be written; `copy` still fires before the write.
+- **`<u-file-input image-max-dimension="1600">` makes photos smaller before they are sent**, and without the place and device
+  the camera wrote into them. `image-type` and `image-quality` choose how the copy is written. `max-size` is checked on the
+  copy; a photo the browser cannot read is reported by `reject` with the new reason `'image'`. The same step is available
+  as `shrinkImage(file, { maxDimension })` (`@iyulab/components/utilities/shrink-image`). New locale keys:
+  `preparingImages`, `fileRejectedImage`.
 - **`@iyulab/components/utilities/icon-cdn`** — `registerCdnIconLibraries()` without importing every element through the
   package entry.
 

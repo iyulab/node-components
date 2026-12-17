@@ -79,6 +79,8 @@ export type LocaleMessageKey =
   | 'fileRejectedType'
   | 'fileRejectedSize'
   | 'fileRejectedCount'
+  | 'fileRejectedImage'
+  | 'preparingImages'
   | 'resizePanels'
   // 이름 없는 `u-spinner` 의 접근성 이름 — 진행 표시는 글자가 없으면 보조기기에 «무엇이 진행 중인지» 가 없다.
   | 'loading'

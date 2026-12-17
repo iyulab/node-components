@@ -51,8 +51,34 @@ When nothing is left, the previous selection stays. List the chosen files with [
 
 ```ts
 picker.addEventListener('reject', (e) => {
-  for (const { file, reason } of e.detail.files) log(file.name, reason); // 'type' | 'size' | 'count'
+  for (const { file, reason } of e.detail.files) log(file.name, reason); // 'type' | 'size' | 'count' | 'image'
 });
+```
+
+## Photos: smaller, and without where they were taken
+
+```html
+<u-file-input name="photo" accept="image/*" image-max-dimension="1600"></u-file-input>
+```
+
+With `image-max-dimension` every photo that is chosen or dropped is drawn again with its longest side at most that many
+pixels, and that copy is the `value`. Drawing it again drops what the camera wrote into the file — the place, the time, the
+device — so this holds for photos that were already small enough, too. The rotation is applied.
+
+- A JPEG, PNG or WebP keeps its format and anything else becomes JPEG, unless `image-type` names one. `image-quality`
+  (0–1, default 0.85) is for JPEG and WebP. The file name's extension follows the format.
+- `max-size` is checked on the copy, so a large photo passes once it is small enough.
+- Other files, SVG and GIF are left as they are. An animated WebP or PNG keeps its first frame only.
+- While it works the host has `:state(processing)`, the status says so, `value` is still the earlier one and the form does
+  not submit. `input` and `change` fire when the copy is the value.
+- A photo the browser cannot read (HEIC outside Safari) is refused with the reason `'image'`.
+
+For a photo that comes from elsewhere (paste, a camera capture), call the same thing:
+
+```ts
+import { shrinkImage } from '@iyulab/components/utilities/shrink-image';
+
+const photo = await shrinkImage(file, { maxDimension: 1600 }); // type?, quality?
 ```
 
 ---
@@ -67,6 +93,9 @@ picker.addEventListener('reject', (e) => {
 | `directory` | `boolean` | `false` | ✓ | Pick a folder — all files under it, each with `webkitRelativePath`; implies `multiple`, `accept` is not applied |
 | `dropzone` | `boolean` | `false` | ✓ | Take dropped files too (see *Drop zone and size limit*) |
 | `maxSize` | `number` | — | — | Attribute `max-size`. Largest file taken, in bytes; larger ones are reported by `reject` |
+| `imageMaxDimension` | `number` | — | — | Attribute `image-max-dimension`. Longest side of a photo, in pixels; photos are made smaller and lose the camera's record (see *Photos*) |
+| `imageType` | `'image/jpeg' \| 'image/webp' \| 'image/png'` | — | — | Attribute `image-type`. Format of the smaller photo. Empty: its own |
+| `imageQuality` | `number` | — | — | Attribute `image-quality`. 0–1 for JPEG and WebP. Empty: 0.85 |
 | `disabled` | `boolean` | `false` | ✓ | Disable the control |
 | `readonly` | `boolean` | `false` | ✓ | Read-only (trigger and clear button inert) |
 | `required` | `boolean` | `false` | ✓ | Required field |

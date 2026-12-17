@@ -53,6 +53,8 @@
   "fileRejectedType": "{name}: このファイル形式は使用できません",
   "fileRejectedSize": "{name}: {max} を超えています",
   "fileRejectedCount": "{name}: 追加できるファイルは 1 つだけです",
+  "fileRejectedImage": "{name}: この画像は読み取れません",
+  "preparingImages": "画像を準備しています…",
   "resizePanels": "パネルのサイズ変更",
   "loading": "読み込み中",
   "search": "検索",

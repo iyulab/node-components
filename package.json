@@ -127,6 +127,7 @@
     "./utilities/number-format": "./src/utilities/numberFormat.js",
     "./utilities/overlay-manager": "./src/utilities/OverlayManager.js",
     "./utilities/search": "./src/utilities/search.js",
+    "./utilities/shrink-image": "./src/utilities/shrinkImage.js",
     "./utilities/theme": "./src/utilities/Theme.js",
     "./utilities/toast": "./src/utilities/Toast.js",
     "./utilities/tsv": "./src/utilities/tsv.js",

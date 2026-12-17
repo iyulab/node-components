@@ -53,6 +53,8 @@
   "fileRejectedType": "{name}: este tipo de arquivo não é aceito",
   "fileRejectedSize": "{name}: maior que {max}",
   "fileRejectedCount": "{name}: só é possível adicionar um arquivo",
+  "fileRejectedImage": "{name}: não é possível ler esta imagem",
+  "preparingImages": "Preparando imagens…",
   "resizePanels": "Redimensionar painéis",
   "loading": "Carregando",
   "search": "Pesquisar",

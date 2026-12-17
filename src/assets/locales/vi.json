@@ -53,6 +53,8 @@
   "fileRejectedType": "{name}: không chấp nhận loại tệp này",
   "fileRejectedSize": "{name}: lớn hơn {max}",
   "fileRejectedCount": "{name}: chỉ thêm được một tệp",
+  "fileRejectedImage": "{name}: không thể đọc hình ảnh này",
+  "preparingImages": "Đang chuẩn bị hình ảnh…",
   "resizePanels": "Thay đổi kích thước bảng",
   "loading": "Đang tải",
   "search": "Tìm kiếm",

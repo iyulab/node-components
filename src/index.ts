@@ -77,6 +77,7 @@ export * from './utilities/enumerated.js';
 export * from './utilities/Dialog.js';
 export * from './utilities/elements.js';
 export * from './utilities/fileSize.js';
+export { shrinkImage, type ShrinkImageOptions, type ShrinkImageType } from './utilities/shrinkImage.js';
 export * from './utilities/listenInShadow.js';
 export * from './utilities/format.js';
 export * from './utilities/numberFormat.js';

@@ -53,6 +53,8 @@
   "fileRejectedType": "{name}: ไม่รับไฟล์ประเภทนี้",
   "fileRejectedSize": "{name}: ใหญ่กว่า {max}",
   "fileRejectedCount": "{name}: เพิ่มได้เพียงไฟล์เดียว",
+  "fileRejectedImage": "{name}: ไม่สามารถอ่านรูปภาพนี้ได้",
+  "preparingImages": "กำลังเตรียมรูปภาพ…",
   "resizePanels": "ปรับขนาดแผง",
   "loading": "กำลังโหลด",
   "search": "ค้นหา",

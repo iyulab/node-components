@@ -53,6 +53,8 @@
   "fileRejectedType": "{name}：不接受此檔案類型",
   "fileRejectedSize": "{name}：超過 {max}",
   "fileRejectedCount": "{name}：只能新增一個檔案",
+  "fileRejectedImage": "{name}：無法讀取此圖片",
+  "preparingImages": "正在準備圖片…",
   "resizePanels": "調整面板大小",
   "loading": "載入中",
   "search": "搜尋",

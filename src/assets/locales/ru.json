@@ -53,6 +53,8 @@
   "fileRejectedType": "{name}: этот тип файла не принимается",
   "fileRejectedSize": "{name}: больше {max}",
   "fileRejectedCount": "{name}: можно добавить только один файл",
+  "fileRejectedImage": "{name}: не удаётся прочитать это изображение",
+  "preparingImages": "Подготовка изображений…",
   "resizePanels": "Изменить размер панелей",
   "loading": "Загрузка",
   "search": "Поиск",

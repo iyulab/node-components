@@ -53,6 +53,8 @@
   "fileRejectedType": "{name}: نوع الملف هذا غير مقبول",
   "fileRejectedSize": "{name}: أكبر من {max}",
   "fileRejectedCount": "{name}: يمكن إضافة ملف واحد فقط",
+  "fileRejectedImage": "{name}: لا يمكن قراءة هذه الصورة",
+  "preparingImages": "جارٍ تجهيز الصور…",
   "resizePanels": "تغيير حجم اللوحات",
   "loading": "جارٍ التحميل",
   "search": "بحث",
