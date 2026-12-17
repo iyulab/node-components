@@ -118,7 +118,7 @@ steps.addEventListener('step-highlight', (e) => { lanes.highlight = e.detail.ind
 |----------|------|---------|---------|-------------|
 | `items` | `StepItem[]` | `[]` | — | `{ label, description?, status?, progress?, overdue?, tone? }` (property only) — `description` is a string or an array of lines (`string` or `{ text, tone? }`) |
 | `current` | `number` | — | — | Index of the current step; steps without `status` before it are `complete`, after it `upcoming` |
-| `label` | `string` | — | — | Track name shown at the start; also the list's accessible name |
+| `label` | `string` | — | — | Track name shown at the start; also the list's accessible name. To name the list without drawing it (a row of a table already says whose steps these are), set `aria-label` on the element instead |
 | `appearance` | `'line'\|'bars'\|'compact'\|'cells'` | `'line'` | ✓ | `line` markers and connectors · `bars` a bar per step with the text under it · `compact` a segment per step and the current step's name, on one line · `cells` a cell per step with description lines |
 | `interactive` | `boolean` | `false` | ✓ | Steps take focus (one tab stop, arrow keys) and the pointed step is announced with `step-highlight` |
 | `stackBelow` | `number` | — | — | Attribute `stack-below`. With `cells`: the element width (px) under which the cells become a list |

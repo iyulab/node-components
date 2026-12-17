@@ -1,5 +1,5 @@
 import { html, type PropertyValues } from "lit";
-import { customElement, property } from "lit/decorators.js";
+import { customElement, property, state } from "lit/decorators.js";
 import '../tag/UTag.js';
 import '../icon/UIcon.js';
 import '../button/UButton.js';
@@ -56,6 +56,24 @@ export class UChip extends UElement {
   /** 칩의 고유값 */
   @property({ type: String }) value: string = '';
 
+  /** 조각의 이름 — 지우기 단추가 «무엇을» 지우는지 말하는 데 쓴다. 호스트 `aria-label` 이 있으면 그것, 없으면 기본 슬롯의 글자. */
+  @state() private contentText = '';
+  static override forwardedAttributes: readonly string[] = ['aria-label'];
+  /** 슬롯에 꽂힌 채 글자만 바뀌는 것은 `slotchange` 가 나지 않는다 — 글자 노드를 직접 본다. */
+  private readonly contentObserver = new MutationObserver(() => this.syncContentText());
+
+  private syncContentText(): void {
+    const text = Array.from(this.childNodes)
+      .filter((n) => n.nodeType === Node.TEXT_NODE || (n.nodeType === Node.ELEMENT_NODE && !(n as Element).slot))
+      .map((n) => n.textContent ?? '').join(' ').replace(/\s+/g, ' ').trim();
+    this.contentText = this.getAttribute('aria-label')?.trim() || text;
+  }
+
+  protected willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
+    if (this.removable) this.syncContentText();
+  }
+
   render() {
     return html`
       <u-tag part="tag"
@@ -78,7 +96,7 @@ export class UChip extends UElement {
           ?hidden=${!this.removable}
           rounded
           appearance="plain"
-          aria-label=${Locale.getValue('remove')}
+          aria-label=${this.contentText ? `${Locale.getValue('remove')}, ${this.contentText}` : Locale.getValue('remove')}
           ${delegate('click', this.handleRemoveClick)}>
           <u-icon lib="internal" name="x"></u-icon>
         </u-button>
@@ -96,11 +114,17 @@ export class UChip extends UElement {
   connectedCallback(): void {
     super.connectedCallback();
     this.addEventListener('keydown', this.handleKeydown);
+    if (this.removable) this.observeContent();
   }
 
   disconnectedCallback(): void {
     this.removeEventListener('keydown', this.handleKeydown);
+    this.contentObserver.disconnect();
     super.disconnectedCallback();
+  }
+
+  private observeContent(): void {
+    this.contentObserver.observe(this, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['slot'] });
   }
 
   /**
@@ -110,6 +134,10 @@ export class UChip extends UElement {
    */
   protected updated(changed: PropertyValues): void {
     super.updated(changed);
+    if (changed.has('removable')) {
+      this.contentObserver.disconnect();
+      if (this.removable && this.isConnected) this.observeContent();
+    }
     if (!changed.has('selectable') && !changed.has('selected')) return;
     if (this.selectable) {
       this.setAttribute('role', 'button');

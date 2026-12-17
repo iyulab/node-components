@@ -15,6 +15,14 @@
 
 ### Changed
 
+- **A toggle button shows that it is on.** A `<u-button>` or `<u-icon-button>` with `aria-pressed="true"` looked the same as
+  one that is off; only assistive technology knew. `plain`, `soft` and `outlined` now draw a border in the text colour and
+  a light face (`link` a thicker underline), and forced colours use the selection colours. `solid` is unchanged — its fill already
+  reads as on. A page that draws its own pressed look on these elements may drop it.
+- **`<u-chip removable>` — the remove button is named after its chip** ("Remove, Invoice"), so several chips no longer
+  show a row of buttons all called "Remove". A chip with only an icon takes the name from `aria-label` on the element.
+  A test that finds the button by the exact name "Remove" needs the new name.
+- **`<u-steps>` takes `aria-label`** as the name of its list without drawing it. `label` still names it and shows the name.
 - **`<u-copy-button label="…">` reads "Copied" for a moment after a copy**, as its icon-only form already did, and keeps
   its width while it does. Both forms announce the result to a screen reader.
 

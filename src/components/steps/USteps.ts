@@ -111,6 +111,9 @@ export class USteps extends UElement {
   @property({ type: Number }) current?: number;
   /** 트랙 이름 — 여러 트랙을 줄지어 둘 때 앞머리에 보인다. 목록의 접근 가능한 이름이기도 하다. */
   @property({ type: String }) label?: string;
+
+  /** 호스트의 `aria-label` 은 안쪽 목록의 이름이 된다 — 이름을 그리지 않고 주는 길(보이는 이름은 `label`). */
+  static override forwardedAttributes: readonly string[] = ['aria-label'];
   /** 모양 — `line`(기본) · `bars` · `compact` */
   @property({ type: String, reflect: true }) appearance: StepsAppearance = 'line';
   /** 단계가 초점을 받고, 가리킨 단계를 `step-highlight` 로 알린다 — 누르는 동작은 없다. */
@@ -262,10 +265,11 @@ export class USteps extends UElement {
     const plain = bars || compact || cells;
     const home = this.interactive ? this.homeIndex() : -1;
     const summary = compact ? this.summaryIndex() : -1;
+    const name = this.getAttribute('aria-label') || this.label;
     return html`
       <div class="base" part="base">
         ${this.label ? html`<span class="label" part="label" aria-hidden="true">${this.label}</span>` : nothing}
-        <ol class="list" part="list" aria-label=${ifDefined(this.label)}
+        <ol class="list" part="list" aria-label=${ifDefined(name)}
           style=${ifDefined(bars ? `grid-template-columns: repeat(${Math.max(1, this.items.length)}, minmax(0, 1fr))`
             : cells ? `--_count: ${Math.max(1, this.items.length)}` : undefined)}>
           ${this.items.map((item, i) => {

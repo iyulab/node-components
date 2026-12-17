@@ -350,6 +350,38 @@ export const styles = css`
     color: var(--btn-color-strong-active);
   }
 
+  /* === Pressed (켜진 토글 — 호스트의 aria-pressed="true", React 19 는 빈 값) ===
+     종전에는 상태가 접근성 트리에만 있고 화면에는 없었다(WCAG 1.4.1 의 반대 방향). 글자색 테두리가 3:1 을 맡고
+     옅은 면이 거든다. 테두리 자리는 늘 있으므로 켜고 꺼도 크기가 변하지 않는다.
+     solid 는 뺀다 — 채운 면이 이미 «켜짐» 의 모양이고, 켜짐/꺼짐을 solid ↔ plain·outlined 로 바꾸는 화면이 그것을 쓴다. */
+  :host(:is([aria-pressed="true"], [aria-pressed=""]):not([appearance="solid"])) {
+    --btn-border-color: currentColor;
+    background-color: color-mix(in srgb, currentColor 10%, transparent);
+  }
+  :host(:is([aria-pressed="true"], [aria-pressed=""]):not([appearance="solid"]):where(:not(:disabled)):hover) {
+    --btn-border-color: currentColor;
+    background-color: color-mix(in srgb, currentColor 16%, transparent);
+  }
+  :host(:is([aria-pressed="true"], [aria-pressed=""])[appearance="soft"]) {
+    background-color: var(--btn-color-surface-active);
+  }
+  :host(:is([aria-pressed="true"], [aria-pressed=""])[appearance="link"]) {
+    --btn-border-color: transparent;
+    background-color: transparent;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+  }
+  /* 강제 색에서는 모든 단추가 같은 테두리를 얻어 테두리로 가를 수 없다 — 고른 것의 색을 쓴다. */
+  @media (forced-colors: active) {
+    /* 속성을 두 번 적는 것은 위 규칙들(hover 포함)의 명시도를 넘기 위해서다. */
+    :host(:is([aria-pressed="true"], [aria-pressed=""])[appearance][appearance]:where(:not(:disabled))) {
+      forced-color-adjust: none;
+      color: HighlightText;
+      background-color: Highlight;
+      --btn-border-color: Highlight;
+    }
+  }
+
   /* === Inner ===
    *
    * 여백·테두리는 내부 요소가 그린다. :host 에 두면 소비 앱의 CSS 리셋

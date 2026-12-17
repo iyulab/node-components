@@ -59,7 +59,8 @@ Interactive chip tag. Supports selectable toggle, removable button, and tooltip.
 A `selectable` chip is a toggle button: it is a stop in the tab order, carries `role="button"` and
 `aria-pressed`, and `Enter` / `Space` toggle it and fire `pick` exactly like a click. A chip that is
 not selectable is a status label — no role, not in the tab order. A `tabindex` you set yourself is
-kept. The remove button of a `removable` chip is its own tab stop.
+kept. The remove button of a `removable` chip is its own tab stop, named after the chip ("Remove, Invoice"). A chip
+without text (an icon only) takes its name from an `aria-label` on the element.
 
 ## CSS Parts
 
