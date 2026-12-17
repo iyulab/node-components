@@ -20,6 +20,20 @@ export function getParentElement(element: Element): HTMLElement | undefined {
 }
 
 /**
+ * 화면에 그려지는 트리(슬롯에 꽂힌 자리 · 섀도 호스트)를 따라 `container` 가 `element` 를 담고 있는가.
+ * `contains()` 는 섀도 경계와 슬롯을 넘지 못한다.
+ */
+export function containsRendered(container: Element, element: Element): boolean {
+  let current: Element | null | undefined = element;
+  while (current) {
+    if (current === container) return true;
+    const root: Node = current.getRootNode();
+    current = current.assignedSlot ?? current.parentElement ?? (root instanceof ShadowRoot ? root.host : null);
+  }
+  return false;
+}
+
+/**
  * element의 root를 기준으로 selector와 매치되는 첫번째 HTMLElement를 반환합니다.
  * - 탐색은 element가 존재하는 shadow DOM 또는 document 루트 범위에서 이루어집니다.
  */

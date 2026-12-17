@@ -1,4 +1,5 @@
 import { describe, it, expect, beforeEach, beforeAll } from 'vitest';
+import { parkPointer } from './pointer.js';
 
 /**
  * **WCAG 2.2 SC 2.5.8 Target Size (Minimum) — 24×24 CSS px** 게이트.
@@ -829,6 +830,8 @@ const FIXTURES: Record<string, Fixture | Fixture[]> = {
 };
 
 async function mount(html: string): Promise<void> {
+  // 포인터가 앞 시험의 자리에 남아 있으면 그 아래에 선 요소가 호버 상태로 재어진다(하위 메뉴가 열리고 별이 커진다).
+  await parkPointer();
   document.body.innerHTML = `<div style="padding:40px">${html}</div>`;
   await new Promise((r) => setTimeout(r, 80));
 }

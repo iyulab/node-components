@@ -6,10 +6,11 @@ import '../popover/UPopover.js';
 
 import { UElement } from "../UElement.js";
 import type { UMenu } from "../menu/UMenu.js";
-import type { UMenuItem } from "../menu-item/UMenuItem.js";
+import type { MenuItemIndicator, UMenuItem } from "../menu-item/UMenuItem.js";
 import type { UPopover } from "../popover/UPopover.js";
 import { styles } from "./UMenuButton.styles.js";
 import { hasFocusWithin } from '../../utilities/elements.js';
+import { enumeratedValues } from "../../utilities/enumerated.js";
 
 /**
  * 단추 하나가 행동 목록을 여는 메뉴 단추입니다(WAI-ARIA APG «Menu Button»).
@@ -29,12 +30,22 @@ import { hasFocusWithin } from '../../utilities/elements.js';
  */
 @customElement('u-menu-button')
 export class UMenuButton extends UElement {
+  /** 목록 밖의 값은 어떤 규칙에도 안 걸려 조용히 기본 모양이 된다 — 개발 모드에서 한 번 알린다(`UElement.enumerated`). */
+  static override enumerated = {
+    ...super.enumerated,
+    indicator: enumeratedValues<MenuItemIndicator>()(['highlight', 'check']),
+  };
+
   static styles = [ super.styles, styles ];
 
   /** 메뉴가 열려 있는가 */
   @property({ type: Boolean, reflect: true }) open: boolean = false;
   /** 단추에 대한 메뉴의 위치 — 공간이 없으면 반대쪽으로 뒤집힌다 */
   @property({ type: String }) placement: Placement = 'bottom-start';
+  /** 고른 항목(`selected`)을 보이는 방식 — 안의 메뉴에 넘긴다 */
+  @property({ type: String, reflect: true }) indicator: MenuItemIndicator = 'highlight';
+  /** 하위 메뉴를 옆에 띄우지 않고 제자리에서 펼친다 — 옆에 자리가 없는 좁은 폭에서 쓴다 */
+  @property({ type: Boolean, reflect: true }) inline: boolean = false;
 
   @query('u-popover') private panel!: UPopover;
   @query('u-menu') private list!: UMenu;
@@ -68,7 +79,7 @@ export class UMenuButton extends UElement {
         placement=${this.placement}
         @hide=${this.handlePopoverHide}
       >
-        <u-menu part="menu" loop ?inert=${!this.open} @pick=${this.handlePick}>
+        <u-menu part="menu" loop ?inline=${this.inline} indicator=${this.indicator} ?inert=${!this.open} @pick=${this.handlePick}>
           <slot></slot>
         </u-menu>
       </u-popover>

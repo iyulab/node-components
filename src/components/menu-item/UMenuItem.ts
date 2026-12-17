@@ -11,6 +11,7 @@ import { styles } from "./UMenuItem.styles.js";
 import { type PickEventDetail } from "../../events/PickEvent.js";
 import { isFromNestedControl } from "../../utilities/nestedControl.js";
 import { HostAria } from "../../utilities/hostAria.js";
+import { isCoarsePointer } from "../../utilities/elements.js";
 
 import { SlotPresence } from "../../utilities/slotPresence.js";
 import { delegate } from "../../utilities/listenInShadow.js";
@@ -48,7 +49,7 @@ export class UMenuItem extends UElement {
   /** 접두 · 접미 슬롯이 찼는가 — 그 옆 간격은 섀도 안 상자가 갖는다(`::slotted` 여백은 문서의 전역 리셋에 진다). */
   private readonly affixes = new SlotPresence(this, ['prefix', 'suffix']);
 
-  /** 서브메뉴 확장 여부 */
+  /** 하위 메뉴가 펼쳐져 있는가 — 떠 있는 하위 메뉴는 호버로 열리고 닫힌 것도 여기에 적힌다 */
   @property({ type: Boolean, reflect: true }) expanded: boolean = false;
   /** 비활성화 여부 */
   @property({ type: Boolean, reflect: true }) disabled: boolean = false;
@@ -134,6 +135,7 @@ export class UMenuItem extends UElement {
     const reason = this.disabled ? this.disabledReason : undefined;
     return html`
       <div class="header" part="header"
+        ${delegate('pointerdown', this.handleHeaderPointerDown)}
         ${delegate('click', this.handleHeaderClick)}
       >
         <u-icon class="prefix-checker"
@@ -180,6 +182,8 @@ export class UMenuItem extends UElement {
             placement=${this.isRtl ? "left-start" : "right-start"}
             offset="4"
             strategy="fixed"
+            @show=${this.handleSubmenuShow}
+            @hide=${this.handleSubmenuHide}
           >
             <slot name="children" @slotchange=${this.handleChildrenSlotChange}></slot>
           </u-popover>`
@@ -226,6 +230,14 @@ export class UMenuItem extends UElement {
     });
   }
 
+  // 떠 있는 하위 메뉴는 호버 · 바깥 누름 · Escape · 감싼 팝오버의 닫힘으로도 바뀐다 — `expanded` 가 보이는 것을 따라간다.
+  private handleSubmenuShow = () => { this.expanded = true; };
+  private handleSubmenuHide = () => { this.expanded = false; };
+
+  /** 마지막으로 헤더를 누른 포인터 — `click` 은 엔진에 따라 포인터 종류를 싣지 않는다. */
+  private pressedWith?: PointerEvent;
+  private handleHeaderPointerDown = (e: PointerEvent) => { this.pressedWith = e; };
+
   private handleHeaderClick = (e: MouseEvent) => {
     // 헤더 슬롯(prefix·suffix·본문)에 둔 버튼·링크의 클릭은 그 컨트롤의 것이다 — 항목을 고르거나 펼치지 않고,
     // 컨트롤의 클릭이 바깥 리스너에 닿도록 전파도 막지 않는다(`<summary>`·`<label>` 안 상호작용 콘텐츠와 같다).
@@ -234,7 +246,7 @@ export class UMenuItem extends UElement {
     if (this.disabled) return;
 
     if (!this.leaf) {
-      this.expanded = !this.expanded;
+      this.pressSubmenu(e);
       return;
     }
     this.fire<PickEventDetail>('pick', {
@@ -247,6 +259,17 @@ export class UMenuItem extends UElement {
       },
     });
   };
+
+  /**
+   * 하위 메뉴를 가진 행을 눌렀다. 떠 있는 하위 메뉴는 포인터가 닿을 때 이미 움직였다 — 마우스는 호버가 열었으니 누름은
+   * 열린 채로 두고(뒤집으면 닫힌다), 터치 · 펜은 닿는 순간 팝오버가 여닫았으니 더 하지 않는다. 키보드는 뒤집는다.
+   */
+  private pressSubmenu(e: MouseEvent) {
+    const pointer = this.pressedWith;
+    this.pressedWith = undefined;
+    if (this.inline || e.detail === 0 || !pointer) this.expanded = !this.expanded;
+    else if (!isCoarsePointer(pointer)) this.expanded = true;
+  }
 
   private handleSlotChange = (e: Event) => {
     const slot = e.target as HTMLSlotElement;

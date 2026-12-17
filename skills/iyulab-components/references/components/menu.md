@@ -18,11 +18,9 @@ Keyboard-navigable menu. Supports single/multiple selection, highlight or checkm
   <u-menu-item value="settings">
     <u-icon slot="prefix" lib="tabler" name="settings"></u-icon>
     Settings
-    <!-- Nested sub-menu -->
-    <u-menu slot="children">
-      <u-menu-item value="profile">Profile</u-menu-item>
-      <u-menu-item value="security">Security</u-menu-item>
-    </u-menu>
+    <!-- Nested items form the sub-menu -->
+    <u-menu-item value="profile">Profile</u-menu-item>
+    <u-menu-item value="security">Security</u-menu-item>
   </u-menu-item>
 </u-menu>
 ```
@@ -75,6 +73,8 @@ after it — so an icon-only trigger needs its own `aria-label`.
 |----------|------|---------|---------|-------------|
 | `open` | `boolean` | `false` | ✓ | Whether the menu is open |
 | `placement` | `Placement` | `'bottom-start'` | — | Side of the button; flips when there is no room |
+| `indicator` | `'highlight'\|'check'` | `'highlight'` | ✓ | How an item with `selected` looks — `check` for a "View" menu that sorts or groups |
+| `inline` | `boolean` | `false` | ✓ | Sub-menus unfold in place instead of floating beside the item — for a narrow screen |
 
 ### Events
 
@@ -106,7 +106,7 @@ after it — so an icon-only trigger needs its own `aria-label`.
 | `indicator` | `'highlight'\|'check'` | `'highlight'` | ✓ | Selected item indicator style |
 | `align` | `'left'\|'center'\|'right'` | `'left'` | ✓ | Item text alignment |
 | `loop` | `boolean` | `false` | ✓ | Keyboard navigation wraps around |
-| `inline` | `boolean` | `false` | ✓ | Horizontal layout |
+| `inline` | `boolean` | `false` | ✓ | Sub-menus unfold in place instead of floating beside the item |
 | `appearance` | `'outlined'\|'plain'` | `'outlined'` | ✓ | `outlined` bordered box · `plain` no border and no padding |
 
 ### Events
@@ -139,7 +139,7 @@ after it — so an icon-only trigger needs its own `aria-label`.
 | `prefix` | Leading content |
 | *(default)* | Item label |
 | `suffix` | Trailing content |
-| `children` | Nested `u-menu` for sub-menu |
+| `children` | Nested `u-menu-item`s — assigned here by themselves when they are direct children |
 
 A control placed in a slot (a button, a link) keeps its own keys and clicks — it does not select or
 activate the menu item, and the menu item's arrow-key navigation applies only while the menu item itself has focus.
@@ -152,7 +152,7 @@ activate the menu item, and the menu item's arrow-key navigation applies only wh
 | `disabled` | `boolean` | `false` | ✓ | Disable the item |
 | `disabledReason` | `string` | — | ✓ | Why the item is disabled (attribute `disabled-reason`). The item stays reachable by keyboard and pointer, shows the reason as a tooltip and as its accessible description, and still cannot be picked |
 | `selected` | `boolean` | `false` | ✓ | Selected state |
-| `expanded` | `boolean` | `false` | ✓ | Sub-menu expanded |
+| `expanded` | `boolean` | `false` | ✓ | Whether the sub-menu is open. A floating sub-menu also sets it when the pointer opens or closes it, and it closes with the popover around the menu |
 | `indicator` | `'highlight'\|'check'` | `'highlight'` | ✓ | Selection indicator |
 | `align` | `'left'\|'center'\|'right'` | `'left'` | ✓ | Text alignment |
 

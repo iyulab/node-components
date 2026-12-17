@@ -4,6 +4,8 @@
 
 ### Added
 
+- **`<u-menu-button>` takes `indicator` and `inline`** and passes them to its menu: a check mark on the chosen item of a
+  "View" menu, and sub-menus that unfold in place where there is no room beside the menu.
 - **`<u-copy-button>` says when the copy failed.** On a page without a secure context, or when the clipboard is refused,
   the button did nothing anyone could see. It now shows a `failed` state — an alert icon in the danger colour, "Copy
   failed" as its name, label or tooltip — for at least three seconds, and pressing it again retries. New locale key:
@@ -28,6 +30,10 @@
 
 ### Fixed
 
+- **A floating sub-menu opens on a press every time.** Its row kept `expanded` after the menu closed, so on the next visit
+  the pointer opened the sub-menu and the press closed it. `expanded` (and `aria-expanded`) now follows what is shown,
+  including a sub-menu the pointer opened; a mouse press on an open one leaves it open; and a popover that closes also
+  closes the popovers opened inside it.
 - **`<u-copy-button>` with a `delay` of 0 or less stays in the copied state**, as documented; it never entered it.
 - **A `<label>` outside a form control names it for a screen reader.** `<label for="due">Due</label><u-date-picker id="due">`
   named only the host, so the box that takes the focus was read by its placeholder. Every form control now takes the text of

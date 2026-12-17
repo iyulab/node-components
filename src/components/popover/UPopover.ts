@@ -2,7 +2,7 @@ import { html, PropertyValues } from "lit";
 import { customElement, property } from "lit/decorators.js";
 
 import { arrayAttrConverter } from "../../utilities/converters.js";
-import { isCoarsePointer } from "../../utilities/elements.js";
+import { containsRendered, isCoarsePointer } from "../../utilities/elements.js";
 import { UFloatingElement } from "../UFloatingElement.js";
 import { OverlayManager } from "../../utilities/OverlayManager.js";
 import { styles } from "./UPopover.styles.js";
@@ -91,6 +91,8 @@ export class UPopover extends UFloatingElement {
   dismissEvent: string[] = [];
 
   private safeTimer?: number;
+  /** 지금 열려 있는 팝오버들 — 바깥 것이 닫히면 그 안에서 열린 것도 닫는다. */
+  private static readonly shown = new Set<UPopover>();
 
   connectedCallback(): void {
     super.connectedCallback();
@@ -100,6 +102,7 @@ export class UPopover extends UFloatingElement {
   disconnectedCallback(): void {
     clearTimeout(this.safeTimer);
     OverlayManager.closeLayer(this);
+    UPopover.shown.delete(this);
     this.forgetPointedContent();
     if (this.anchors) this.unbind(this.anchors);
     super.disconnectedCallback();
@@ -109,6 +112,10 @@ export class UPopover extends UFloatingElement {
     super.updated(changedProperties);
 
     if (changedProperties.has('open') && !this.open) this.forgetPointedContent();
+    if (changedProperties.has('open')) {
+      if (this.open) UPopover.shown.add(this);
+      else if (UPopover.shown.delete(this)) this.hideNested();
+    }
     if (changedProperties.has('open') && this.open && this.autofocus) {
       this.focusTo(0);
     }
@@ -132,6 +139,16 @@ export class UPopover extends UFloatingElement {
 
   render() {
     return html`<slot></slot>`;
+  }
+
+  /**
+   * 이 팝오버 안에서 열린 팝오버를 닫는다 — 그것은 이 상자와 함께 사라졌는데 `open` 이 남으면, 다시 열었을 때 이미 펼쳐져
+   * 있거나 다음 누름이 여는 대신 닫는다(하위 메뉴).
+   */
+  private hideNested(): void {
+    for (const other of [...UPopover.shown]) {
+      if (containsRendered(this, other)) void other.hide();
+    }
   }
 
   public focusTo(index: number): void {
