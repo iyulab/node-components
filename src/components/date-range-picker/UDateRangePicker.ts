@@ -364,9 +364,9 @@ export class UDateRangePicker extends UFormControlElement<string> {
         .validationMessage=${this.validationMessage}
       >
         <div class="container" part="container" ${delegate('click', this.textEntry.handleContainerClick)}
-          style=${`--_icons: ${this.suffixButtonCount()}${chars ? `; --date-range-picker-min-text: ${chars}` : ''}`}>
+          .style=${`--_icons: ${this.suffixButtonCount()}${chars ? `; --date-range-picker-min-text: ${chars}` : ''}`}>
           <input class="text-input" part="input"
-            style=${ifDefined(width ? `inline-size: ${width}` : undefined)}
+            .style=${width ? `inline-size: ${width}` : ''}
             type="text"
             autocomplete="off"
             role="combobox"

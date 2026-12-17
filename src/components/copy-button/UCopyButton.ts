@@ -1,4 +1,4 @@
-import { html, nothing } from 'lit';
+import { html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import type { Placement, OffsetOptions } from '@floating-ui/dom';
 
@@ -99,7 +99,7 @@ export class UCopyButton extends UElement {
       return html`
         <u-button part="button"
           exportparts="icon"
-          style=${outcome ? `min-width:${this.restingWidth}px` : nothing}
+          .style=${outcome ? `min-width:${this.restingWidth}px` : ''}
           ?disabled=${this.disabled}
           .appearance=${this.appearance}
           .rounded=${this.rounded}

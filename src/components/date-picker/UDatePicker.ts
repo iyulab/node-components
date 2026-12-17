@@ -267,9 +267,9 @@ export class UDatePicker extends UFormControlElement<string> {
         .validationMessage=${this.validationMessage}
       >
         <div class="container" part="container" ${delegate('click', this.textEntry.handleContainerClick)}
-          style=${`--_icons: ${this.suffixButtonCount()}${chars ? `; --date-picker-min-text: ${chars}` : ''}`}>
+          .style=${`--_icons: ${this.suffixButtonCount()}${chars ? `; --date-picker-min-text: ${chars}` : ''}`}>
           <input class="text-input" part="input"
-            style=${ifDefined(chars ? `inline-size: ${chars}` : undefined)}
+            .style=${chars ? `inline-size: ${chars}` : ''}
             type="text"
             inputmode=${datetime ? 'text' : 'numeric'}
             autocomplete="off"

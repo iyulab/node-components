@@ -104,7 +104,7 @@ export class URating extends UFormControlElement<number> {
 
                 <span class="symbol-fg" part="symbol-fg" 
                   ?hidden=${fill <= 0} 
-                  style="width: ${fill * 100}%">
+                  .style=${`width: ${fill * 100}%`}>
                   ${this.symbol
                     ? this.symbol.cloneNode(true)
                     : html`<u-icon lib="internal" name="star-fill"></u-icon>`}

@@ -157,7 +157,7 @@ export class Dialog {
     const result = await this.present({
       ...options,
       content: html`
-        <div style="display: flex; flex-direction: column; gap: 12px;">
+        <div .style=${'display: flex; flex-direction: column; gap: 12px'}>
           <div id=${messageId}>${message}</div>
           <u-input
             type=${(options?.type || 'text') as InputType}
@@ -207,10 +207,10 @@ export class Dialog {
     const actions = options.actions && options.actions.length > 0 ? options.actions : null;
 
     render(html`
-      <div style="min-width: 320px; font-size: 14px; line-height: 1.6;">
+      <div .style=${'min-width: 320px; font-size: 14px; line-height: 1.6'}>
         ${content}
         ${actions ? html`
-          <div style="display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px;">
+          <div .style=${'display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px'}>
             ${actions.map(action => html`
               <u-button
                 appearance=${action.appearance || 'solid'}

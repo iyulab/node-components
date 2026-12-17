@@ -270,8 +270,8 @@ export class USteps extends UElement {
       <div class="base" part="base">
         ${this.label ? html`<span class="label" part="label" aria-hidden="true">${this.label}</span>` : nothing}
         <ol class="list" part="list" aria-label=${ifDefined(name)}
-          style=${ifDefined(bars ? `grid-template-columns: repeat(${Math.max(1, this.items.length)}, minmax(0, 1fr))`
-            : cells ? `--_count: ${Math.max(1, this.items.length)}` : undefined)}>
+          .style=${bars ? `grid-template-columns: repeat(${Math.max(1, this.items.length)}, minmax(0, 1fr))`
+            : cells ? `--_count: ${Math.max(1, this.items.length)}` : ''}>
           ${this.items.map((item, i) => {
             const status = this.statusOf(i);
             const travelled = i < last && status === 'complete';
@@ -287,7 +287,7 @@ export class USteps extends UElement {
                 @pointerenter=${this.interactive ? () => this.highlight(i) : undefined}
                 @pointerleave=${this.interactive ? () => this.highlight(null) : undefined}
                 @keydown=${this.interactive ? (e: KeyboardEvent) => this.onStepKeydown(e, i) : undefined}
-                style=${ifDefined(progress === undefined ? undefined : `--_progress: ${progress * 100}%`)}
+                .style=${progress === undefined ? '' : `--_progress: ${progress * 100}%`}
                 aria-current=${ifDefined(status === 'current' ? 'step' : undefined)}>
                 <span class="marker" part="marker" aria-hidden="true">${status === 'complete' && !plain ? CHECK : nothing}</span>
                 <span class="title" part="title">${overdue ? OVERDUE : nothing}<bdi>${item.label}</bdi></span>

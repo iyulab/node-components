@@ -248,7 +248,7 @@ export class USelect extends UFormControlElement<string | string[]> {
              입력기가 조합을 시작하지 못한다. 검색 불가면 트리거 자신이 콤보박스다(APG «select-only»). -->
         <div class="container ${this.typing ? 'typing' : ''} ${this.multiple && !this.valueAsArray.length ? 'no-chips' : ''}" part="container"
           tabindex=${ifDefined(this.searchable ? undefined : this.effectivelyDisabled ? "-1" : "0")}
-          style=${`--_clear: ${this.clearable && this.hasValue && !this.effectivelyDisabled && !this.readonly ? 1 : 0}${chars ? `; --select-min-text: ${chars}; --_chars: ${chars}` : ''}`}
+          .style=${`--_clear: ${this.clearable && this.hasValue && !this.effectivelyDisabled && !this.readonly ? 1 : 0}${chars ? `; --select-min-text: ${chars}; --_chars: ${chars}` : ''}`}
           role=${ifDefined(this.searchable ? undefined : 'combobox')}
           aria-disabled=${ifDefined(!this.searchable && this.effectivelyDisabled ? 'true' : undefined)}
           aria-label=${ifDefined(this.searchable ? undefined : this.resolvedAriaLabel)}

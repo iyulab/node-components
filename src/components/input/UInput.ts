@@ -216,12 +216,12 @@ export class UInput extends UFormControlElement<string> {
         .validationMessage=${this.validationMessage}
       >
         <div class="container" part="container"
-          style=${`--_icons: ${(showStepper ? 2 : 0) + (showClear ? 1 : 0) + (showToggle ? 1 : 0)}${this.charsWidth.width ? `; --input-min-text: ${this.charsWidth.width}` : ''}`}>
+          .style=${`--_icons: ${(showStepper ? 2 : 0) + (showClear ? 1 : 0) + (showToggle ? 1 : 0)}${this.charsWidth.width ? `; --input-min-text: ${this.charsWidth.width}` : ''}`}>
 
           <span class="affix affix-prefix" ?hidden=${!this.affixes.has('prefix')}><slot name="prefix"></slot></span>
 
           <input part="input"
-            style=${ifDefined(this.charsWidth.width ? `inline-size: ${this.charsWidth.width}` : undefined)}
+            .style=${this.charsWidth.width ? `inline-size: ${this.charsWidth.width}` : ''}
             type=${isNumber || (this.type === 'password' && this.showPassword) ? 'text' : this.type}
             aria-label=${ifDefined(this.resolvedAriaLabel)}
             aria-description=${ifDefined(this.resolvedAriaDescription)}

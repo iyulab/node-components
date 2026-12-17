@@ -109,14 +109,14 @@ export class UMeter extends UElement {
     return html`
       <div class="scale">
         <div class="track" part="track">
-          ${range ? nothing : html`<div class="fill" part="fill" style="width: ${this.percent(this.value)}%"></div>`}
+          ${range ? nothing : html`<div class="fill" part="fill" .style=${`width: ${this.percent(this.value)}%`}></div>`}
         </div>
         ${range ? html`
           <div class="range" part="range"
-            style="inset-inline-start: ${this.percent(range[0])}%; width: ${this.percent(range[1]) - this.percent(range[0])}%"></div>
-          <div class="point" part="point" style="inset-inline-start: ${this.percent(this.value)}%"></div>
+            .style=${`inset-inline-start: ${this.percent(range[0])}%; width: ${this.percent(range[1]) - this.percent(range[0])}%`}></div>
+          <div class="point" part="point" .style=${`inset-inline-start: ${this.percent(this.value)}%`}></div>
         ` : nothing}
-        ${marks.map((m) => html`<div class="mark" part="mark" style="inset-inline-start: ${this.percent(m.value)}%"></div>`)}
+        ${marks.map((m) => html`<div class="mark" part="mark" .style=${`inset-inline-start: ${this.percent(m.value)}%`}></div>`)}
       </div>
       ${labelled.length ? html`
         <div class="labels">

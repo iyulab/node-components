@@ -63,7 +63,7 @@ export class UDialog extends UOverlayElement {
           <div class="header" part="header"
             ?hidden=${!this.hasHeader && !this.closable}>
             <slot name="header" @slotchange=${this.handleHeaderSlotChange}></slot>
-            <div style="flex: 1;"></div>
+            <div class="spacer"></div>
             <u-button class="close-btn" part="close-btn"
               appearance="plain"
               ?hidden=${!this.closable}

@@ -675,7 +675,7 @@ export class UTour extends UElement {
     const missing = this.missingActive;
     const canNext = (manual || this.holding) && !missing;
     const title = step.title?.trim();
-    return html`<div class="layer" part="layer" style=${`z-index: ${OverlayManager.tourZIndex}`} ?hidden=${!this.shown} ?data-missing=${missing}>
+    return html`<div class="layer" part="layer" .style=${`z-index: ${OverlayManager.tourZIndex}`} ?hidden=${!this.shown} ?data-missing=${missing}>
       <div class="scrim" part="scrim"></div>
       <div class="highlight" part="highlight" hidden></div>
       <div class="card" part="card" role="dialog" tabindex="-1"

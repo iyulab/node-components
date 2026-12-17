@@ -30,6 +30,9 @@
 
 ### Fixed
 
+- **No element writes an inline `style` attribute.** Under a policy without `style-src 'unsafe-inline'` the browser refused
+  them: each one was an error in the console, and a slider's thumb, a meter's fill or a carousel's slide stood in the wrong
+  place. The values are now set through the CSSOM, which such a policy allows.
 - **A floating sub-menu opens on a press every time.** Its row kept `expanded` after the menu closed, so on the next visit
   the pointer opened the sub-menu and the press closed it. `expanded` (and `aria-expanded`) now follows what is shown,
   including a sub-menu the pointer opened; a mouse press on an open one leaves it open; and a popover that closes also

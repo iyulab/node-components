@@ -163,14 +163,14 @@ export class USlider extends UFormControlElement<number | number[]> {
         >
           <div class="track" part="track">
             <div class="fill" part="fill"
-              style="inset-inline-start: ${this.fillStart}%; width: ${this.fillEnd - this.fillStart}%">
+              .style=${`inset-inline-start: ${this.fillStart}%; width: ${this.fillEnd - this.fillStart}%`}>
             </div>
           </div>
 
           <div class="marks" ?hidden=${!this.hasMarks}>
             ${this.marks?.map(m => html`
                 <span class="mark" part="mark" 
-                  style="inset-inline-start: ${this.valToPercent(m.value)}%"
+                  .style=${`inset-inline-start: ${this.valToPercent(m.value)}%`}
                 ></span>`
               )}
           </div>
@@ -182,7 +182,7 @@ export class USlider extends UFormControlElement<number | number[]> {
         <div class="mark-labels" ?hidden=${!this.hasMarks}>
           ${this.marks?.map(m => html`
               <span class="mark-label" part="mark-label"
-                style="inset-inline-start: ${this.valToPercent(m.value)}%">
+                .style=${`inset-inline-start: ${this.valToPercent(m.value)}%`}>
                 ${m.label}
               </span>`
             )}
@@ -266,7 +266,7 @@ export class USlider extends UFormControlElement<number | number[]> {
         aria-orientation="horizontal"
         aria-disabled=${this.effectivelyDisabled ? 'true' : 'false'}
         ?hidden=${isEnd && !this.range}
-        style="inset-inline-start: ${pct}%"
+        .style=${`inset-inline-start: ${pct}%`}
         tabindex=${this.effectivelyDisabled || (isEnd && !this.range) ? -1 : 0}
         data-thumb=${thumb}
         @keydown=${this.handleThumbKeyDown}

@@ -83,17 +83,17 @@ export class UProgressBar extends UElement {
 
     return html`
       <div class="buffer" part="buffer" ?hidden=${!hasBuffer}
-        style=${`transform: scaleX(${this.bufferProgress})`}
+        .style=${`transform: scaleX(${this.bufferProgress})`}
       ></div>
 
       <div class="indicator" part="indicator"
-        style=${this.indeterminate ? '' : `transform: scaleX(${this.progress})`}
+        .style=${this.indeterminate ? '' : `transform: scaleX(${this.progress})`}
       ></div>
 
       <div class="segments" part="segments" ?hidden=${!hasSegments}>
         ${Array.from({ length: Math.max(this.segments - 1, 0) }, (_, i) => {
           const left = ((i + 1) / this.segments) * 100;
-          return html`<div class="segment-gap" style="left: ${left}%; width: ${this.segmentGap}px;"></div>`;
+          return html`<div class="segment-gap" .style=${`left: ${left}%; width: ${this.segmentGap}px`}></div>`;
         })}
       </div>
 

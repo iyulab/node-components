@@ -125,4 +125,9 @@ export const styles = css`
     justify-content: flex-end;
     gap: var(--u-space-sm, 8px);
   }
+
+  /* 남는 자리를 채운다 — 인라인 style 속성은 엄격한 CSP(style-src)에 막힌다. */
+  .spacer {
+    flex: 1;
+  }
 `;

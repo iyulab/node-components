@@ -219,7 +219,7 @@ export class UCarousel extends UElement {
         @pointermove=${this.draggable ? this.handlePointerMove : null}
         @pointerup=${this.draggable ? this.handlePointerUp : null}
         @pointerleave=${this.draggable ? this.handlePointerUp : null}>
-        <div part="slides" class="slides" style="${style}"
+        <div part="slides" class="slides" .style=${style}
           aria-live=${ifDefined(this.autoplay ? (this.rotating ? 'off' : 'polite') : undefined)}>
           <slot @slotchange=${this.handleSlotChange}></slot>
         </div>
@@ -270,7 +270,7 @@ export class UCarousel extends UElement {
       const fill = i === current && this.rotating
         // 장이 바뀌거나 다시 넘기기 시작하면 새 요소로 — 애니메이션이 처음부터 타이머와 함께 돈다.
         ? keyed(`${this.index}`, html`<span part="dot-progress" class="tab-fill running"
-            style="animation-duration: ${this.autoplayInterval}ms"></span>`)
+            .style=${`animation-duration: ${this.autoplayInterval}ms`}></span>`)
         : html`<span part="dot-progress" class="tab-fill" ?full=${i < current}></span>`;
       return html`
         <button part="dot" class="tab"
