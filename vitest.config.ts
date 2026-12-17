@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitest/config';
 import { playwright } from '@vitest/browser-playwright';
+import type { BrowserCommand } from 'vitest/node';
 
 // 테스트 전용 설정. vite.config.ts의 빌드 플러그인(react-wrapper/glob)을
 // 로드하지 않도록 vitest 전용 config를 분리한다 — 테스트 실행이 dist/를
@@ -20,6 +21,12 @@ const WEBKIT_AXIS = [
   'input-combobox-keyboard', 'date-text-live-value',
 ];
 
+/** 마우스를 페이지의 먼 구석으로 옮긴다 — 시험 사이에 남은 포인터가 다음 시험의 요소를 호버하지 않게(`tests/browser/pointer.ts`). */
+const parkMouse: BrowserCommand<[]> = async ({ page }) => {
+  const size = page.viewportSize() ?? { width: 1280, height: 720 };
+  await page.mouse.move(size.width - 1, size.height - 1);
+};
+
 export default defineConfig({
   test: {
     projects: [
@@ -35,8 +42,10 @@ export default defineConfig({
         test: {
           name: 'browser',
           include: ['tests/browser/**/*.test.ts'],
+          setupFiles: ['tests/browser/setup-pointer.ts'],
           browser: {
             enabled: true,
+            commands: { parkMouse },
             // 실제 스크롤바로 — headless 기본(`--hide-scrollbars`)은 스크롤바 폭이 0 이라 «스크롤바가 폭을 먹는» 결함을 못 본다.
             provider: playwright({ launchOptions: { ignoreDefaultArgs: ['--hide-scrollbars'] } }),
             // ⚠`headless: true` 명시가 필요하다 — 지정하지 않으면(로컬 실행 시 UI 기본
@@ -97,8 +106,10 @@ export default defineConfig({
         test: {
           name: 'webkit',
           include: WEBKIT_AXIS.map((name) => `tests/browser/${name}.browser.test.ts`),
+          setupFiles: ['tests/browser/setup-pointer.ts'],
           browser: {
             enabled: true,
+            commands: { parkMouse },
             provider: playwright(),
             instances: [{ browser: 'webkit', headless: true }],
           },

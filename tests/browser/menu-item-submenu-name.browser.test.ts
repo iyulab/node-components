@@ -3,7 +3,6 @@ import '../../src/components/menu/UMenu.js';
 import '../../src/components/menu-item/UMenuItem.js';
 import type { UMenuItem } from '../../src/components/menu-item/UMenuItem.js';
 import { axTree } from './ax.js';
-import { parkPointer } from './pointer.js';
 
 /**
  * 하위 메뉴를 가진 `u-menu-item` 의 이름은 자기 라벨뿐이다. 역할이 호스트에 있고 하위 항목은 그 자식이라, 내용에서 짓는
@@ -11,8 +10,6 @@ import { parkPointer } from './pointer.js';
  * { name: 'Theme' })` 가 부모를 못 찾음). 하위 메뉴가 있음과 열림도 알린다(WAI-ARIA 메뉴 패턴).
  */
 const mount = async (html: string) => {
-  // 포인터가 앞 시험의 자리에 남아 있으면 그 아래에 선 행이 호버로 하위 메뉴를 연다.
-  await parkPointer();
   document.body.innerHTML = html;
   for (const el of document.querySelectorAll<HTMLElement & { updateComplete?: Promise<unknown> }>('*')) await el.updateComplete;
   await new Promise((r) => setTimeout(r, 50));
