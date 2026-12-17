@@ -13,7 +13,8 @@ const mount = async (html: string, target?: string) => {
   document.body.innerHTML = `<div style="${target ? `--u-target-size:${target};` : ''}font-size:14px">${html}</div>`;
   const el = document.body.firstElementChild!.firstElementChild as HTMLElement & { updateComplete: Promise<unknown> };
   await el.updateComplete;
-  await new Promise((r) => requestAnimationFrame(() => r(null)));
+  // 폭은 첫 프레임의 ResizeObserver 가 잰다 — rAF 는 그 앞에 돌므로 한 번만 기다리면 재기 전의 폭을 읽는다.
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => r(null))));
   return el;
 };
 const box = (el: HTMLElement, sel: string) => el.shadowRoot!.querySelector(sel)!.getBoundingClientRect();
