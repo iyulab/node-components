@@ -94,5 +94,7 @@
   "tourPrevious": "前へ",
   "tourNext": "次へ",
   "tourFinish": "完了",
-  "tourEnd": "ツアーを終了"
+  "tourEnd": "ツアーを終了",
+  "tourActClick": "ハイライトされた部分を押してください",
+  "tourActHere": "ハイライトされた部分で続けてください"
 }

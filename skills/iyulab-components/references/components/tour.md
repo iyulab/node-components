@@ -59,7 +59,7 @@ tour.start();
 | `{ appears: selector }` | Moves on when an element matching the selector is shown (`visibility: hidden` is not shown — a closed `u-dialog` does not count). Held like the function form when you come back to it |
 | `{ gone: selector }` | Moves on when no shown element matches the selector (also at once if there is none) |
 
-A step whose `advance` is not `'next'` has no «Next» button — the user is meant to do the thing. «Previous» and «End tour» are always there.
+A step whose `advance` is not `'next'` has no «Next» button — the user is meant to do the thing. «Previous» and «End tour» are always there. Where «Next» would stand the card says what moves the tour on — «Press the highlighted area» for `'click'`, «Continue in the highlighted area» for a condition — and the border around the target pulses (it stands still under `prefers-reduced-motion`). The words are the locale keys `tourActClick` and `tourActHere`; they are read out with the step. A step without a `target` has no such line.
 
 **A target that is not there.** When a step starts and its target is not shown (missing or `display: none`), the page is *not* dimmed:
 the tour waits up to `timeout` — a dialog may be opening — and lights the target when it appears. If it never does, the tour emits
@@ -142,6 +142,7 @@ values» helper) are inside the card, so Tab reaches them.
 | `end` | The «End tour» button |
 | `previous` | The «Previous» button |
 | `next` | The «Next» / «Finish» button |
+| `cue` | The line that stands in place of «Next» on a step the user moves on by acting in the page |
 
 Colours come from the existing tokens (`--u-overlay-bg-color` for the dim, `--u-primary-color` for the highlight,
 `--u-panel-bg-color` / `--u-border-color` / `--u-shadow-xl` for the card); there are no tour-specific tokens.

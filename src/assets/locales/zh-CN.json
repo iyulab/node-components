@@ -94,5 +94,7 @@
   "tourPrevious": "上一步",
   "tourNext": "下一步",
   "tourFinish": "完成",
-  "tourEnd": "结束引导"
+  "tourEnd": "结束引导",
+  "tourActClick": "请点击高亮区域",
+  "tourActHere": "请在高亮区域继续操作"
 }

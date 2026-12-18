@@ -94,5 +94,7 @@
   "tourPrevious": "ก่อนหน้า",
   "tourNext": "ถัดไป",
   "tourFinish": "เสร็จสิ้น",
-  "tourEnd": "จบการแนะนำ"
+  "tourEnd": "จบการแนะนำ",
+  "tourActClick": "กดบริเวณที่ไฮไลต์",
+  "tourActHere": "ดำเนินการต่อในบริเวณที่ไฮไลต์"
 }

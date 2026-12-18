@@ -94,5 +94,7 @@
   "tourPrevious": "Zurück",
   "tourNext": "Weiter",
   "tourFinish": "Fertig",
-  "tourEnd": "Tour beenden"
+  "tourEnd": "Tour beenden",
+  "tourActClick": "Klicken Sie auf den hervorgehobenen Bereich",
+  "tourActHere": "Fahren Sie im hervorgehobenen Bereich fort"
 }

@@ -122,6 +122,33 @@ export const styles = css`
   .end {
     margin-inline-end: auto;
   }
+  /* «다음» 이 없는 단계 — 그 자리에 «무엇을 해야 넘어가는가» 가 선다. 단추가 아니라 말이다. */
+  .cue {
+    color: var(--u-primary-color-strong, #1565C0);
+    font-size: 0.9em;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+
+  /* 사용자의 행동을 기다리는 단계 — 강조 테두리가 맥박쳐 눈을 대상으로 데려간다. 반복의 리듬이라 «동작 줄이기» 에서는 끈다. */
+  .layer[data-act] .highlight {
+    --_tour-pulse: var(--u-primary-color, #1976D2);
+    animation: act-pulse 1.6s ease-out infinite;
+  }
+  @keyframes act-pulse {
+    0% {
+      box-shadow: 0 0 0 0 color-mix(in srgb, var(--_tour-pulse) 55%, transparent);
+    }
+    70%, 100% {
+      box-shadow: 0 0 0 10px transparent;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .layer[data-act] .highlight {
+      animation: none;
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--_tour-pulse) 35%, transparent);
+    }
+  }
 
   /* 화면에는 없고 보조기술에만 읽히는 알림 영역. */
   .live {
@@ -142,6 +169,12 @@ export const styles = css`
     .highlight {
       forced-color-adjust: none;
       border-color: Highlight;
+    }
+    .layer[data-act] .highlight {
+      --_tour-pulse: Highlight;
+    }
+    .cue {
+      color: CanvasText;
     }
     .card {
       border-color: CanvasText;

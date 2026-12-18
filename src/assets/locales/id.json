@@ -94,5 +94,7 @@
   "tourPrevious": "Sebelumnya",
   "tourNext": "Berikutnya",
   "tourFinish": "Selesai",
-  "tourEnd": "Akhiri tur"
+  "tourEnd": "Akhiri tur",
+  "tourActClick": "Tekan area yang disorot",
+  "tourActHere": "Lanjutkan di area yang disorot"
 }

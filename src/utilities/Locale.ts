@@ -139,7 +139,9 @@ export type LocaleMessageKey =
   | 'tourPrevious'
   | 'tourNext'
   | 'tourFinish'
-  | 'tourEnd';
+  | 'tourEnd'
+  | 'tourActClick'
+  | 'tourActHere';
 
 type LocaleTable = Record<LocaleMessageKey, string>;
 

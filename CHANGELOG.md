@@ -4,6 +4,11 @@
 
 ### Added
 
+- **`<u-tour>` says what to do on a step that has no «Next».** A step with `advance: 'click'` or a condition showed only
+  «Previous» and «End tour», so a user looking for «Next» took the tour for stuck. Where «Next» would stand the card now
+  reads «Press the highlighted area» (`'click'`) or «Continue in the highlighted area» (a condition), the line is read out
+  with the step, and the border around the target pulses — still under `prefers-reduced-motion`. New part `cue`; new
+  locale keys `tourActClick` and `tourActHere`. A step without a target is unchanged.
 - **`<u-menu-button>` takes `indicator` and `inline`** and passes them to its menu: a check mark on the chosen item of a
   "View" menu, and sub-menus that unfold in place where there is no room beside the menu.
 - **`<u-copy-button>` says when the copy failed.** On a page without a secure context, or when the clipboard is refused,

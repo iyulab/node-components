@@ -178,6 +178,30 @@ describe('u-tour — 단계가 넘어가는 조건', () => {
     expect(log).toEqual(['handler(step 0)']); // 핸들러가 단계가 바뀌기 전에 돌았다
   });
 
+  it('🔴«다음» 이 없는 단계는 그 자리에 할 일을 말하고(알림에도 읽힌다) 강조 테두리가 맥박친다 — «다음» 이 있는 단계에는 없다', async () => {
+    const { tour, rec } = await mount(PAGE, [
+      { target: '#a', content: 'Open the form', advance: 'click' },
+      { target: '#b', content: 'Fill it', advance: () => false },
+      { target: '#c', content: 'Read this' },
+    ]);
+    tour.start();
+    await expect.poll(() => rec.steps).toEqual([0]);
+    expect(inner(tour, '.cue').textContent).toBe('Press the highlighted area');
+    expect(inner(tour, '.footer').lastElementChild).toBe(inner(tour, '.cue')); // «다음» 이 서던 자리
+    expect(getComputedStyle(inner(tour, '.highlight')).animationName).toBe('act-pulse');
+    await expect.poll(() => inner(tour, '.live').textContent).toBe('Step 1 of 3. Open the form. Press the highlighted area');
+
+    await userEvent.click(q('#a'));
+    await expect.poll(() => rec.steps).toEqual([0, 1]);
+    expect(inner(tour, '.cue').textContent).toBe('Continue in the highlighted area');
+
+    tour.next();
+    await expect.poll(() => rec.steps).toEqual([0, 1, 2]);
+    await settle();
+    expect(tour.shadowRoot!.querySelector('.cue')).toBeNull();
+    expect(getComputedStyle(inner(tour, '.highlight')).animationName).toBe('none');
+  });
+
   it('🔴advance: 함수 — 앱 조건이 참이 되면(DOM 이 안 바뀌어도 check · 주기 확인으로) 넘어간다', async () => {
     let saved = false;
     const { tour, rec } = await mount(PAGE, [

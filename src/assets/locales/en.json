@@ -94,5 +94,7 @@
   "tourPrevious": "Previous",
   "tourNext": "Next",
   "tourFinish": "Finish",
-  "tourEnd": "End tour"
+  "tourEnd": "End tour",
+  "tourActClick": "Press the highlighted area",
+  "tourActHere": "Continue in the highlighted area"
 }

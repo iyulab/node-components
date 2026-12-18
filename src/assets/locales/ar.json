@@ -94,5 +94,7 @@
   "tourPrevious": "السابق",
   "tourNext": "التالي",
   "tourFinish": "إنهاء",
-  "tourEnd": "إنهاء الجولة"
+  "tourEnd": "إنهاء الجولة",
+  "tourActClick": "اضغط على الجزء المميّز",
+  "tourActHere": "تابع في الجزء المميّز"
 }

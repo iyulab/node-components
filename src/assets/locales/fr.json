@@ -94,5 +94,7 @@
   "tourPrevious": "Précédent",
   "tourNext": "Suivant",
   "tourFinish": "Terminer",
-  "tourEnd": "Quitter la visite"
+  "tourEnd": "Quitter la visite",
+  "tourActClick": "Cliquez sur la zone en surbrillance",
+  "tourActHere": "Continuez dans la zone en surbrillance"
 }

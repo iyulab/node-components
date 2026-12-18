@@ -189,6 +189,7 @@ function deepActiveElement(): HTMLElement | null {
  * @csspart end - «둘러보기 종료» 단추
  * @csspart previous - «이전» 단추
  * @csspart next - «다음» · «끝내기» 단추
+ * @csspart cue - «다음» 이 없는 단계에서 그 자리에 서는 말(«강조된 곳을 누르세요») — 그동안 강조 테두리가 맥박친다
  *
  * @slot header - 카드 맨 위(진행 표시 위)에 서는 앱 내용 — 예: 둘러보기 제목. 진행 중에만 그려진다.
  *
@@ -264,6 +265,17 @@ export class UTour extends UElement {
       return 'click';
     }
     return 'condition';
+  }
+
+  /**
+   * «다음» 이 없는 단계에서 그 자리에 서는 말 — 사용자가 화면에서 직접 해야 넘어간다는 것을 카드가 말한다. 대상이 있는 단계에만 선다
+   * (막이 대상 밖의 클릭을 삼키므로 «강조된 곳» 이 곧 할 수 있는 자리다). «다음» 이 서는 동안(`holding`)과 `missing` 안내 중에는 없다.
+   */
+  private get cue(): string | undefined {
+    if (this.missingActive || this.holding || !this.targetEl) return undefined;
+    const kind = this.advanceKind;
+    if (kind === 'next') return undefined;
+    return Locale.getValue(kind === 'click' ? 'tourActClick' : 'tourActHere');
   }
 
   // ───────────────────────── 공개 메서드 ─────────────────────────
@@ -530,7 +542,8 @@ export class UTour extends UElement {
       if (!missing) this.stepAnnounced = true;
       const body = this.renderRoot.querySelector('.body')?.textContent?.trim() ?? '';
       const position = Locale.getValue('tourStepOf', { n: this.shownIndex + 1, total: this.steps.length });
-      this.announcement = body ? `${position}. ${body}` : position;
+      const cue = this.renderRoot.querySelector('.cue')?.textContent?.trim();
+      this.announcement = [position, body, cue].filter(Boolean).join('. ');
       if (!missing) this.fire<UTourStepDetail>('step', { detail: { index: this.shownIndex, step }, cancelable: false });
     }
   }
@@ -674,8 +687,9 @@ export class UTour extends UElement {
     const manual = this.advanceKind === 'next';
     const missing = this.missingActive;
     const canNext = (manual || this.holding) && !missing;
+    const cue = this.cue;
     const title = step.title?.trim();
-    return html`<div class="layer" part="layer" .style=${`z-index: ${OverlayManager.tourZIndex}`} ?hidden=${!this.shown} ?data-missing=${missing}>
+    return html`<div class="layer" part="layer" .style=${`z-index: ${OverlayManager.tourZIndex}`} ?hidden=${!this.shown} ?data-missing=${missing} ?data-act=${cue !== undefined}>
       <div class="scrim" part="scrim"></div>
       <div class="highlight" part="highlight" hidden></div>
       <div class="card" part="card" role="dialog" tabindex="-1"
@@ -690,6 +704,7 @@ export class UTour extends UElement {
           ${last && canNext ? nothing : html`<u-button class="end" part="end" size="sm" appearance="plain" ${delegate('click', this.onEnd)}>${Locale.getValue('tourEnd')}</u-button>`}
           ${this.shownIndex > 0 ? html`<u-button class="previous" part="previous" size="sm" appearance="outlined" ${delegate('click', this.onPrevious)}>${Locale.getValue('tourPrevious')}</u-button>` : nothing}
           ${canNext ? html`<u-button class="next" part="next" size="sm" ?disabled=${this.blocked} ${delegate('click', this.onNext)}>${Locale.getValue(last ? 'tourFinish' : 'tourNext')}</u-button>` : nothing}
+          ${cue === undefined ? nothing : html`<span class="cue" part="cue">${cue}</span>`}
         </div>
       </div>
       <div class="live" aria-live="polite" aria-atomic="true">${this.announcement}</div>

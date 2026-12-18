@@ -94,5 +94,7 @@
   "tourPrevious": "上一步",
   "tourNext": "下一步",
   "tourFinish": "完成",
-  "tourEnd": "結束導覽"
+  "tourEnd": "結束導覽",
+  "tourActClick": "請點選醒目提示的區域",
+  "tourActHere": "請在醒目提示的區域繼續操作"
 }
