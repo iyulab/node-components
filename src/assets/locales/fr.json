@@ -96,5 +96,9 @@
   "tourFinish": "Terminer",
   "tourEnd": "Quitter la visite",
   "tourActClick": "Cliquez sur la zone en surbrillance",
-  "tourActHere": "Continuez dans la zone en surbrillance"
+  "tourActHere": "Continuez dans la zone en surbrillance",
+  "scanFieldLabel": "Code",
+  "scanFieldReady": "Prêt à scanner",
+  "scanFieldPaused": "En pause — cliquez pour scanner",
+  "scanFieldOffline": "Hors ligne — enregistrement sur l’appareil"
 }

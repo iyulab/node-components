@@ -83,6 +83,7 @@ import { UButton, UInput } from '@iyulab/components/react';
 - [`u-switch`](./references/components/switch.md) — Toggle switch
 - [`u-slider`](./references/components/slider.md) — Range slider; single-thumb or dual-thumb (range) mode
 - [`u-rating`](./references/components/rating.md) — Star/custom-symbol rating input
+- [`u-scan-field`](./references/components/scan-field.md) — Barcode/QR reader input: one `scan` event per Enter, can take keystrokes typed anywhere on a waiting screen
 - [`u-field`](./references/components/field.md) — Layout wrapper providing label, description, and validation message
 - [`u-form`](./references/components/form.md) — Form group with two-way model binding and validation
 - [`u-option`](./references/components/option.md) — Selectable option item for `u-select`, `u-radio`, `u-input`

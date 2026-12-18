@@ -96,5 +96,9 @@
   "tourFinish": "Finish",
   "tourEnd": "End tour",
   "tourActClick": "Press the highlighted area",
-  "tourActHere": "Continue in the highlighted area"
+  "tourActHere": "Continue in the highlighted area",
+  "scanFieldLabel": "Code",
+  "scanFieldReady": "Ready to scan",
+  "scanFieldPaused": "Paused — click to scan",
+  "scanFieldOffline": "Offline — saving on this device"
 }

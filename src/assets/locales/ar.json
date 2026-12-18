@@ -96,5 +96,9 @@
   "tourFinish": "إنهاء",
   "tourEnd": "إنهاء الجولة",
   "tourActClick": "اضغط على الجزء المميّز",
-  "tourActHere": "تابع في الجزء المميّز"
+  "tourActHere": "تابع في الجزء المميّز",
+  "scanFieldLabel": "الرمز",
+  "scanFieldReady": "جاهز للمسح",
+  "scanFieldPaused": "متوقف — انقر للمسح",
+  "scanFieldOffline": "غير متصل — يتم الحفظ على الجهاز"
 }

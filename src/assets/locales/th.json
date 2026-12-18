@@ -96,5 +96,9 @@
   "tourFinish": "เสร็จสิ้น",
   "tourEnd": "จบการแนะนำ",
   "tourActClick": "กดบริเวณที่ไฮไลต์",
-  "tourActHere": "ดำเนินการต่อในบริเวณที่ไฮไลต์"
+  "tourActHere": "ดำเนินการต่อในบริเวณที่ไฮไลต์",
+  "scanFieldLabel": "รหัส",
+  "scanFieldReady": "พร้อมสแกน",
+  "scanFieldPaused": "หยุดชั่วคราว — คลิกเพื่อสแกน",
+  "scanFieldOffline": "ออฟไลน์ — กำลังบันทึกในอุปกรณ์"
 }

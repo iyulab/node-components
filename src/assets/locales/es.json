@@ -96,5 +96,9 @@
   "tourFinish": "Finalizar",
   "tourEnd": "Salir del recorrido",
   "tourActClick": "Pulse el área resaltada",
-  "tourActHere": "Continúe en el área resaltada"
+  "tourActHere": "Continúe en el área resaltada",
+  "scanFieldLabel": "Código",
+  "scanFieldReady": "Listo para escanear",
+  "scanFieldPaused": "En pausa — haga clic para escanear",
+  "scanFieldOffline": "Sin conexión — guardando en el dispositivo"
 }

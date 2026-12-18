@@ -96,5 +96,9 @@
   "tourFinish": "Fertig",
   "tourEnd": "Tour beenden",
   "tourActClick": "Klicken Sie auf den hervorgehobenen Bereich",
-  "tourActHere": "Fahren Sie im hervorgehobenen Bereich fort"
+  "tourActHere": "Fahren Sie im hervorgehobenen Bereich fort",
+  "scanFieldLabel": "Code",
+  "scanFieldReady": "Bereit zum Scannen",
+  "scanFieldPaused": "Pausiert — zum Scannen klicken",
+  "scanFieldOffline": "Offline — wird auf dem Gerät gespeichert"
 }

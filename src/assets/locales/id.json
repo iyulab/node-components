@@ -96,5 +96,9 @@
   "tourFinish": "Selesai",
   "tourEnd": "Akhiri tur",
   "tourActClick": "Tekan area yang disorot",
-  "tourActHere": "Lanjutkan di area yang disorot"
+  "tourActHere": "Lanjutkan di area yang disorot",
+  "scanFieldLabel": "Kode",
+  "scanFieldReady": "Siap memindai",
+  "scanFieldPaused": "Dijeda — klik untuk memindai",
+  "scanFieldOffline": "Luring — menyimpan di perangkat"
 }

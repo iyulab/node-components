@@ -96,5 +96,9 @@
   "tourFinish": "完了",
   "tourEnd": "ツアーを終了",
   "tourActClick": "ハイライトされた部分を押してください",
-  "tourActHere": "ハイライトされた部分で続けてください"
+  "tourActHere": "ハイライトされた部分で続けてください",
+  "scanFieldLabel": "コード",
+  "scanFieldReady": "スキャン待機中",
+  "scanFieldPaused": "停止中 — クリックしてスキャン",
+  "scanFieldOffline": "オフライン — 端末に保存中"
 }

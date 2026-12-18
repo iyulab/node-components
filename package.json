@@ -88,6 +88,7 @@
     "./radio": "./src/components/radio/URadio.js",
     "./rating": "./src/components/rating/URating.js",
     "./relative-time": "./src/components/relative-time/URelativeTime.js",
+    "./scan-field": "./src/components/scan-field/UScanField.js",
     "./select": "./src/components/select/USelect.js",
     "./skeleton": "./src/components/skeleton/USkeleton.js",
     "./slider": "./src/components/slider/USlider.js",

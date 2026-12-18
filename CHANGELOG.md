@@ -4,6 +4,15 @@
 
 ### Added
 
+- **`<u-scan-field>` — an input for barcode and QR readers.** Each Enter fires one `scan` event with what was read
+  (`detail.code`, trimmed) and empties the field for the next code. With `capture-keys` a screen that waits for scans
+  takes characters typed while focus is elsewhere — the whole code arrives, its first character and punctuation
+  included — and leaves keys alone inside other text controls, lists, menus, grids and open dialogs, with a modifier
+  held, while an input method composes, and for Space. A mark beside the field says whether it can take a scan (focused,
+  paused, or `offline` — only the dot in a field narrower than 480px); `message` and `tone` show the last result on a line screen readers announce; slot `end` holds
+  an action such as a camera button. The host can be `display: contents` so the field and the status line sit in
+  the page's own grid (`::part(field)`, `::part(message)`). New locale keys `scanFieldLabel`, `scanFieldReady`, `scanFieldPaused` and
+  `scanFieldOffline`.
 - **`<u-tour>` says what to do on a step that has no «Next».** A step with `advance: 'click'` or a condition showed only
   «Previous» and «End tour», so a user looking for «Next» took the tour for stuck. Where «Next» would stand the card now
   reads «Press the highlighted area» (`'click'`) or «Continue in the highlighted area» (a condition), the line is read out

@@ -96,5 +96,9 @@
   "tourFinish": "Hoàn tất",
   "tourEnd": "Kết thúc hướng dẫn",
   "tourActClick": "Nhấn vào vùng được tô sáng",
-  "tourActHere": "Tiếp tục trong vùng được tô sáng"
+  "tourActHere": "Tiếp tục trong vùng được tô sáng",
+  "scanFieldLabel": "Mã",
+  "scanFieldReady": "Sẵn sàng quét",
+  "scanFieldPaused": "Tạm dừng — nhấn để quét",
+  "scanFieldOffline": "Ngoại tuyến — đang lưu trên thiết bị"
 }

@@ -96,5 +96,9 @@
   "tourFinish": "完成",
   "tourEnd": "结束引导",
   "tourActClick": "请点击高亮区域",
-  "tourActHere": "请在高亮区域继续操作"
+  "tourActHere": "请在高亮区域继续操作",
+  "scanFieldLabel": "代码",
+  "scanFieldReady": "等待扫描",
+  "scanFieldPaused": "已暂停 — 点击以扫描",
+  "scanFieldOffline": "离线 — 正在保存到本设备"
 }

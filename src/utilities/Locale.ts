@@ -141,7 +141,12 @@ export type LocaleMessageKey =
   | 'tourFinish'
   | 'tourEnd'
   | 'tourActClick'
-  | 'tourActHere';
+  | 'tourActHere'
+  // `u-scan-field` — 칸 이름 · 받을 수 있는지의 표시.
+  | 'scanFieldLabel'
+  | 'scanFieldReady'
+  | 'scanFieldPaused'
+  | 'scanFieldOffline';
 
 type LocaleTable = Record<LocaleMessageKey, string>;
 

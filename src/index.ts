@@ -43,6 +43,7 @@ export * from './components/progress-ring/UProgressRing.js';
 export * from './components/radio/URadio.js';
 export * from './components/rating/URating.js';
 export * from './components/relative-time/URelativeTime.js';
+export * from './components/scan-field/UScanField.js';
 export * from './components/select/USelect.js';
 export * from './components/skeleton/USkeleton.js';
 export * from './components/slider/USlider.js';

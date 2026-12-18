@@ -96,5 +96,9 @@
   "tourFinish": "끝내기",
   "tourEnd": "둘러보기 종료",
   "tourActClick": "강조된 곳을 누르세요",
-  "tourActHere": "강조된 곳에서 이어서 하세요"
+  "tourActHere": "강조된 곳에서 이어서 하세요",
+  "scanFieldLabel": "코드",
+  "scanFieldReady": "스캔 받는 중",
+  "scanFieldPaused": "멈춤 — 눌러서 스캔",
+  "scanFieldOffline": "기기에 쌓는 중"
 }
