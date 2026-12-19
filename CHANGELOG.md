@@ -49,6 +49,8 @@
 
 ### Fixed
 
+- **`<u-input>` with options is announced as a combobox.** The docs described a WAI-ARIA combobox, but the field inside carried no `role`, `aria-expanded` or `aria-controls`, so a screen reader read a plain text field and never learned that a list had opened. With `u-option` children the field is now a `combobox` that says whether its list is open and which list it controls; without options it stays a text field.
+
 - **No element writes an inline `style` attribute.** Under a policy without `style-src 'unsafe-inline'` the browser refused
   them: each one was an error in the console, and a slider's thumb, a meter's fill or a carousel's slide stood in the wrong
   place. The values are now set through the CSSOM, which such a policy allows.

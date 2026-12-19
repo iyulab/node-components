@@ -163,6 +163,10 @@ export class UInput extends UFormControlElement<string> {
   }
 
   private options: UOption[] = [];
+  /** 슬롯에 선택지가 있다 — 안쪽 입력이 combobox 역할을 진다(선택지가 없으면 그냥 입력이다). */
+  @state() private hasOptions = false;
+  /** 목록이 실제로 열려 있다 — 안쪽 입력의 `aria-expanded`. */
+  @state() private listOpen = false;
 
   /**
    * 사용자가 목록을 닫았다(고름 · Enter · Escape). 다시 치거나 ↓ 를 누르거나 밖에서 다시 들어올 때까지 닫힌 채 둔다 —
@@ -225,6 +229,10 @@ export class UInput extends UFormControlElement<string> {
             type=${isNumber || (this.type === 'password' && this.showPassword) ? 'text' : this.type}
             aria-label=${ifDefined(this.resolvedAriaLabel)}
             aria-description=${ifDefined(this.resolvedAriaDescription)}
+            role=${ifDefined(this.hasOptions ? 'combobox' : undefined)}
+            aria-autocomplete=${ifDefined(this.hasOptions ? 'list' : undefined)}
+            aria-expanded=${ifDefined(this.hasOptions ? String(this.listOpen) : undefined)}
+            aria-controls=${ifDefined(this.hasOptions ? 'options' : undefined)}
             name=${ifDefined(this.name)}
             ?required=${this.required}
             ?disabled=${this.effectivelyDisabled}
@@ -301,6 +309,7 @@ export class UInput extends UFormControlElement<string> {
       </u-field>
 
       <u-popover part="popover"
+        id="options"
         role="listbox"
         scrollable
         for=".container"
@@ -309,6 +318,7 @@ export class UInput extends UFormControlElement<string> {
         placement="bottom-start"
         offset="1"
         @show=${this.handlePopoverShow}
+        @hide=${this.handlePopoverHide}
       >
         <slot @slotchange=${this.handleSlotChange}></slot>
       </u-popover>
@@ -518,6 +528,7 @@ export class UInput extends UFormControlElement<string> {
     if (!slot) return;
     this.cleanup(this.options);
     this.options = collectOptions(slot.assignedElements({ flatten: true }));
+    this.hasOptions = this.options.length > 0;
     this.setup(this.options);
     if (this.activeOption && !this.options.includes(this.activeOption)) this.setActiveOption(undefined);
     // 옵션이 도착했다고 목록을 여는 것은 **사용자가 이 입력에 있을 때**뿐이다 — 자동완성 결과가
@@ -804,7 +815,13 @@ export class UInput extends UFormControlElement<string> {
   private handlePopoverShow = (e: Event) => {
     if (this.options.length === 0 || this.listClosedByUser) {
       e.preventDefault();
+      return;
     }
+    this.listOpen = true;
+  };
+
+  private handlePopoverHide = () => {
+    this.listOpen = false;
   };
 }
 

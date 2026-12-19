@@ -96,7 +96,8 @@ the library does not infer one from field meaning.
 
 ## Combobox keyboard
 
-With `u-option` children the field is a combobox (WAI-ARIA pattern). The focus stays in the field:
+With `u-option` children the field is a combobox (WAI-ARIA pattern) — the inner field carries `role="combobox"`,
+`aria-expanded` (whether the list is open) and `aria-controls` (the list). The focus stays in the field:
 the arrow keys move a highlighted option (`active`, announced through the field's
 `aria-activedescendant`), and clicking an option does not take the focus either.
 
