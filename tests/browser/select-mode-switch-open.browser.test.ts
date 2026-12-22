@@ -8,7 +8,7 @@ import type { USelect } from '../../src/components/select/USelect.js';
  *
  * 원격으로 선택지를 읽는 칸은 읽는 동안 «불러오는 중…» 하나만 두고 검색을 끄고, 읽기가 끝나면 검색을 켜며 옵션을 바꾼다.
  * 사람이 그 사이에 목록을 열어도 새 옵션이 바로 서야 한다 — 소비자 화면에서 «빈 목록» 이 보고됐으나 이 세 꼴(새 옵션 · 재사용 옵션 ·
- * 검색 끄기)로는 3.10.0 에서도 재현되지 않았다. 계약을 지키는 가드로 둔다.
+ * 검색 끄기 · 선택된 옵션이 빠지며 value 가 바뀜)로는 3.10.0 에서도 재현되지 않았다. 계약을 지키는 가드로 둔다.
  */
 afterEach(() => {
   document.body.replaceChildren();
@@ -104,5 +104,35 @@ describe('u-select — 열린 채 모드가 바뀔 때', () => {
 
     expect(expanded(el), 'still open').toBe('true');
     expect(visibleOptions(el)).toEqual(['', 'a', 'b']);
+  });
+
+  it('선택돼 있던 로드 옵션이 같은 갱신에서 빠지고 value 가 바뀌어도 열린 목록에 새 옵션이 선다(스크롤 상자 안)', async () => {
+    document.body.innerHTML = `<div style="height:400px;overflow-y:auto"><div style="height:120px"></div>
+      <u-select label="Lot" value="loading"><u-option value="loading">Loading…</u-option></u-select>
+      <div style="height:600px"></div></div>`;
+    const el = document.querySelector('u-select') as USelect;
+    await el.updateComplete;
+    el.shadowRoot!.querySelector<HTMLElement>('.container')!.click();
+    await settle(el);
+    expect(expanded(el)).toBe('true');
+    expect(visibleOptions(el)).toEqual(['loading']);
+
+    // React 가 한 커밋에서 하는 일: 속성 · 리스너 · value 를 바꾸고, 키가 다른 옵션이라 옛 요소를 빼고 새 요소를 넣는다.
+    el.searchable = true;
+    el.filter = 'none';
+    el.loading = false;
+    el.addEventListener('query-change', () => {});
+    el.value = '';
+    el.querySelector('u-option')!.remove();
+    for (const [v, t] of [['', 'None'], ['LOT-1', 'LOT-1']]) {
+      const o = document.createElement('u-option');
+      o.setAttribute('value', v);
+      o.textContent = t;
+      el.append(o);
+    }
+    await settle(el);
+
+    expect(expanded(el), 'still open').toBe('true');
+    expect(visibleOptions(el)).toEqual(['', 'LOT-1']);
   });
 });
