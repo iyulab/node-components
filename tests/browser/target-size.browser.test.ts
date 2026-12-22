@@ -415,6 +415,8 @@ const FIXTURES: Record<string, Fixture | Fixture[]> = {
   ],
   'u-icon-button': { html: '<u-icon-button name="close"></u-icon-button>' },
   'u-copy-button': { html: '<u-copy-button value="x"></u-copy-button>' },
+  // 스캔 칸 — 타깃은 입력 하나다(카메라 단추는 아직 없다 · 생기면 상태를 더한다).
+  'u-scan-field': { html: '<u-scan-field style="width:240px"></u-scan-field>' },
   'u-checkbox': { html: '<u-checkbox></u-checkbox>' },
   'u-switch': { html: '<u-switch></u-switch>' },
   'u-input': [
@@ -1021,7 +1023,7 @@ describe('WCAG 2.2 SC 2.5.8 — 타깃 크기(최소) 게이트', () => {
       //   그때 이 줄을 함께 고치는 것이 그 작업의 완료 신호다.
       expect(
         `판정 ${judged}(${states}상태) · 미판정 ${unjudged.length}(${unjudged.join(' ')}) · 대상아님 ${NOT_A_TARGET.size}`,
-      ).toBe('판정 31(57상태) · 미판정 0() · 대상아님 29');
+      ).toBe('판정 32(58상태) · 미판정 0() · 대상아님 29');
     });
   });
 
