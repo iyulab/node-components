@@ -76,7 +76,7 @@ Escape empties the field.
 | `disabled` | `boolean` | `false` | ✓ | Disabled state |
 | `message` | `string` | `''` | | Status line under the field; empty draws none |
 | `tone` | `'neutral'\|'success'\|'info'\|'warning'\|'danger'` | `'neutral'` | ✓ | Colour of the status line |
-| `value` | `string` | — | | (read-only) What is in the field now |
+| `value` | `string` (read-only) | — | | What is in the field now |
 
 ## Methods
 
