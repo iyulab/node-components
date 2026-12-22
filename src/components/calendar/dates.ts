@@ -87,3 +87,25 @@ export function isOutOfRange(date: Date, min?: string, max?: string): boolean {
   if (max && date.getTime() > parseISODate(max).getTime()) return true;
   return false;
 }
+
+/** ISO 달 `YYYY-MM` → 그 달 1일의 로컬 자정 `Date`. 달이 아니면 `null`. */
+export function parseISOMonth(iso: string): Date | null {
+  const m = /^(\d{4})-(\d{2})$/.exec(iso);
+  if (!m) return null;
+  const month = Number(m[2]);
+  return month >= 1 && month <= 12 ? new Date(Number(m[1]), month - 1, 1) : null;
+}
+
+/** 로컬 `Date` → 그 날이 든 달의 ISO `YYYY-MM`. */
+export function toISOMonth(date: Date): string {
+  return toISODate(date).slice(0, 7);
+}
+
+/** 그 달에 고를 수 있는 날이 하루도 없는가 — 달의 끝이 `min` 앞이거나 달의 처음이 `max` 뒤(`min`/`max` 는 ISO 날짜). */
+export function isMonthOutOfRange(month: Date, min?: string, max?: string): boolean {
+  const first = startOfMonth(month);
+  const last = new Date(first.getFullYear(), first.getMonth(), daysInMonth(first));
+  if (min && last.getTime() < parseISODate(min).getTime()) return true;
+  if (max && first.getTime() > parseISODate(max).getTime()) return true;
+  return false;
+}

@@ -41,6 +41,22 @@ in `mode="datetime"` this also sets the time to right now — disabled when toda
 day preserves whatever time-of-day was already set; only the "Today" button overrides the time.
 `min`/`max` are always date-only, even in `mode="datetime"` — time-of-day is never range-checked.
 
+### Months (`mode="month"`)
+
+The value is a month, `YYYY-MM` — the native `input[type=month]` convention. The calendar shows the
+twelve months of one year under a year header with previous/next-year arrows; the arrow keys move by a
+month, ArrowUp/ArrowDown by a row of three, Home/End to the ends of the row, PageUp/PageDown by a year,
+Enter or Space picks. The quick action is «This month». `min`/`max` are months (`YYYY-MM`, both
+inclusive) and a month outside them cannot be picked; `isDateDisabled` is not used.
+
+The text box shows `2026-12`, or with `format="locale"` the locale's month and year (`2026년 12월`,
+`December 2026`). It reads `2026-12`, `2026/12`, `202612`, a year and a month in either order with words
+around them (`2026년 12월`), a month name with a year (`Dec 2026`), or a month alone (this year).
+
+```html
+<u-date-picker name="period" label="Month" mode="month" format="locale" min="2025-01"></u-date-picker>
+```
+
 ### Disabled days
 
 `min`/`max` bound the calendar; `isDateDisabled` removes days inside it — weekends, holidays, fully
@@ -84,10 +100,10 @@ starts from the value. Typing in the text box still commits on Enter or leaving 
 
 | Property | Type | Default | Reflect | Description |
 |----------|------|---------|---------|-------------|
-| `mode` | `'date' \| 'datetime'` | `'date'` | ✓ | `datetime` adds a time input; value becomes a full ISO-8601 `DateTimeOffset` string |
-| `value` | `string` | — | — | Selected date (ISO `YYYY-MM-DD`), or full ISO-8601 datetime in `mode="datetime"` |
-| `min` | `string` | — | — | Minimum selectable date (ISO `YYYY-MM-DD`, date-only in both modes) |
-| `max` | `string` | — | — | Maximum selectable date (ISO `YYYY-MM-DD`, date-only in both modes) |
+| `mode` | `'date' \| 'datetime' \| 'month'` | `'date'` | ✓ | `datetime` adds a time input; value becomes a full ISO-8601 `DateTimeOffset` string. `month` picks a month (`YYYY-MM`) — see «Months» |
+| `value` | `string` | — | — | Selected date (ISO `YYYY-MM-DD`), full ISO-8601 datetime in `mode="datetime"`, or `YYYY-MM` in `mode="month"` |
+| `min` | `string` | — | — | Minimum selectable date (ISO `YYYY-MM-DD`, date-only in `date` and `datetime`; `YYYY-MM` in `mode="month"`) |
+| `max` | `string` | — | — | Maximum selectable date (ISO `YYYY-MM-DD`, date-only in `date` and `datetime`; `YYYY-MM` in `mode="month"`) |
 | `size` | `'sm'\|'md'\|'lg'` | `'md'` | ✓ | Field size, like a button's: `--u-density` (14px) for md, 6/7 of it for sm (12px) and 8/7 for lg (16px) — change the density and all three follow. A field and a button of the same size share a height |
 | `chars` | `number` | — | ✓ | Characters the field holds. An unsized field draws at N characters + its clear and calendar buttons + padding; a sized one uses it as the text floor, so a narrower box overflows. Give the length of the `format` pattern for a box that fits it exactly. Same axis as `u-input`'s `chars`. N characters are measured as drawn — tabular figures and letter spacing count, which CSS `ch` leaves out |
 | `clearable` | `boolean` | `false` | ✓ | Show clear button |
@@ -136,6 +152,7 @@ starts from the value. Typing in the text box still commits on Enter or leaving 
 | `calendar-weekdays` | The weekday header row |
 | `calendar-grid` | The date grid |
 | `day` | A date cell button |
+| `month` | A month cell button (`mode="month"` only) |
 | `calendar-footer` | The row holding the "Today"/"Clear" quick-action buttons |
 | `calendar-time` | The row holding the time-of-day input (`mode="datetime"` only) |
 | `calendar-week` | One week row inside the date grid |

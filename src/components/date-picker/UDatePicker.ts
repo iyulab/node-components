@@ -11,10 +11,10 @@ import '../popover/UPopover.js';
 import { UFormControlElement } from "../UFormControlElement.js";
 import { Locale } from "../../utilities/Locale.js";
 import { CharsWidthController } from "../../utilities/chars.js";
-import { dateTextPattern, formatDateText, formatDateTimeText, parseDate, parseDateTime, type DateTextFormat } from "../../utilities/format.js";
+import { dateTextPattern, formatDateText, formatDateTimeText, formatMonthText, monthTextPattern, parseDate, parseDateTime, parseMonth, type DateTextFormat } from "../../utilities/format.js";
 import { UCalendar } from "../calendar/UCalendar.js";
 import { DateTextController } from "../calendar/date-text-controller.js";
-import { isDayUnavailable, parseISODate, toISODate, type DateDisabledFn } from "../calendar/dates.js";
+import { isDayUnavailable, isMonthOutOfRange, parseISODate, parseISOMonth, toISODate, toISOMonth, type DateDisabledFn } from "../calendar/dates.js";
 import { normalizeTime, splitDateTime, toDateTimeOffset } from "../calendar/datetime.js";
 import { UPopover } from "../popover/UPopover.js";
 import { styles as pickerStyles } from "../calendar/picker.styles.js";
@@ -27,7 +27,15 @@ import { setCustomState } from "../../utilities/customState.js";
  *  the result is unconditionally a valid, unambiguous ISO-8601 `DateTimeOffset` regardless of
  *  how coarse the UI input was (this is the guarantee the datetime mode request asked for). */
 function buildValue(date: Date, mode: DatePickerMode, time: string): string {
+  if (mode === 'month') return toISOMonth(date);
   return mode === 'datetime' ? toDateTimeOffset(toISODate(date), time) : toISODate(date);
+}
+
+/** A month bound (`YYYY-MM`) as the ISO day the calendar compares with — the first of that month.
+ *  An unreadable bound is dropped rather than guessed. */
+function monthBoundDay(bound: string | undefined): string | undefined {
+  const month = bound ? parseISOMonth(bound) : null;
+  return month ? toISODate(month) : undefined;
 }
 
 /** Splits a `value` into its date portion (as a local-midnight `Date` — no timezone conversion)
@@ -39,7 +47,7 @@ function splitValue(value: string): { date: Date; time: string } {
   return { date: parseISODate(day), time };
 }
 
-export type DatePickerMode = 'date' | 'datetime';
+export type DatePickerMode = 'date' | 'datetime' | 'month';
 export type { DateDisabledFn } from "../calendar/dates.js";
 
 /**
@@ -55,6 +63,11 @@ export type { DateDisabledFn } from "../calendar/dates.js";
  * (`YYYY-MM-DDTHH:mm:ss±HH:mm`) — the component always fills in seconds and the browser's
  * local UTC offset, so the value is unconditionally valid regardless of how coarse the time
  * input was.
+ *
+ * In `mode="month"` the value is a month, `YYYY-MM` (the native `input[type=month]` convention), and
+ * the calendar shows the twelve months of a year with year arrows. The text box shows `2026-12`, or the
+ * locale's month and year with `format="locale"` (`2026년 12월`, `December 2026`), and reads `2026-12`,
+ * `202612`, `2026년 12월`, `Dec 2026` or a month alone (this year). `min`/`max` are months too.
  *
  * The calendar week starts on the active locale's first day of the week — Monday for `de` `fr` `ru`,
  * Saturday for `fa` `ar-EG`, Sunday for `en` `ko` `ja` — read from `Intl.Locale`. The weekday row, the
@@ -78,6 +91,7 @@ export type { DateDisabledFn } from "../calendar/dates.js";
  * @csspart calendar-week - one week row inside the date grid
  * @csspart time-input - the time-of-day input (datetime mode only)
  * @csspart day - a date cell button
+ * @csspart month - a month cell button (`mode="month"` only)
  * @csspart calendar-footer - the row holding the "today"/"clear" quick-action buttons
  * @csspart calendar-time - the row holding the time-of-day input (datetime mode only)
  *
@@ -103,7 +117,7 @@ export class UDatePicker extends UFormControlElement<string> {
   static override enumerated = {
     ...super.enumerated,
     size: enumeratedValues<FieldSize>()(['sm', 'md', 'lg']),
-    mode: enumeratedValues<DatePickerMode>()(['date', 'datetime']),
+    mode: enumeratedValues<DatePickerMode>()(['date', 'datetime', 'month']),
     format: enumeratedValues<DateTextFormat>()(['iso', 'locale']),
   };
 
@@ -126,26 +140,27 @@ export class UDatePicker extends UFormControlElement<string> {
   });
 
   /** `date` (default) selects a calendar day only. `datetime` also captures a time-of-day and
-   *  the value becomes a complete ISO-8601 `DateTimeOffset` string. */
+   *  the value becomes a complete ISO-8601 `DateTimeOffset` string. `month` selects a month and the
+   *  value is `YYYY-MM`. */
   @property({ type: String, reflect: true }) mode: DatePickerMode = 'date';
   /** `mode="datetime"`: the time is entered to the second — the time input shows seconds and the
    *  text box reads and shows `HH:mm:ss`. Without it the time is to the minute (the value always
    *  carries seconds either way). */
   @property({ type: Boolean, reflect: true }) seconds: boolean = false;
-  /** Minimum value (ISO YYYY-MM-DD) — dates before this cannot be selected. Date-only even in
-   *  `mode="datetime"`; time-of-day is never range-checked. */
+  /** Minimum value (ISO YYYY-MM-DD, or YYYY-MM in `mode="month"`) — dates before this cannot be
+   *  selected. Date-only even in `mode="datetime"`; time-of-day is never range-checked. */
   @property({ type: String }) min?: string;
-  /** Maximum value (ISO YYYY-MM-DD) — dates after this cannot be selected. Date-only even in
-   *  `mode="datetime"`; time-of-day is never range-checked. */
+  /** Maximum value (ISO YYYY-MM-DD, or YYYY-MM in `mode="month"`) — dates after this cannot be
+   *  selected. Date-only even in `mode="datetime"`; time-of-day is never range-checked. */
   @property({ type: String }) max?: string;
   /** Whether to show the clear button */
   @property({ type: Boolean, reflect: true }) clearable: boolean = false;
   /** App rule for days that cannot be chosen — receives the ISO day, returns `true` to disable it
-   *  (weekends, holidays, fully booked days). Such days cannot be picked in the calendar ("Today" too);
+   *  (weekends, holidays, fully booked days). Not used in `mode="month"`. Such days cannot be picked in the calendar ("Today" too);
    *  a typed or assigned value on one reports `stepMismatch`. Property only. */
   @property({ attribute: false }) isDateDisabled?: DateDisabledFn;
   /** Placeholder text (shown when there is no value). Defaults to the pattern to type
-   *  (`YYYY-MM-DD`, or `YYYY-MM-DD HH:mm` in `mode="datetime"`). */
+   *  (`YYYY-MM-DD`, `YYYY-MM-DD HH:mm` in `mode="datetime"`, `YYYY-MM` in `mode="month"`). */
   @property({ type: String }) placeholder?: string;
   /** How the text box writes and reads the date: `iso` (default, `YYYY-MM-DD` in every language)
    *  or `locale` (the active locale's numeric order, e.g. `10/02/2026` in `en-US`). ISO and
@@ -223,7 +238,8 @@ export class UDatePicker extends UFormControlElement<string> {
       // `open` attribute (and the `visibility: hidden -> visible` CSS it drives) reflects on the
       // popover's own update cycle, which runs after this one — focusing a day button before
       // that resolves is a no-op because it is still `visibility: hidden`.
-      this.textEntry.calendarOpened(this.value ? toISODate(splitValue(this.value).date) : new Date());
+      const day = this.dayOf(this.value);
+      this.textEntry.calendarOpened(day ? toISODate(day) : new Date());
     }
   }
 
@@ -233,6 +249,19 @@ export class UDatePicker extends UFormControlElement<string> {
     return this.working ?? (this.textEntry.draft !== null ? this.typedFrom : undefined);
   }
 
+  /** The day a value points at as a local-midnight `Date` — the first of the month in `mode="month"`;
+   *  `undefined` for no value or one that is not of this mode. */
+  private dayOf(value: string | undefined): Date | undefined {
+    if (!value) return undefined;
+    if (this.mode === 'month') return parseISOMonth(value) ?? undefined;
+    const date = splitValue(value).date;
+    return Number.isNaN(date.getTime()) ? undefined : date;
+  }
+
+  /** `min`/`max` as the ISO days the calendar and the range check compare with. */
+  private get minDay(): string | undefined { return this.mode === 'month' ? monthBoundDay(this.min) : this.min; }
+  private get maxDay(): string | undefined { return this.mode === 'month' ? monthBoundDay(this.max) : this.max; }
+
   /** What the open calendar shows and edits: the staged choice with `confirm`, otherwise the value. */
   private get working(): string | undefined {
     return this.confirm && this.open ? this.staged : this.value;
@@ -241,6 +270,7 @@ export class UDatePicker extends UFormControlElement<string> {
   /** The value as the text box shows it: `YYYY-MM-DD`, or `YYYY-MM-DD HH:mm` in `mode="datetime"`. */
   private shownText(): string {
     if (!this.value) return '';
+    if (this.mode === 'month') return formatMonthText(this.value, this.format);
     const { date, time } = splitValue(this.value);
     return this.mode === 'datetime'
       ? formatDateTimeText(`${toISODate(date)}T${time}`, this.format, undefined, this.seconds)
@@ -256,6 +286,8 @@ export class UDatePicker extends UFormControlElement<string> {
   render() {
     const chars = this.charsWidth.width;
     const datetime = this.mode === 'datetime';
+    const month = this.mode === 'month';
+    const chooseLabel = Locale.getValue(month ? 'chooseMonth' : 'chooseDate');
     return html`
       <u-field part="field"
         ?required=${this.required}
@@ -271,7 +303,7 @@ export class UDatePicker extends UFormControlElement<string> {
           <input class="text-input" part="input"
             .style=${chars ? `inline-size: ${chars}` : ''}
             type="text"
-            inputmode=${datetime ? 'text' : 'numeric'}
+            inputmode=${datetime || (month && this.format === 'locale') ? 'text' : 'numeric'}
             autocomplete="off"
             role="combobox"
             aria-haspopup="dialog"
@@ -280,7 +312,7 @@ export class UDatePicker extends UFormControlElement<string> {
             aria-label=${ifDefined(this.resolvedAriaLabel)}
             aria-description=${ifDefined(this.resolvedAriaDescription)}
             aria-invalid=${this.textEntry.badText ? 'true' : 'false'}
-            placeholder=${this.placeholder ?? (datetime ? `${dateTextPattern(this.format)} ${this.seconds ? 'HH:mm:ss' : 'HH:mm'}` : dateTextPattern(this.format))}
+            placeholder=${this.placeholder ?? (month ? monthTextPattern() : datetime ? `${dateTextPattern(this.format)} ${this.seconds ? 'HH:mm:ss' : 'HH:mm'}` : dateTextPattern(this.format))}
             .value=${this.textEntry.text}
             ?disabled=${this.effectivelyDisabled}
             ?readonly=${this.readonly}
@@ -301,7 +333,7 @@ export class UDatePicker extends UFormControlElement<string> {
           <u-icon class="suffix-item calendar-button"
             role="button"
             tabindex="-1"
-            aria-label=${Locale.getValue('chooseDate')}
+            aria-label=${chooseLabel}
             ?hidden=${this.effectivelyDisabled || this.readonly}
             lib="internal"
             name="calendar"
@@ -313,7 +345,7 @@ export class UDatePicker extends UFormControlElement<string> {
       <u-popover part="popover"
         id=${this.calendarId}
         role="dialog"
-        aria-label=${Locale.getValue('chooseDate')}
+        aria-label=${chooseLabel}
         for=".container"
         trigger="manual"
         strategy="fixed"
@@ -331,12 +363,14 @@ export class UDatePicker extends UFormControlElement<string> {
     return html`
       <div class="calendar" part="calendar" ${delegate('mousedown', this.textEntry.holdFocus)}>
         <u-calendar
-          exportparts="calendar-header, calendar-title, calendar-weekdays, calendar-grid, calendar-week, day"
-          .value=${this.working ? toISODate(splitValue(this.working).date) : undefined}
-          .min=${this.min}
-          .max=${this.max}
-          .isDateDisabled=${this.isDateDisabled}
+          exportparts="calendar-header, calendar-title, calendar-weekdays, calendar-grid, calendar-week, day, month"
+          .view=${this.mode === 'month' ? 'month' : 'day'}
+          .value=${(() => { const day = this.dayOf(this.working); return day ? toISODate(day) : undefined; })()}
+          .min=${this.minDay}
+          .max=${this.maxDay}
+          .isDateDisabled=${this.mode === 'month' ? undefined : this.isDateDisabled}
           @day-select=${this.handleDaySelect}
+          @month-select=${this.handleMonthSelect}
           @keydown=${this.handleCalendarKeydown}
         ></u-calendar>
         ${this.renderTimeRow()}
@@ -365,7 +399,7 @@ export class UDatePicker extends UFormControlElement<string> {
     const todayDisabled = this.unavailable(new Date());
     return html`
       <div class="calendar-footer" part="calendar-footer">
-        <u-button appearance="plain" size="sm" ?disabled=${todayDisabled} ${delegate('click', this.handleTodayClick)}>${Locale.getValue('today')}</u-button>
+        <u-button appearance="plain" size="sm" ?disabled=${todayDisabled} ${delegate('click', this.handleTodayClick)}>${Locale.getValue(this.mode === 'month' ? 'thisMonth' : 'today')}</u-button>
         ${this.clearable && this.working ? html`
           <u-button appearance="plain" size="sm" ${delegate('click', this.handleFooterResetClick)}>${Locale.getValue('clear')}</u-button>
         ` : ''}
@@ -381,6 +415,7 @@ export class UDatePicker extends UFormControlElement<string> {
 
   /** A day the calendar refuses — outside `min`/`max` or disabled by `isDateDisabled`. */
   private unavailable(date: Date): boolean {
+    if (this.mode === 'month') return isMonthOutOfRange(date, this.minDay, this.maxDay);
     return isDayUnavailable(date, this.min, this.max, this.isDateDisabled);
   }
 
@@ -390,7 +425,7 @@ export class UDatePicker extends UFormControlElement<string> {
    *  alone doesn't clobber a time the user already picked. */
   private selectDay(date: Date, timeOverride?: string): void {
     if (this.unavailable(date)) return;
-    const source = this.timeSource;
+    const source = this.mode === 'datetime' ? this.timeSource : undefined;
     const time = timeOverride ?? (source ? splitValue(source).time : this.pendingTime);
     const iso = buildValue(date, this.mode, time);
     if (this.mode === 'datetime') this.pendingTime = time;
@@ -423,6 +458,11 @@ export class UDatePicker extends UFormControlElement<string> {
     this.selectDay(parseISODate(e.detail.date));
   };
 
+  private handleMonthSelect = (e: CustomEvent<{ month: string }>) => {
+    const month = parseISOMonth(e.detail.month);
+    if (month) this.selectDay(month);
+  };
+
   private get textInputEl(): HTMLInputElement | null {
     return this.renderRoot.querySelector('.text-input');
   }
@@ -430,6 +470,10 @@ export class UDatePicker extends UFormControlElement<string> {
   /** The typed text as a date (ISO) and, in `mode="datetime"`, a time — or `null` when it is not one.
    *  Typing only a date in `mode="datetime"` keeps the time already set (or the pending one). */
   private parseTyped(text: string): { date: string; time: string } | null {
+    if (this.mode === 'month') {
+      const month = parseMonth(text);
+      return month ? { date: `${month}-01`, time: this.pendingTime } : null;
+    }
     if (this.mode !== 'datetime') {
       const date = parseDate(text, { format: this.format });
       return date ? { date, time: this.pendingTime } : null;
@@ -525,6 +569,8 @@ export class UDatePicker extends UFormControlElement<string> {
   protected setValidity(): void {
     let flags: ValidityStateFlags = {};
     let message = '';
+    const day = this.dayOf(this.value);
+    const { minDay, maxDay } = this;
 
     if (this.textEntry.unreadable) {
       flags = { badInput: true };
@@ -532,13 +578,13 @@ export class UDatePicker extends UFormControlElement<string> {
     } else if (this.required && !this.value) {
       flags = { valueMissing: true };
       message = Locale.getValue('valueMissing');
-    } else if (this.value && this.min && splitValue(this.value).date.getTime() < parseISODate(this.min).getTime()) {
+    } else if (day && minDay && day.getTime() < parseISODate(minDay).getTime()) {
       flags = { rangeUnderflow: true };
-      message = Locale.getValue('rangeUnderflow', { min: this.min });
-    } else if (this.value && this.max && splitValue(this.value).date.getTime() > parseISODate(this.max).getTime()) {
+      message = Locale.getValue('rangeUnderflow', { min: this.min! });
+    } else if (day && maxDay && day.getTime() > parseISODate(maxDay).getTime()) {
       flags = { rangeOverflow: true };
-      message = Locale.getValue('rangeOverflow', { max: this.max });
-    } else if (this.value && this.isDateDisabled?.(toISODate(splitValue(this.value).date))) {
+      message = Locale.getValue('rangeOverflow', { max: this.max! });
+    } else if (day && this.mode !== 'month' && this.isDateDisabled?.(toISODate(day))) {
       // The native analogue is a date input's `step`: a readable day the control does not allow.
       flags = { stepMismatch: true };
       message = Locale.getValue('dateUnavailable');

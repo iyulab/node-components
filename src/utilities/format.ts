@@ -314,6 +314,66 @@ export function parseDate(
 }
 
 /**
+ * Writes a month (ISO `YYYY-MM`) for a text box: `YYYY-MM` for `iso`, or the active locale's month and
+ * year for `locale` (`2026년 12월`, `December 2026`) — always in the Gregorian calendar, the value's.
+ * Text that is not a month is returned as given.
+ */
+export function formatMonthText(iso: string, format: DateTextFormat = 'iso', locale?: LocaleTag): string {
+  const m = /^(\d{4})-(\d{2})$/.exec(iso);
+  if (!m || format === 'iso') return iso;
+  return new Intl.DateTimeFormat(locale ?? Locale.get(), { year: 'numeric', month: 'long', calendar: 'gregory' })
+    .format(new Date(Number(m[1]), Number(m[2]) - 1, 1));
+}
+
+/** The pattern a person should type for a month — `YYYY-MM` (`locale` reads it too, and the locale's own text). */
+export function monthTextPattern(): string {
+  return 'YYYY-MM';
+}
+
+/** The month names of `locale`, long and short, lower-cased, with their month (1–12) — longest first. */
+function monthNames(locale: LocaleTag): Array<[string, number]> {
+  const names: Array<[string, number]> = [];
+  for (const month of ['long', 'short'] as const) {
+    const fmt = new Intl.DateTimeFormat(locale, { month, calendar: 'gregory' });
+    for (let i = 0; i < 12; i++) names.push([fmt.format(new Date(2024, i, 1)).toLocaleLowerCase(locale).replace(/\.$/, ''), i + 1]);
+  }
+  return names.filter(([name]) => !/\d/.test(name)).sort((a, b) => b[0].length - a[0].length);
+}
+
+/**
+ * Reads a month the way people type it and returns ISO `YYYY-MM`, or `null`: `2026-12`, `2026/12`,
+ * `2026.12`, `202612`, a year and a month in either order with any words around them (`2026년 12월`),
+ * a month name of the locale with a year (`December 2026`, `Dec 2026`), or a month alone, which is in
+ * the year of `referenceDate` (today unless given). Digits of the locale's numbering system are read too.
+ */
+export function parseMonth(
+  text: string,
+  options: { locale?: LocaleTag; referenceDate?: Date } = {},
+): string | null {
+  const t = asciiDigits(text).trim();
+  if (!t) return null;
+  const locale = options.locale ?? Locale.get();
+  const write = (y: number, mo: number) =>
+    mo >= 1 && mo <= 12 ? `${String(y).padStart(4, '0')}-${String(mo).padStart(2, '0')}` : null;
+  const compact = /^(\d{4})(\d{2})$/.exec(t);
+  if (compact) return write(Number(compact[1]), Number(compact[2]));
+  const numbers = t.match(/\d+/g) ?? [];
+  const lower = t.toLocaleLowerCase(locale);
+  const named = monthNames(locale).find(([name]) => lower.includes(name))?.[1];
+  const thisYear = (options.referenceDate ?? new Date()).getFullYear();
+  if (named !== undefined) {
+    if (numbers.length === 0) return write(thisYear, named);
+    return numbers.length === 1 && numbers[0].length === 4 ? write(Number(numbers[0]), named) : null;
+  }
+  if (numbers.length === 1) return numbers[0].length <= 2 ? write(thisYear, Number(numbers[0])) : null;
+  if (numbers.length !== 2) return null;
+  const [a, b] = numbers;
+  if (a.length === 4 && b.length <= 2) return write(Number(a), Number(b));
+  if (b.length === 4 && a.length <= 2) return write(Number(b), Number(a));
+  return null;
+}
+
+/**
  * Reads a date and a time of day as people type them and returns local `YYYY-MM-DDTHH:mm`, or `null`.
  * The date part is anything {@link parseDate} reads; the time follows a space or `T` as `HH:mm`
  * (`9:05`, `09:05`, `09:05:30` — seconds are dropped). With `seconds`, the result is

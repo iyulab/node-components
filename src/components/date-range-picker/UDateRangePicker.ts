@@ -20,6 +20,9 @@ import { DateTextController } from "../calendar/date-text-controller.js";
 import { parseISODate, type DateDisabledFn } from "../calendar/dates.js";
 import { normalizeTime, sameDateTime, splitDateTime, toDateTimeOffset, toLocalDateTime } from "../calendar/datetime.js";
 import type { DatePickerMode } from "../date-picker/UDatePicker.js";
+
+/** The range picker picks days, or days with a time — a month range is not one of its modes. */
+export type DateRangePickerMode = Exclude<DatePickerMode, 'month'>;
 import { styles as pickerStyles } from "../calendar/picker.styles.js";
 import { UPopover } from "../popover/UPopover.js";
 import { devWarnOnce } from "../../utilities/devWarning.js";
@@ -37,7 +40,7 @@ const ISO_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
 /** Splits `"start/end"` into its two halves — ISO dates, or in `mode="datetime"` ISO date-times read
  *  as this browser's wall clock (a half with an offset is an instant — `toLocalDateTime`), or as
  *  written with `local` off; `undefined` unless both halves have that shape. */
-function parseInterval(value: string | undefined, mode: DatePickerMode, local = true): { start: string; end: string } | undefined {
+function parseInterval(value: string | undefined, mode: DateRangePickerMode, local = true): { start: string; end: string } | undefined {
   if (!value) return undefined;
   const [start, end, ...rest] = value.split('/');
   const shape = mode === 'datetime' ? ISO_DATE_TIME : ISO_DATE;
@@ -46,7 +49,7 @@ function parseInterval(value: string | undefined, mode: DatePickerMode, local = 
 }
 
 /** Whether `start` comes after `end` — by day in `date` mode, by instant in `datetime` mode. */
-function reversed(start: string, end: string, mode: DatePickerMode): boolean {
+function reversed(start: string, end: string, mode: DateRangePickerMode): boolean {
   return mode === 'datetime' ? new Date(start).getTime() > new Date(end).getTime() : start > end;
 }
 
@@ -130,7 +133,7 @@ export class UDateRangePicker extends UFormControlElement<string> {
     ...super.enumerated,
     size: enumeratedValues<FieldSize>()(['sm', 'md', 'lg']),
     format: enumeratedValues<DateTextFormat>()(['iso', 'locale']),
-    mode: enumeratedValues<DatePickerMode>()(['date', 'datetime']),
+    mode: enumeratedValues<DateRangePickerMode>()(['date', 'datetime']),
   };
 
   static styles = [super.styles, pickerStyles, styles];
@@ -206,7 +209,7 @@ export class UDateRangePicker extends UFormControlElement<string> {
   @property({ type: Boolean, reflect: true }) confirm: boolean = false;
   /** `date` (default) picks a period of days. `datetime` adds a start and an end time; each half of
    *  the value becomes a complete ISO-8601 `DateTimeOffset` (`…T09:00:00+09:00/…T18:00:00+09:00`). */
-  @property({ type: String, reflect: true }) mode: DatePickerMode = 'date';
+  @property({ type: String, reflect: true }) mode: DateRangePickerMode = 'date';
   /** `mode="datetime"`: times are entered to the second — the time inputs show seconds, the text box
    *  reads and shows `HH:mm:ss`, and a whole day ends at `23:59:59`. */
   @property({ type: Boolean, reflect: true }) seconds: boolean = false;

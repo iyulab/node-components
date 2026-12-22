@@ -7,8 +7,8 @@ import { UElement } from "../UElement.js";
 import { Locale, type LocaleTag } from "../../utilities/Locale.js";
 import { formatDate } from "../../utilities/format.js";
 import {
-  addDays, addMonths, dayOfWeekIndex, daysInMonth, isDayUnavailable, isSameDay, monthDiff, parseISODate,
-  startOfMonth, toISODate, weekStartDay, type DateDisabledFn,
+  addDays, addMonths, dayOfWeekIndex, daysInMonth, isDayUnavailable, isMonthOutOfRange, isSameDay, monthDiff, parseISODate,
+  startOfMonth, toISODate, toISOMonth, weekStartDay, type DateDisabledFn,
 } from "./dates.js";
 import { styles } from "./UCalendar.styles.js";
 
@@ -54,7 +54,25 @@ export interface CalendarRangeSelectDetail {
   end: string;
 }
 
+export interface CalendarMonthSelectDetail {
+  /** The chosen month as ISO `YYYY-MM`. */
+  month: string;
+}
+
 export type CalendarSelection = 'single' | 'range';
+/** `day` draws a month of days; `month` draws a year of months (`selection="single"` only). */
+export type CalendarView = 'day' | 'month';
+
+/** A month cell's full name (`December 2026`) — Gregorian, the value's calendar. */
+const MONTH_LABEL: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'long', calendar: 'gregory' };
+
+/** Months per row in the `month` view — a year is four rows of three. */
+const MONTHS_PER_ROW = 3;
+
+/** The first of each month of `year`, January first. */
+function monthsOfYear(year: number): Date[] {
+  return Array.from({ length: 12 }, (_, i) => new Date(year, i, 1));
+}
 
 /**
  * 날짜 피커들이 공유하는 달력 격자 — **내부 요소**다(배럴에서 내보내지 않는다).
@@ -80,11 +98,18 @@ export type CalendarSelection = 'single' | 'range';
  * @csspart calendar-grid - the date grid
  * @csspart calendar-week - one week row inside the date grid
  * @csspart day - a date cell button
+ * @csspart month - a month cell button (`view="month"`)
+ *
+ * `view="month"` draws one year as twelve month cells (four rows of three) under a year header —
+ * the arrows move by a month, up and down by a row, PageUp/PageDown by a year — and reports the pick
+ * with `month-select`. `min`/`max` stay ISO days: a month is refused when it holds no day inside them.
  *
  * @event day-select - a day cell was activated (click, Enter, Space) in `selection="single"`.
  *   `detail.date` is ISO. Never fires for an out-of-range day.
  * @event range-select - the second day of a range was activated in `selection="range"`.
  *   `detail.start` ≤ `detail.end`, both ISO; the same day twice gives a one-day range.
+ * @event month-select - a month cell was activated in `view="month"`. `detail.month` is ISO `YYYY-MM`.
+ *   Never fires for a month with no day inside `min`/`max`.
  *
  * @internal
  */
@@ -94,12 +119,15 @@ export class UCalendar extends UElement {
   static override enumerated = {
     ...super.enumerated,
     selection: enumeratedValues<CalendarSelection>()(['single', 'range']),
+    view: enumeratedValues<CalendarView>()(['day', 'month']),
   };
 
   static styles = [super.styles, styles];
 
   /** `single` picks one day (`value`); `range` picks two (`start`/`end`). */
   @property({ type: String }) selection: CalendarSelection = 'single';
+  /** `day` (default) shows days; `month` shows the months of one year. */
+  @property({ type: String }) view: CalendarView = 'day';
   /** Selected day (ISO `YYYY-MM-DD`) — drawn as `aria-selected`. `selection="single"` only. */
   @property({ type: String }) value?: string;
   /** First day of the selected range (ISO). `selection="range"` only. */
@@ -142,8 +170,8 @@ export class UCalendar extends UElement {
    */
   public showDate(date: string | Date): void {
     const d = typeof date === 'string' ? parseISODate(date) : date;
-    this.viewDate = startOfMonth(d);
-    this.focusedDate = d;
+    this.viewDate = this.view === 'month' ? new Date(d.getFullYear(), 0, 1) : startOfMonth(d);
+    this.focusedDate = this.view === 'month' ? startOfMonth(d) : d;
   }
 
   /** Moves DOM focus to the roving-tabindex day cell once the current render has settled. */
@@ -161,6 +189,7 @@ export class UCalendar extends UElement {
   }
 
   render() {
+    if (this.view === 'month') return this.renderYear();
     const months = Array.from({ length: Math.max(1, this.visibleMonths) }, (_, i) => addMonths(this.viewDate, i));
     // 한 주는 로케일이 여는 요일에서 시작한다(`fa` 토 · `de` 월 · `en` 일) — 머리글 · 앞 빈 칸 · Home/End 가 같은 값을 읽는다.
     this.weekStart = weekStartDay(Locale.get());
@@ -244,8 +273,86 @@ export class UCalendar extends UElement {
     `;
   }
 
+  /** `view="month"` — one year of month cells under a year header. */
+  private renderYear() {
+    const year = this.viewDate.getFullYear();
+    const yearLabel = formatDate(this.viewDate, { year: 'numeric', calendar: 'gregory' });
+    const months = monthsOfYear(year);
+    const rows = Array.from({ length: 12 / MONTHS_PER_ROW }, (_, i) => months.slice(i * MONTHS_PER_ROW, (i + 1) * MONTHS_PER_ROW));
+    const selected = this.value ? parseISODate(this.value) : undefined;
+    const now = new Date();
+    return html`
+      <div class="month" part="calendar-month">
+        <div class="calendar-header" part="calendar-header">
+          <u-icon-button lib="internal" name="chevron-left" aria-label=${Locale.getValue('previousYear')} ${delegate('click', this.handlePrevYear)}></u-icon-button>
+          <span class="calendar-title" part="calendar-title">${yearLabel}</span>
+          <u-icon-button lib="internal" name="chevron-right" aria-label=${Locale.getValue('nextYear')} ${delegate('click', this.handleNextYear)}></u-icon-button>
+        </div>
+        <div class="calendar-grid months-grid" part="calendar-grid" role="grid" aria-label=${yearLabel}>
+          ${rows.map(row => html`
+            <div class="calendar-week" part="calendar-week" role="row">
+              ${row.map(month => {
+                const unavailable = isMonthOutOfRange(month, this.min, this.max);
+                const monthName = formatDate(month, MONTH_LABEL);
+                return html`
+                  <button type="button" class="month-cell" part="month"
+                    role="gridcell"
+                    data-iso=${toISODate(month)}
+                    tabindex=${monthDiff(month, this.focusedDate) === 0 ? 0 : -1}
+                    aria-label=${monthName}
+                    aria-selected=${!!selected && monthDiff(month, selected) === 0}
+                    aria-disabled=${unavailable}
+                    ?data-today=${monthDiff(month, now) === 0}
+                    ${delegate('click', () => this.activateMonth(month))}
+                    @keydown=${(e: KeyboardEvent) => this.handleMonthKeydown(e, month)}
+                    @focus=${() => { this.focusedDate = month; }}
+                  >${formatDate(month, { month: 'short', calendar: 'gregory' })}</button>
+                `;
+              })}
+            </div>
+          `)}
+        </div>
+      </div>
+    `;
+  }
+
+  private activateMonth(month: Date): void {
+    if (isMonthOutOfRange(month, this.min, this.max)) return;
+    this.fire<CalendarMonthSelectDetail>('month-select', { detail: { month: toISOMonth(month) } });
+  }
+
+  private handlePrevYear = () => this.navigateYear(-1);
+  private handleNextYear = () => this.navigateYear(1);
+
+  private navigateYear(delta: number): void {
+    this.grabFocusOnUpdate = false;
+    this.viewDate = new Date(this.viewDate.getFullYear() + delta, 0, 1);
+    this.focusedDate = new Date(this.viewDate.getFullYear(), this.focusedDate.getMonth(), 1);
+  }
+
+  private handleMonthKeydown = (e: KeyboardEvent, month: Date) => {
+    const forward = this.isRtl ? -1 : 1;
+    const column = month.getMonth() % MONTHS_PER_ROW;
+    const deltas: Record<string, number> = {
+      ArrowRight: forward, ArrowLeft: -forward, ArrowDown: MONTHS_PER_ROW, ArrowUp: -MONTHS_PER_ROW,
+      Home: -column, End: MONTHS_PER_ROW - 1 - column, PageUp: -12, PageDown: 12,
+    };
+    if (e.key in deltas) {
+      e.preventDefault();
+      this.grabFocusOnUpdate = true;
+      const next = addMonths(month, deltas[e.key]);
+      this.viewDate = new Date(next.getFullYear(), 0, 1);
+      this.focusedDate = next;
+    } else if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      this.activateMonth(month);
+    }
+  };
+
   private dayButton(date: Date): HTMLButtonElement | null {
-    return this.renderRoot.querySelector<HTMLButtonElement>(`button.day[data-iso="${toISODate(date)}"]`);
+    // 달 보기에서 «날» 은 그 달의 1일 — 달 칸도 1일의 ISO 를 단다.
+    const iso = toISODate(this.view === 'month' ? startOfMonth(date) : date);
+    return this.renderRoot.querySelector<HTMLButtonElement>(`button[data-iso="${iso}"]`);
   }
 
   private activate(date: Date): void {
@@ -326,5 +433,6 @@ declare global {
   interface HTMLElementEventMap {
     'day-select': CustomEvent<CalendarDaySelectDetail>;
     'range-select': CustomEvent<CalendarRangeSelectDetail>;
+    'month-select': CustomEvent<CalendarMonthSelectDetail>;
   }
 }
