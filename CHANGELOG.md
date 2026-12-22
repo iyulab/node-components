@@ -1,5 +1,11 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- `u-select`: when the option holding focus in an open list is removed — a list that shows «Loading…» and swaps in the loaded options, for instance — focus moves to the remaining selected option, or the first one, or the field itself, instead of dropping to the page. Inside a layer that traps focus (`u-drawer`, `u-dialog`), the trap no longer sends focus back to the layer's first field, which scrolled the field and its open list out of view.
+
 ## [4.1.0] - 2026-12-23
 
 ### Added

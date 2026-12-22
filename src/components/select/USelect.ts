@@ -187,18 +187,45 @@ export class USelect extends UFormControlElement<string | string[]> {
     return this.multiple ? this.valueAsArray.length > 0 : !!this.value;
   }
 
-  /** 묶음(`u-option-group`) 안의 선택지가 바뀌어도 모은다 — 슬롯의 `slotchange` 는 직속 자식의 변화만 알린다. */
-  private readonly groupObserver = new MutationObserver((records) => {
+  /** 포커스를 쥔 옵션 — 열린 목록에서 그것이 빠지면 포커스를 이 select 안에 되돌린다(`keepFocusInside`). */
+  private focusedOption?: UOption;
+  private readonly trackOptionFocus = (event: FocusEvent) => {
+    this.focusedOption = event.target instanceof UOption ? event.target : undefined;
+  };
+
+  /**
+   * 자식이 바뀔 때. ⑴ 포커스를 쥔 옵션이 빠졌으면 포커스를 되돌린다 — 슬롯의 `slotchange` 보다 먼저(관찰자 콜백이 먼저 돈다)
+   * 되돌려야 바깥의 포커스 가둠(`focus-trap` 의 «포커스 있던 노드 제거» 감시)이 첫 칸으로 옮기지 않는다. ⑵ 묶음
+   * (`u-option-group`) 안의 선택지가 바뀌어도 모은다 — `slotchange` 는 직속 자식의 변화만 알린다.
+   */
+  private readonly childObserver = new MutationObserver((records) => {
+    if (this.focusedOption && !this.contains(this.focusedOption)) {
+      this.focusedOption = undefined;
+      if (this.open) this.keepFocusInside();
+    }
     if (records.some((r) => r.target instanceof UOptionGroup)) this.collectOptions();
   });
 
+  /** 포커스가 이 select 밖으로 떨어졌으면 남은 옵션(고른 것, 없으면 첫 것)으로, 옵션이 없으면 콤보박스로 되돌린다. */
+  private keepFocusInside(): void {
+    const active = document.activeElement;
+    if (active === this || (active && this.contains(active))) return;
+    const slot = this.renderRoot.querySelector<HTMLSlotElement>('.listbox slot');
+    const options = slot ? collectOptions(slot.assignedElements({ flatten: true })).filter((o) => !o.hidden && !o.disabled) : [];
+    const target = options.find((o) => o.value === this.value) ?? options[0];
+    if (target) target.focus();
+    else this.focus();
+  }
+
   connectedCallback(): void {
     super.connectedCallback();
-    this.groupObserver.observe(this, { childList: true, subtree: true });
+    this.childObserver.observe(this, { childList: true, subtree: true });
+    this.addEventListener('focusin', this.trackOptionFocus);
   }
 
   disconnectedCallback(): void {
-    this.groupObserver.disconnect();
+    this.childObserver.disconnect();
+    this.removeEventListener('focusin', this.trackOptionFocus);
     this.cleanup(this.options);
     super.disconnectedCallback();
   }
