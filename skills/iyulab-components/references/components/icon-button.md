@@ -44,7 +44,7 @@ Square icon-only button with a built-in tooltip (shown from the default slot). R
 | `rel` | `string` | — | — | Link `rel` |
 | `lib` | `string` | — | — | Icon library |
 | `name` | `string` | — | — | Icon name |
-| `src` | `string` | — | — | Raw SVG source |
+| `src` | `string` | — | — | URL of an SVG file (passed to `u-icon` `src`) |
 | `tooltipPlacement` | `Placement` | `'top'` | — | Tooltip position |
 | `tooltipOffset` | `OffsetOptions` | `4` | — | Tooltip offset from button |
 

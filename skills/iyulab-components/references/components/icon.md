@@ -6,7 +6,7 @@ import '@iyulab/components/icon';
 
 **Tag:** `u-icon`
 
-Renders an SVG icon by name from a registered icon library. Inline `src` also accepted.
+Renders an SVG icon by name from a registered icon library, or from an SVG file at a URL (`src`).
 
 ```html
 <!-- Built-in -->
@@ -27,8 +27,8 @@ Renders an SVG icon by name from a registered icon library. Inline `src` also ac
 <u-icon lib="bootstrap" name="alarm"></u-icon>
 <u-icon lib="bootstrap" name="alarm:filled"></u-icon>
 
-<!-- Inline SVG -->
-<u-icon src='<svg ...>...</svg>'></u-icon>
+<!-- An SVG file by URL -->
+<u-icon src="/assets/brand/logo.svg"></u-icon>
 ```
 
 ```html
@@ -37,6 +37,11 @@ Renders an SVG icon by name from a registered icon library. Inline `src` also ac
 ```
 
 For registering custom libraries, see [icons.md](../utilities/icons.md).
+
+> **SVG markup with no file.** `src` is a URL, like `<img src>`; markup passed to it is requested as
+> an address and draws nothing. To draw icons the app builds or bundles as strings, register them as
+> a library and use `lib` / `name` — see «Icons without files» in [icons.md](../utilities/icons.md).
+> `fallback` is the one property that takes markup, and only for the failure case.
 
 > **When you need `fallback`.** An icon that fails to resolve renders nothing. That is usually
 > harmless — but not where the icon is the only hit target. A collapsed sidebar hides labels, so
@@ -52,7 +57,7 @@ For registering custom libraries, see [icons.md](../utilities/icons.md).
 |----------|------|---------|-------------|
 | `lib` | `'internal'\|'tabler'\|'heroicons'\|'lucide'\|'bootstrap'\|string` | — | Icon library identifier |
 | `name` | `string` | — | Icon name (library-specific; append `:filled` / `:solid` for filled variants) |
-| `src` | `string` | — | Raw SVG string (overrides `lib`/`name`) |
+| `src` | `string` | — | URL of an SVG file, fetched once and cached (overrides `lib`/`name`). Not SVG markup — see below |
 | `fallback` | `string` | — | Raw SVG drawn when `name`/`src` cannot be resolved (missing, 404, or unparseable) |
 
 ## CSS Parts

@@ -55,7 +55,7 @@ export class UIconButton extends UElement {
   @property({ type: String }) target?: string;
   /** rel 속성 */
   @property({ type: String }) rel?: string;
-  /** 아이콘 SVG 소스를 직접 지정 */
+  /** 아이콘 SVG 파일의 URL(`u-icon` 의 `src`) — SVG 원문이 아니다 */
   @property({ type: String }) src?: string;
   /** 아이콘 라이브러리 */
   @property({ type: String }) lib?: IconLibrary;

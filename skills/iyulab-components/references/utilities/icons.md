@@ -33,6 +33,23 @@ IconRegistry.register('my-icons', async (name: string) => {
 Resolver contract — the registry owns caching, so a resolver is a pure lookup:
 return `string` = success (cached) · return `undefined` = definitive not-found (negative-cached, not retried) · `throw` = transient error (not cached, retried on next lookup).
 
+### Icons without files
+
+A resolver can return markup it already holds — icons the app bundles as strings or builds at run time:
+
+```ts
+const appIcons: Record<string, string> = {
+  play: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M5 3l14 9-14 9z"/></svg>',
+};
+IconRegistry.register('app', (name) => appIcons[name]);
+```
+
+```html
+<u-icon lib="app" name="play"></u-icon>
+```
+
+This is the way to draw SVG markup; `u-icon` `src` takes a URL, not markup.
+
 Registering an existing `lib` name replaces it — to override a built-in library (e.g. air-gapped local bundle), register it again. Replacing evicts that library's cache.
 
 ## API

@@ -28,7 +28,10 @@ export type IconLibrary = (string & {})
 export class UIcon extends UElement {
   static styles = [ super.styles, styles ];
 
-  /** SVG 콘텐츠를 직접 지정합니다. `name` 속성보다 우선 사용됩니다. */
+  /**
+   * SVG 파일의 URL — 한 번 받아 캐시합니다. `lib` · `name` 보다 우선합니다.
+   * SVG 원문이 아니라 주소입니다(`<img src>` 처럼). 원문은 라이브러리로 등록해 `lib` · `name` 으로 그립니다.
+   */
   @property({ type: String }) src?: string;
   /** 사용할 아이콘 라이브러리 이름을 지정합니다. */
   @property({ type: String }) lib?: IconLibrary;
