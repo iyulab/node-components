@@ -1,5 +1,5 @@
 import { css } from "lit";
-import { fieldAppearanceStyles } from "../field/field-appearance.styles.js";
+import { styles as fieldAppearanceStyles } from "../field/field-appearance.styles.js";
 
 export const styles = css`
   :host {

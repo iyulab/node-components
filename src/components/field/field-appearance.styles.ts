@@ -5,7 +5,7 @@ import { css } from "lit";
  * 호스트의 `appearance` 속성으로 고른다. 한 줄 입력 칸(`u-input`)과 날짜 피커가 같은 외형을 갖도록 한 곳에 둔다 —
  * 각 요소의 시트 뒤에 얹는다(기본 상자 규칙을 덮어야 한다).
  */
-export const fieldAppearanceStyles = css`
+export const styles = css`
   /* ===== Appearance: soft (중립 틴트 면) ===== */
   :host([appearance="soft"]) .container {
     border: none;

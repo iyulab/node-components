@@ -1,5 +1,5 @@
 import { css } from "lit";
-import { fieldAppearanceStyles } from "../field/field-appearance.styles.js";
+import { styles as fieldAppearanceStyles } from "../field/field-appearance.styles.js";
 
 /**
  * 날짜 피커들(`u-date-picker` · `u-date-range-picker`)이 함께 쓰는 트리거·팝오버·하단 줄 규칙.
