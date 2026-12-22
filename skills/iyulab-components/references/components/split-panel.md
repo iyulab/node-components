@@ -67,6 +67,25 @@ A height-bearing ancestor works the same way (measured):
 | `ratio` | `number[]` | `[]` | ✓ | Current size ratios |
 | `disabled` | `boolean` | `false` | ✓ | Prevent resizing |
 | `lazy` | `boolean` | `false` | ✓ | Show preview while dragging, commit on release |
+| `fixed` | `'start'\|'end'` | — | ✓ | The first or last panel keeps a size in px and the other panels share what is left — a list beside a reading pane. When the host gets too narrow, the fixed panel gives way first, down to its own minimum |
+| `fixedSize` | `number` | — | | The fixed panel's starting size in px (`fixed-size="400"`). Left out, it starts at its ratio's size. Dragging or the keys change the size; this stays the starting one |
+| `autosave` | `string` | — | | Remember the sizes on this device under this name (`localStorage`) and restore them before the first paint. Saved at each `shift-end`; double-clicking a handle (back to the start) forgets them |
+
+## Panel limits
+
+A panel's own `min-inline-size` / `max-inline-size` (`min-block-size` / `max-block-size` when vertical) are its limits.
+Dragging, the keys and a change in the host's size all keep every panel inside them, and a panel that reaches one stops the
+handle — the neighbour does not take the rest. Any unit and media queries work as in any CSS.
+
+```html
+<u-split-panel fixed="end" fixed-size="400" autosave="inbox" style="height: 100%">
+  <section style="min-inline-size: 420px">…list…</section>
+  <article style="min-inline-size: 320px; max-inline-size: 760px">…reading pane…</article>
+</u-split-panel>
+```
+
+On a narrow screen that shows one panel at a time, hide the handle from your own CSS:
+`u-split-panel::part(splitter) { display: none; }`.
 
 ## Events
 
@@ -76,17 +95,21 @@ A height-bearing ancestor works the same way (measured):
 | `shift` | Dragging in progress |
 | `shift-end` | Drag ends |
 
+Each carries `detail.index` (the handle), `detail.ratio` (the shares, in %) and `detail.sizes` (each panel's size in px — the
+fixed panel's size is read here).
+
 ## Keyboard & Accessibility
 
 Each handle is a focusable `role="separator"` following the WAI-ARIA APG *Window Splitter*
-pattern. Its value is the share of the panel **before** it (`aria-valuenow`, `0` to the combined
-share of the two panels it sits between — `100` with two panels), and it is named by the
+pattern. Its value is the share of the panel **before** it, as laid out (`aria-valuenow`), and its range is where that
+panel can go between the two panels' limits (`aria-valuemin` / `aria-valuemax` — `0` to `100` with two unlimited panels),
+and it is named by the
 `resizePanels` locale message.
 
 | Key | Effect |
 |-----|--------|
-| `←` / `→` (horizontal) · `↑` / `↓` (vertical) | Shrink / grow the panel before the handle by 5% |
-| `Home` / `End` | Give the panel before the handle its smallest / largest size |
+| `←` / `→` (horizontal) · `↑` / `↓` (vertical) | Shrink / grow the panel before the handle by 5% (16px when the fixed panel is one of the two) |
+| `Home` / `End` | Give the panel before the handle its smallest / largest size, within both panels' limits |
 | `Enter` | Collapse the panel before the handle; press again to restore its previous size |
 
 In a right-to-left layout the first pane is on the right: `←` still moves the handle left (so it grows that pane) and a pointer drag follows the pointer. A keyboard change fires `shift-start`,
