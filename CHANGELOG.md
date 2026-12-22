@@ -4,6 +4,7 @@
 
 ### Added
 
+- **`u-date-picker` and `u-date-range-picker` take `appearance`** — the same four as `u-input` and `u-select` (`outlined` default · `soft` · `underlined` · `plain`), from one shared sheet. `plain` draws no box, so a month picker can sit between previous/next buttons as text; it still shows a focus ring.
 - **`u-date-picker mode="month"` picks a month.** The value is `YYYY-MM`, like `input[type=month]`. The calendar shows the twelve months of a year with year arrows (arrows move by a month, up and down by a row, PageUp/PageDown by a year), and the quick action is «This month». `min`/`max` are months. The text box shows `2026-12`, or the locale's month and year with `format="locale"` (`December 2026`, `2026년 12월`), and reads ISO, `202612`, `Dec 2026`, `2026년 12월` or a month alone. New part `month`. `u-date-range-picker` keeps its two modes; its `mode` is now typed `DateRangePickerMode`.
 - **`<u-scan-field>` — an input for barcode and QR readers.** Each Enter fires one `scan` event with what was read
   (`detail.code`, trimmed) and empties the field for the next code. With `capture-keys` a screen that waits for scans

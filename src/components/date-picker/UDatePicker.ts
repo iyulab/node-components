@@ -1,5 +1,5 @@
 import { html, PropertyValues } from "lit";
-import type { FieldSize } from '../input/UInput.js';
+import type { FieldAppearance, FieldSize } from '../input/UInput.js';
 import { customElement, property, query, state } from "lit/decorators.js";
 import { ifDefined } from "lit/directives/if-defined.js";
 import '../button/UButton.js';
@@ -117,6 +117,7 @@ export class UDatePicker extends UFormControlElement<string> {
   static override enumerated = {
     ...super.enumerated,
     size: enumeratedValues<FieldSize>()(['sm', 'md', 'lg']),
+    appearance: enumeratedValues<FieldAppearance>()(['outlined', 'soft', 'underlined', 'plain']),
     mode: enumeratedValues<DatePickerMode>()(['date', 'datetime', 'month']),
     format: enumeratedValues<DateTextFormat>()(['iso', 'locale']),
   };
@@ -125,6 +126,9 @@ export class UDatePicker extends UFormControlElement<string> {
   protected static override fieldBox = true;
 
   /** 크기 — 다른 필드·버튼과 같은 세 단(`md` = `--u-density`(14px) · `sm` = 그 6/7(12px) · `lg` = 8/7(16px) — 밀도 단을 바꾸면 셋이 함께 움직인다). */
+  /** 필드 상자의 외형 — `u-input` · `u-select` 와 같은 넷(`outlined` 기본 · `soft` · `underlined` · `plain`). `plain` 은 상자 없이 글자처럼 서서
+   *  «‹ 2026년 12월 ›» 같은 이동 묶음 가운데에 얹을 수 있다(포커스 링은 그린다). */
+  @property({ type: String, reflect: true }) appearance: FieldAppearance = 'outlined';
   @property({ type: String, reflect: true }) size: FieldSize = 'md';
   /**
    * 칸이 담을 글자 수 — 지정하면 폭을 정하지 않은 칸(기본 `inline-block`)이 «N자 + 지우기·달력 버튼 + 패딩» 폭으로 그려지고,

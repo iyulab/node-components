@@ -1,4 +1,5 @@
 import { css } from "lit";
+import { fieldAppearanceStyles } from "../field/field-appearance.styles.js";
 
 /**
  * 날짜 피커들(`u-date-picker` · `u-date-range-picker`)이 함께 쓰는 트리거·팝오버·하단 줄 규칙.
@@ -47,6 +48,13 @@ export const styles = css`
   }
   :host([invalid]:not([readonly]):not(:disabled)) .container {
     box-shadow: 0 0 0 1px var(--u-input-border-color-invalid, #C62828);
+  }
+
+  ${fieldAppearanceStyles}
+  /* 좌우 여백이 0 인 변형(underlined · plain)도 맨 뒤 접미 버튼이 오른쪽으로 넓힐 자리는 남긴다(u-input 과 같은 식). */
+  :host([appearance="underlined"]) .container,
+  :host([appearance="plain"]) .container {
+    padding-inline-end: var(--_target-pad);
   }
 
   /* 직접 입력 글자 칸(mode="date") — 줄 높이는 다른 입력과 같은 1.5. «font: inherit» 만 두면
