@@ -51,6 +51,7 @@
 
 ### Fixed
 
+- **Tab leaves `<u-input>` and `<u-select>` in one press when the option list is long enough to scroll.** Chromium makes a scroll container with no focusable child a Tab stop, and the options are not Tab stops, so Tab from the field stopped on the list and the next typed character went nowhere. The list is never a Tab stop now.
 - **`u-icon` `src` documentation said it takes SVG markup; it takes the URL of an SVG file** (as it has since 1.8.0). Markup passed to `src` was requested as an address and drew nothing. The component reference, the `u-icon-button` reference and the property comments now say URL, and the icon utility guide shows how to draw markup with no file: register it as a library (`IconRegistry.register('app', (name) => icons[name])`) and use `lib` / `name`. No runtime change.
 - **`<u-input>` with options is announced as a combobox.** The docs described a WAI-ARIA combobox, but the field inside carried no `role`, `aria-expanded` or `aria-controls`, so a screen reader read a plain text field and never learned that a list had opened. With `u-option` children the field is now a `combobox` that says whether its list is open and which list it controls; without options it stays a text field.
 

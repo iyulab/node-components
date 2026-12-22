@@ -308,8 +308,10 @@ export class UInput extends UFormControlElement<string> {
         </div>
       </u-field>
 
+      <!-- 목록은 Tab 정지점이 아니다(칸이 aria-activedescendant 로 오간다) — 스크롤될 만큼 길면 Chromium 이 초점 가능한 자식 없는 스크롤 상자를 Tab 정지점으로 만들므로 tabindex -1 을 명시한다. -->
       <u-popover part="popover"
         id="options"
+        tabindex="-1"
         role="listbox"
         scrollable
         for=".container"

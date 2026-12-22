@@ -308,8 +308,10 @@ export class USelect extends UFormControlElement<string | string[]> {
 
       <!-- 팝업은 역할 없는 컨테이너이고 listbox 와 «일치 없음» 상태 줄만 담는다(listbox 는 option 과 group 만).
            검색 가능이면 여닫기는 이 요소가 한다(trigger="manual") — 트리거 안 입력의 스페이스 · Enter 는 글자와 고르기다. -->
+      <!-- 목록은 Tab 정지점이 아니다(칸이 aria-activedescendant 로 오간다) — 스크롤될 만큼 길면 Chromium 이 초점 가능한 자식 없는 스크롤 상자를 Tab 정지점으로 만들므로 tabindex -1 을 명시한다. -->
       <u-popover part="popover"
         id=${this.popupId}
+        tabindex="-1"
         scrollable
         ?autofocus=${!this.searchable}
         for=".container"
