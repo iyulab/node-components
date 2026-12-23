@@ -21,7 +21,7 @@ import { UDialog } from '@iyulab/components/react';
 
 `detail` 열이 `unknown` 이면: 표준 DOM 이벤트 이름(`change`·`input`·`copy` …)은 그 DOM 타입(`HTMLElementEventMap[이름]` — `Event`·`ClipboardEvent` 등, `detail` 없음), 그 밖의 이름은 `CustomEvent`(detail 타입 미지정)로 노출된다.
 
-**컴포넌트 37개 · 이벤트 66개**
+**컴포넌트 37개 · 이벤트 67개**
 
 ## `<u-alert>`
 
@@ -242,6 +242,7 @@ import { UDialog } from '@iyulab/components/react';
 |---|---|---|---|
 | `onInput` | `input` | `unknown` | 입력값이 변경될 때 발생 |
 | `onChange` | `change` | `unknown` | 값이 확정됐을 때 발생 |
+| `onMarkSelect` | `mark-select` | `MarkSelectDetail` | 캐럿이 `marks` 의 표시에 들어가거나(클릭 · 화살표) 거기서 나오면 발생 — `detail.mark` 와 `detail.key`, 나왔으면 둘 다 `null`. `selectMark()` 로는 나지 않는다 |
 
 ## `<u-tooltip>`
 

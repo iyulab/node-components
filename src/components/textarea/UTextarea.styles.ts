@@ -162,6 +162,58 @@ export const styles = css`
     resize: none;
   }
 
+  /* ===== 글 안의 표시 — 글 뒤의 층. 자리 · 폭 · 글자 모양은 text-marks.ts 가 textarea 에 맞춘다. ===== */
+  .container {
+    position: relative;
+  }
+  .marks + textarea {
+    position: relative;
+  }
+  .marks {
+    position: absolute;
+    overflow: clip;
+    pointer-events: none;
+  }
+  .marks-text {
+    position: absolute;
+    color: transparent;
+  }
+  .mark {
+    --_mark: var(--u-info-color-strong, #1565C0);
+    border-radius: var(--u-radius-sm, 3px);
+    background-color: color-mix(in srgb, var(--_mark) 18%, transparent);
+    text-decoration-color: var(--_mark);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.2em;
+    text-decoration-skip-ink: none;
+  }
+  .mark[data-tone="success"] {
+    --_mark: var(--u-success-color-strong, #1B5E20);
+  }
+  .mark[data-tone="warning"] {
+    --_mark: var(--u-warning-color-strong, #8A4A00);
+    text-decoration-line: underline;
+    text-decoration-style: dashed;
+  }
+  .mark[data-tone="danger"] {
+    --_mark: var(--u-danger-color-strong, #C62828);
+    text-decoration-line: underline;
+    text-decoration-style: wavy;
+  }
+  .mark[data-current] {
+    background-color: color-mix(in srgb, var(--_mark) 32%, transparent);
+    outline: 1px solid var(--_mark);
+  }
+  .mark-status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
   /* ===== 카운터 ===== */
   .counter {
     margin-top: 0.25em;
@@ -186,6 +238,19 @@ export const styles = css`
   /* 강제 색 모드(Windows 고대비)는 box-shadow 를 지운다 - 포커스를 box-shadow 로만 그리면 그 모드에서 포커스가 보이지 않는다(WCAG 2.4.7).
      시스템 색 Highlight 의 outline 으로 같은 자리에 링을 그린다. */
   @media (forced-colors: active) {
+    /* 바탕색이 지워지는 모드 — 모든 표시를 밑줄로 남긴다. 뒤 층의 글자는 투명해야 겹쳐 보이지 않는다. */
+    .marks {
+      forced-color-adjust: none;
+    }
+    .mark {
+      --_mark: CanvasText;
+      background-color: transparent;
+      text-decoration-line: underline;
+    }
+    .mark[data-current] {
+      background-color: transparent;
+      outline: 2px solid Highlight;
+    }
     /* 무효 표시도 box-shadow 라 지워진다 - 점선 outline 으로(포커스의 실선과 구분). 아래 포커스 규칙이 뒤에 와 포커스가 이긴다. */
     :host([invalid]:not([readonly]):not(:disabled)) .container {
       outline: 2px dashed CanvasText;

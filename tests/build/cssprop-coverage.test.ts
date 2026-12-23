@@ -59,6 +59,7 @@ const INTERNAL: Record<string, string> = {
   '--_dot-bb': 'u-carousel 점의 세로 투명 테두리 = (--u-target-size − 10px)/2, 미설정이면 0',
   '--_dot-bi': 'u-carousel 점의 가로 투명 테두리 = (--u-target-size − 보이는 폭)/2, 미설정이면 0',
   '--_btn-state-ink': 'u-button 상태 파생의 섞을 끝 — --btn-color 의 OKLab 명도가 0.4 미만이면 흰색, 아니면 검정(상대 색 계산)',
+  '--_mark': 'u-textarea 표시의 톤 색 — 바탕 · 밑줄 · 테두리가 한 값을 읽게 하는 내부 슬롯',
   '--_tour-pulse': 'u-tour 맥박의 색 — 강조 테두리와 같은 색을 강제 색 모드에서 함께 바꾸는 내부 슬롯',
   '--_btn-strong-state-ink': 'u-button 글자 상태 파생의 섞을 끝 — --btn-color-strong 기준, 같은 규칙',
 

@@ -4,6 +4,10 @@
 
 ### Added
 
+- **`<u-textarea>` marks stretches of its text while it is edited.** `marks` takes `{ start, end, tone, label, key }` and
+  draws them behind the characters; they follow the text as it is typed until the app sets a new list. `mark-select` says
+  which mark the caret is in and `selectMark(key)` selects one from outside. `warning` and `danger` are underlined as well as
+  coloured, and the label is announced when the caret enters the mark. New part: `mark`.
 - **`<u-calendar>` — a calendar that stays open in the page.** The grid the date pickers open is now a public element
   (`@iyulab/components/calendar`). `selection="multiple"` picks any number of separate days: `value` is a list of ISO days and
   `days-select` reports the list and the day that changed. `marks` puts a dot under a day and adds what it means to the

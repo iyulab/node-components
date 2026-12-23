@@ -16,6 +16,30 @@ Multi-line text input with auto-resize and optional character counter. Form-asso
 </u-textarea>
 ```
 
+### Marks in the text
+
+`marks` colours stretches of the text behind the characters while they are being edited — figures checked against a table,
+spelling, forbidden words, template variables.
+
+```js
+field.marks = [
+  { start: 11, end: 16, tone: 'success', label: 'In the totals', key: 'sales' },
+  { start: 32, end: 35, tone: 'danger', label: 'Not in the totals', key: 'growth' },
+];
+field.addEventListener('mark-select', (e) => highlightCell(e.detail.key)); // null once the caret leaves
+cell.addEventListener('click', () => field.selectMark('sales'));
+```
+
+- `start` and `end` count characters of `value`, as `String#slice` does. Marks do not overlap: the earlier one wins.
+- **After an edit** the marks behind it move along and a mark that was edited goes away. That bridges the time until the app
+  has checked the new text and sets a new list. Make a new list only then — setting the old one again puts its marks back at
+  the old places.
+- `warning` has a dashed underline and `danger` a wavy one besides the colour. The `label` of the mark the caret enters is
+  announced to screen readers; sighted users do not see it, so show its meaning somewhere, e.g. in a legend.
+- `selectMark(key)` selects the words, focuses the field and scrolls to them. With `{ focus: false }` it only outlines the
+  mark, for moving through a list beside the text.
+- A background on `::part(textarea)` hides the marks; put it on `::part(container)`.
+
 ---
 
 ## Properties
@@ -31,6 +55,7 @@ Multi-line text input with auto-resize and optional character counter. Form-asso
 | `counter` | `boolean` | `false` | ✓ | Show character counter |
 | `minlength` | `number` | — | — | Minimum character count |
 | `maxlength` | `number` | — | — | Maximum character count |
+| `marks` | `TextMark[]` | — | — | Marked stretches of the text: `{ start, end, tone?, label?, key? }`, `tone` one of `'info'` (default) · `'success'` · `'warning'` · `'danger'`. Property only; see «Marks in the text» |
 | `placeholder` | `string` | — | — | Placeholder text |
 | `autofocus` | `boolean` | `false` | — | Auto-focus on render |
 | `autocomplete` | `AutoFill` | — | — | Browser autocomplete |
@@ -56,6 +81,7 @@ Multi-line text input with auto-resize and optional character counter. Form-asso
 |-------|-------------|
 | `input` | Fires on every keystroke |
 | `change` | Fires when value is committed |
+| `mark-select` | The caret entered a mark (click or keys) or left one. `detail: { mark, key }`, both `null` after leaving. Not fired by `selectMark()` |
 
 ## Methods
 
@@ -63,6 +89,7 @@ Multi-line text input with auto-resize and optional character counter. Form-asso
 |--------|-------------|
 | `validate()` | Validate; sets `invalid` |
 | `reset()` | Reset value |
+| `selectMark(key, { focus }?)` | Select the marked words and bring them into view; `false` when there is no such mark |
 | `focus(options?)` | Focus the textarea |
 | `blur()` | Blur the textarea |
 
@@ -74,3 +101,4 @@ Multi-line text input with auto-resize and optional character counter. Form-asso
 | `container` | Textarea area wrapper |
 | `textarea` | Native `<textarea>` element |
 | `counter` | Character counter display |
+| `mark` | One mark behind the text |
