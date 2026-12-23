@@ -17,7 +17,7 @@ u-button.cta { --btn-color: #0f9d58; }
 전역 테마 토큰(`--u-*`)의 전체 목록은 [design-tokens.md](design-tokens.md),
 넣는 방법과 브랜딩 지침은 [theming.md](theming.md) 를 보세요.
 
-**컴포넌트 37개 · 프로퍼티 165개**
+**컴포넌트 38개 · 프로퍼티 166개**
 
 ## `<u-alert>`
 
@@ -60,6 +60,12 @@ u-button.cta { --btn-color: #0f9d58; }
 | `--btn-color-border-active` | 테두리 active (기본: 75%) |
 | `--btn-color-outline-hover` | outline 배경 hover (기본: 6%) |
 | `--btn-color-outline-active` | outline 배경 active (기본: 12%) |
+
+## `<u-calendar>`
+
+| 프로퍼티 | 설명 |
+|---|---|
+| `--calendar-month-max-width` | widest one month is drawn (default: 24rem) — in a wider host the days keep their size. |
 
 ## `<u-card>`
 

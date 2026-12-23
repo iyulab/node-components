@@ -19,6 +19,7 @@ export const styles = css`
   .month {
     flex: 1 1 max(224px, calc(7 * var(--u-target-size, 0px)));
     min-width: 0;
+    max-inline-size: var(--calendar-month-max-width, 24rem);
   }
 
   .calendar-header {
@@ -123,6 +124,18 @@ export const styles = css`
     background-color: var(--u-primary-color, #1976D2);
     color: var(--u-primary-txt-color, #FFFFFF);
   }
+  /* 앱의 표시 — 숫자 아래 점. 배경이 아니라 테두리로 그려 강제 색 모드에서도 남고, 글자색을 따라 고른 날 위에서도 보인다. */
+  .day[data-marked] {
+    position: relative;
+  }
+  .day[data-marked]::after {
+    content: '';
+    position: absolute;
+    inset-block-end: 8%;
+    inset-inline-start: calc(50% - 3px);
+    border: 3px solid currentColor;
+    border-radius: var(--u-radius-circle, 50%);
+  }
   .day[aria-disabled="true"] {
     color: var(--u-txt-color-disabled, #BDBDBD);
     cursor: not-allowed;
@@ -182,6 +195,18 @@ export const styles = css`
     .month-cell:focus-visible {
       outline: 2px solid Highlight;
       outline-offset: -2px;
+    }
+    /* 고른 날은 면으로만 그려져 있다 — 이 모드는 그 면을 지우므로 시스템의 선택 색으로 다시 칠한다. */
+    .day[aria-selected="true"],
+    .month-cell[aria-selected="true"] {
+      forced-color-adjust: none;
+      background-color: Highlight;
+      color: HighlightText;
+    }
+    .day[aria-selected="true"]:focus-visible,
+    .month-cell[aria-selected="true"]:focus-visible {
+      outline-color: ButtonText;
+      outline-offset: 2px;
     }
   }
 

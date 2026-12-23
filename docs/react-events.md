@@ -21,7 +21,7 @@ import { UDialog } from '@iyulab/components/react';
 
 `detail` 열이 `unknown` 이면: 표준 DOM 이벤트 이름(`change`·`input`·`copy` …)은 그 DOM 타입(`HTMLElementEventMap[이름]` — `Event`·`ClipboardEvent` 등, `detail` 없음), 그 밖의 이름은 `CustomEvent`(detail 타입 미지정)로 노출된다.
 
-**컴포넌트 36개 · 이벤트 62개**
+**컴포넌트 37개 · 이벤트 66개**
 
 ## `<u-alert>`
 
@@ -35,6 +35,15 @@ import { UDialog } from '@iyulab/components/react';
 | React prop | 이벤트 | detail | 설명 |
 |---|---|---|---|
 | `onNavigate` | `navigate` | `NavigateEventDetail` | 링크 클릭 시 발생 (취소 가능) |
+
+## `<u-calendar>`
+
+| React prop | 이벤트 | detail | 설명 |
+|---|---|---|---|
+| `onDaySelect` | `day-select` | `CalendarDaySelectDetail` | a day cell was activated (click, Enter, Space) in `selection="single"`. `detail.date` is ISO. Never fires for an out-of-range day. |
+| `onDaysSelect` | `days-select` | `CalendarDaysSelectDetail` | a day was added or taken away in `selection="multiple"`. `detail.dates` is every chosen day (ISO, earliest first), `detail.date` the one that changed and `detail.selected` whether it is now chosen. |
+| `onRangeSelect` | `range-select` | `CalendarRangeSelectDetail` | the second day of a range was activated in `selection="range"`. `detail.start` ≤ `detail.end`, both ISO; the same day twice gives a one-day range. |
+| `onMonthSelect` | `month-select` | `CalendarMonthSelectDetail` | a month cell was activated in `view="month"`. `detail.month` is ISO `YYYY-MM`. Never fires for a month with no day inside `min`/`max`. |
 
 ## `<u-carousel>`
 

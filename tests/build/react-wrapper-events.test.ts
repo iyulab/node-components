@@ -75,12 +75,6 @@ describe('react wrapper — 이벤트 수집', () => {
   // 내부 요소(`@internal`)는 래퍼도 공개 문서도 만들지 않는다 — 표식을 읽는 곳이 플러그인(TS)과
   // 문서 생성기(.mjs) 두 곳이라, 같은 판정을 내는지 전 컴포넌트에서 대조한다.
   describe('내부 요소 표식', () => {
-    it('u-calendar 는 내부 요소로 판정되고, 공개 컴포넌트는 아니다', () => {
-      const read = (p: string) => readFileSync(src(p), 'utf-8');
-      expect(isInternalElement(read('components/calendar/UCalendar.ts'))).toBe(true);
-      expect(isInternalElement(read('components/date-picker/UDatePicker.ts'))).toBe(false);
-    });
-
     it('⚪NEGATIVE — 등록 데코레이터 «위» JSDoc 의 표식만 센다 (본문 주석의 낱말은 무시)', () => {
       expect(isInternalElement("/** a */\n@customElement('x-a')\nclass A { /** @internal */ m() {} }")).toBe(false);
       expect(isInternalElement("/** @internal */\nfunction f() {}\n/** b */\n@customElement('x-b')\nclass B {}")).toBe(false);

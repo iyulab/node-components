@@ -7,13 +7,14 @@ import { UElement } from "../UElement.js";
 import { Locale, type LocaleTag } from "../../utilities/Locale.js";
 import { formatDate } from "../../utilities/format.js";
 import {
-  addDays, addMonths, dayOfWeekIndex, daysInMonth, isDayUnavailable, isMonthOutOfRange, isSameDay, monthDiff, parseISODate,
+  addDays, addMonths, dayOfWeekIndex, daysInMonth, isDayUnavailable, isMonthOutOfRange, isOutOfRange, isSameDay, monthDiff, parseISODate,
   startOfMonth, toISODate, toISOMonth, weekStartDay, type DateDisabledFn,
 } from "./dates.js";
 import { styles } from "./UCalendar.styles.js";
 
 import { delegate } from "../../utilities/listenInShadow.js";
 import { enumeratedValues } from "../../utilities/enumerated.js";
+import { stringOrListConverter } from "../../utilities/stringOrListConverter.js";
 /** Cells to render for one month — leading `null`s pad the previous month's offset from the locale's first day of the week. */
 function buildMonthGrid(month: Date, weekStart: number): (Date | null)[] {
   const first = startOfMonth(month);
@@ -59,7 +60,23 @@ export interface CalendarMonthSelectDetail {
   month: string;
 }
 
-export type CalendarSelection = 'single' | 'range';
+export interface CalendarDaysSelectDetail {
+  /** Every chosen day (ISO), earliest first. */
+  dates: string[];
+  /** The day just added or taken away (ISO). */
+  date: string;
+  /** Whether that day is now chosen. */
+  selected: boolean;
+}
+
+/** What the app has to say about one day — see `UCalendar.marks`. */
+export interface CalendarMark {
+  /** What the dot means, in words: added to the day's accessible name. */
+  label: string;
+}
+
+/** `single` picks one day, `multiple` any number of separate days, `range` a first and a last day. */
+export type CalendarSelection = 'single' | 'multiple' | 'range';
 /** `day` draws a month of days; `month` draws a year of months (`selection="single"` only). */
 export type CalendarView = 'day' | 'month';
 
@@ -75,11 +92,18 @@ function monthsOfYear(year: number): Date[] {
 }
 
 /**
- * 날짜 피커들이 공유하는 달력 격자 — **내부 요소**다(배럴에서 내보내지 않는다).
+ * 화면에 펼쳐 두는 달력 — 하루 · 띄엄띄엄한 여러 날 · 한 범위를 고른다. 날짜 피커들의 팝업도 이 격자다.
  *
  * 격자 조립, 키보드 이동(APG grid), `min`/`max` 비활성, 오늘 표시, 여러 달 나란히 보기를
- * 소유한다. 값을 «확정»하지는 않는다 — 무엇을 골랐는지만 알리고, 그것을 값으로 삼을지는
- * 감싸는 피커가 정한다(피커마다 확정 규칙이 다르다: 단일은 즉시, 범위·일시는 [적용]일 수 있다).
+ * 소유한다. 고른 것은 곧바로 자기 값(`value` · `start`/`end`)이 되고 이벤트가 그것을 알린다 —
+ * 감싸는 피커는 그 이벤트로 자기 확정 규칙(즉시 · [적용])을 돌리고 값을 다시 내려보낸다.
+ * 폼 컨트롤이 아니다: 이름 · 검증 · 제출이 필요한 한 칸은 `u-date-picker` · `u-date-range-picker` 의 일이다.
+ *
+ * `selection="multiple"` 에서는 날을 누를 때마다 그 날이 더해지거나 빠지고 `days-select` 가 난다. `value` 는
+ * 앞선 날부터 늘어선 ISO 날짜의 배열이다. `marks` 는 날짜 아래 점을 찍고 그 뜻을 접근 이름에 더한다.
+ *
+ * 처음 보이는 달은 고른 날의 달(없으면 오늘, 오늘이 `min`/`max` 밖이면 가까운 끝)이다. 사람이 달을 넘기거나 날을
+ * 고른 뒤에는 값이 밖에서 바뀌어도 달을 옮기지 않는다 — 옮기려면 `showDate()`.
  *
  * `selection="range"` 에서는 두 번 고른다 — 첫 날이 «앵커» 가 되고, 포인터나 키보드 초점이
  * 머무는 날까지가 미리 표시된다. 두 번째 날을 고르면 둘 중 앞선 날이 시작이 되어
@@ -106,30 +130,33 @@ function monthsOfYear(year: number): Date[] {
  *
  * @event day-select - a day cell was activated (click, Enter, Space) in `selection="single"`.
  *   `detail.date` is ISO. Never fires for an out-of-range day.
+ * @event days-select - a day was added or taken away in `selection="multiple"`. `detail.dates` is every chosen
+ *   day (ISO, earliest first), `detail.date` the one that changed and `detail.selected` whether it is now chosen.
  * @event range-select - the second day of a range was activated in `selection="range"`.
  *   `detail.start` ≤ `detail.end`, both ISO; the same day twice gives a one-day range.
  * @event month-select - a month cell was activated in `view="month"`. `detail.month` is ISO `YYYY-MM`.
  *   Never fires for a month with no day inside `min`/`max`.
  *
- * @internal
+ * @cssprop --calendar-month-max-width - widest one month is drawn (default: 24rem) — in a wider host the days keep their size.
  */
 @customElement('u-calendar')
 export class UCalendar extends UElement {
   /** 목록 밖의 값은 어떤 규칙에도 안 걸려 조용히 기본 모양이 된다 — 개발 모드에서 한 번 알린다(`UElement.enumerated`). */
   static override enumerated = {
     ...super.enumerated,
-    selection: enumeratedValues<CalendarSelection>()(['single', 'range']),
+    selection: enumeratedValues<CalendarSelection>()(['single', 'multiple', 'range']),
     view: enumeratedValues<CalendarView>()(['day', 'month']),
   };
 
   static styles = [super.styles, styles];
 
-  /** `single` picks one day (`value`); `range` picks two (`start`/`end`). */
+  /** `single` picks one day (`value`); `multiple` any number of days (`value` is a list); `range` two (`start`/`end`). */
   @property({ type: String }) selection: CalendarSelection = 'single';
   /** `day` (default) shows days; `month` shows the months of one year. */
   @property({ type: String }) view: CalendarView = 'day';
-  /** Selected day (ISO `YYYY-MM-DD`) — drawn as `aria-selected`. `selection="single"` only. */
-  @property({ type: String }) value?: string;
+  /** Selected day (ISO `YYYY-MM-DD`) — with `selection="multiple"` a list of them, with `view="month"` a month (`YYYY-MM`).
+   *  As an attribute the list is a JSON array. Not used by `selection="range"`. */
+  @property({ converter: stringOrListConverter }) value?: string | string[];
   /** First day of the selected range (ISO). `selection="range"` only. */
   @property({ type: String }) start?: string;
   /** Last day of the selected range (ISO). `selection="range"` only. */
@@ -141,6 +168,9 @@ export class UCalendar extends UElement {
   /** App rule for days that cannot be chosen (ISO in, `true` = unavailable) — drawn and refused like
    *  a day outside `min`/`max`. */
   @property({ attribute: false }) isDateDisabled?: DateDisabledFn;
+  /** Days that already mean something to the app, by ISO day — a dot under the number, and `label` in the day's
+   *  accessible name. Property only. Say what the dot means beside the calendar too: sighted users see only the dot. */
+  @property({ attribute: false }) marks?: Readonly<Record<string, CalendarMark>>;
   /** How many consecutive months to show side by side. */
   @property({ type: Number, attribute: 'visible-months' }) visibleMonths: number = 1;
 
@@ -158,9 +188,13 @@ export class UCalendar extends UElement {
   // Only the former should yank focus into the grid — the latter would steal focus back off
   // the header button the user just activated.
   private grabFocusOnUpdate = false;
+  /** 보이는 달이 정해졌는가 — 앱이 `showDate()` 를 불렀거나 사람이 달을 넘기거나 골랐다. 그 뒤로는 값이 달을 옮기지 않는다. */
+  private placed = false;
 
   /** Writes a day-of-month in the active locale's digits — rebuilt every render, so a locale change is picked up. */
   private dayNumber: Intl.NumberFormat = new Intl.NumberFormat(Locale.get(), { useGrouping: false });
+  /** 이 렌더에서 고른 날로 그릴 ISO 날들. */
+  private chosen: ReadonlySet<string> = new Set();
   /** 이 렌더에서 쓰는 주의 첫 요일(0 = 일 … 6 = 토) — 머리글 · 격자 앞 빈 칸 · Home/End 가 한 값을 읽는다. */
   private weekStart = 0;
 
@@ -170,6 +204,7 @@ export class UCalendar extends UElement {
    */
   public showDate(date: string | Date): void {
     const d = typeof date === 'string' ? parseISODate(date) : date;
+    this.placed = true;
     this.viewDate = this.view === 'month' ? new Date(d.getFullYear(), 0, 1) : startOfMonth(d);
     this.focusedDate = this.view === 'month' ? startOfMonth(d) : d;
   }
@@ -178,6 +213,29 @@ export class UCalendar extends UElement {
   public async focusDay(): Promise<void> {
     await this.updateComplete;
     this.dayButton(this.focusedDate)?.focus();
+  }
+
+  protected willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
+    if (this.placed || !['value', 'start', 'min', 'max', 'view', 'selection'].some(k => changed.has(k))) return;
+    this.showDate(this.openingDay());
+    this.placed = false;
+  }
+
+  /** 처음 보일 날 — 고른 첫 날, 없으면 오늘(오늘이 `min`/`max` 밖이면 가까운 끝). */
+  private openingDay(): Date {
+    const chosen = this.selection === 'range' ? this.start : this.chosenDays()[0];
+    if (chosen) return parseISODate(chosen);
+    const today = new Date();
+    if (this.min && isOutOfRange(today, this.min)) return parseISODate(this.min);
+    if (this.max && isOutOfRange(today, undefined, this.max)) return parseISODate(this.max);
+    return today;
+  }
+
+  /** `value` 를 ISO 날의 목록으로 — 앞선 날부터. 달(`YYYY-MM`)은 그 달 1일로 읽는다. */
+  private chosenDays(): string[] {
+    const days = Array.isArray(this.value) ? this.value : this.value ? [this.value] : [];
+    return days.map(day => (day.length === 7 ? `${day}-01` : day)).sort();
   }
 
   protected updated(changed: PropertyValues): void {
@@ -195,6 +253,7 @@ export class UCalendar extends UElement {
     this.weekStart = weekStartDay(Locale.get());
     const weekdayLabels = getWeekdayLabels(this.weekStart);
     const range = this.shownRange();
+    this.chosen = new Set(this.selection === 'range' ? [] : this.chosenDays());
     // 날짜 숫자는 로케일의 숫자 체계로 쓴다(`fa` ۵ · `ar-EG` ٥ · `bn` ৫) — 날짜 입력 칸이 이미 그 숫자로 쓰고 읽으므로 한 화면의 두 표기를 없앤다.
     // `Intl.DateTimeFormat` 의 `day` 는 `ko` 에서 «5일» 이 되므로 숫자만 내는 `NumberFormat` 으로. 한 번 만들어 모든 셀이 쓴다.
     this.dayNumber = new Intl.NumberFormat(Locale.get(), { useGrouping: false });
@@ -227,7 +286,7 @@ export class UCalendar extends UElement {
           ${weekdayLabels.map(w => html`<span class="weekday" role="columnheader">${w}</span>`)}
         </div>
         <div class="calendar-grid" part="calendar-grid" role="grid" aria-label=${monthLabel}
-          aria-multiselectable=${ifDefined(this.selection === 'range' ? 'true' : undefined)}>
+          aria-multiselectable=${ifDefined(this.selection === 'single' ? undefined : 'true')}>
           ${chunkWeeks(buildMonthGrid(month, this.weekStart)).map(week => html`
             <div class="calendar-week" part="calendar-week" role="row">
               ${week.map(date => date ? this.renderDay(date, range) : html`<span class="day-empty" role="gridcell" aria-hidden="true"></span>`)}
@@ -252,15 +311,19 @@ export class UCalendar extends UElement {
     const inRange = !!range && t >= range[0].getTime() && t <= range[1].getTime();
     const selected = this.selection === 'range'
       ? (this.anchor ? isSameDay(date, this.anchor) : inRange)
-      : (this.value ? isSameDay(date, parseISODate(this.value)) : false);
+      : this.chosen.has(toISODate(date));
+    const number = this.dayNumber.format(date.getDate());
+    const mark = this.marks?.[toISODate(date)];
     return html`
       <button type="button" class="day" part="day"
         role="gridcell"
         data-iso=${toISODate(date)}
         tabindex=${isSameDay(date, this.focusedDate) ? 0 : -1}
+        aria-label=${ifDefined(mark ? `${number}, ${mark.label}` : undefined)}
         aria-selected=${selected}
         aria-disabled=${unavailable}
         ?data-today=${isSameDay(date, new Date())}
+        ?data-marked=${!!mark}
         ?data-in-range=${inRange}
         ?data-range-start=${!!range && isSameDay(date, range[0])}
         ?data-range-end=${!!range && isSameDay(date, range[1])}
@@ -269,7 +332,7 @@ export class UCalendar extends UElement {
         @keydown=${(e: KeyboardEvent) => this.handleDayKeydown(e, date)}
         @focus=${() => { this.focusedDate = date; }}
         @pointerenter=${() => { if (this.anchor) this.hoverDate = date; }}
-      >${this.dayNumber.format(date.getDate())}</button>
+      >${number}</button>
     `;
   }
 
@@ -279,7 +342,8 @@ export class UCalendar extends UElement {
     const yearLabel = formatDate(this.viewDate, { year: 'numeric', calendar: 'gregory' });
     const months = monthsOfYear(year);
     const rows = Array.from({ length: 12 / MONTHS_PER_ROW }, (_, i) => months.slice(i * MONTHS_PER_ROW, (i + 1) * MONTHS_PER_ROW));
-    const selected = this.value ? parseISODate(this.value) : undefined;
+    const day = this.chosenDays()[0];
+    const selected = day ? parseISODate(day) : undefined;
     const now = new Date();
     return html`
       <div class="month" part="calendar-month">
@@ -318,6 +382,8 @@ export class UCalendar extends UElement {
 
   private activateMonth(month: Date): void {
     if (isMonthOutOfRange(month, this.min, this.max)) return;
+    this.placed = true;
+    this.value = toISOMonth(month);
     this.fire<CalendarMonthSelectDetail>('month-select', { detail: { month: toISOMonth(month) } });
   }
 
@@ -325,6 +391,7 @@ export class UCalendar extends UElement {
   private handleNextYear = () => this.navigateYear(1);
 
   private navigateYear(delta: number): void {
+    this.placed = true;
     this.grabFocusOnUpdate = false;
     this.viewDate = new Date(this.viewDate.getFullYear() + delta, 0, 1);
     this.focusedDate = new Date(this.viewDate.getFullYear(), this.focusedDate.getMonth(), 1);
@@ -339,6 +406,7 @@ export class UCalendar extends UElement {
     };
     if (e.key in deltas) {
       e.preventDefault();
+      this.placed = true;
       this.grabFocusOnUpdate = true;
       const next = addMonths(month, deltas[e.key]);
       this.viewDate = new Date(next.getFullYear(), 0, 1);
@@ -357,8 +425,21 @@ export class UCalendar extends UElement {
 
   private activate(date: Date): void {
     if (isDayUnavailable(date, this.min, this.max, this.isDateDisabled)) return;
+    this.placed = true;
+    const iso = toISODate(date);
+    if (this.selection === 'multiple') {
+      const days = new Set(this.chosenDays());
+      const selected = !days.delete(iso);
+      if (selected) days.add(iso);
+      const dates = [...days].sort();
+      this.value = dates;
+      // 이벤트의 목록은 사본이다 — 받은 쪽이 고쳐도 달력의 값은 그대로다.
+      this.fire<CalendarDaysSelectDetail>('days-select', { detail: { dates: [...dates], date: iso, selected } });
+      return;
+    }
     if (this.selection !== 'range') {
-      this.fire<CalendarDaySelectDetail>('day-select', { detail: { date: toISODate(date) } });
+      this.value = iso;
+      this.fire<CalendarDaySelectDetail>('day-select', { detail: { date: iso } });
       return;
     }
     if (!this.anchor) {
@@ -369,9 +450,9 @@ export class UCalendar extends UElement {
     const [start, end] = ordered(this.anchor, date);
     this.anchor = undefined;
     this.hoverDate = undefined;
-    this.fire<CalendarRangeSelectDetail>('range-select', {
-      detail: { start: toISODate(start), end: toISODate(end) },
-    });
+    this.start = toISODate(start);
+    this.end = toISODate(end);
+    this.fire<CalendarRangeSelectDetail>('range-select', { detail: { start: this.start, end: this.end } });
   }
 
   private handlePointerLeave = () => {
@@ -382,6 +463,7 @@ export class UCalendar extends UElement {
   private handleNextMonth = () => this.navigateMonth(1);
 
   private navigateMonth(delta: number): void {
+    this.placed = true;
     this.grabFocusOnUpdate = false;
     const next = addMonths(this.viewDate, delta);
     this.viewDate = next;
@@ -415,6 +497,7 @@ export class UCalendar extends UElement {
   };
 
   private moveFocus(from: Date, deltaDays: number): void {
+    this.placed = true;
     this.grabFocusOnUpdate = true;
     const next = addDays(from, deltaDays);
     // Scroll the visible window only when the target leaves it — in a multi-month view,
@@ -432,6 +515,7 @@ declare global {
   }
   interface HTMLElementEventMap {
     'day-select': CustomEvent<CalendarDaySelectDetail>;
+    'days-select': CustomEvent<CalendarDaysSelectDetail>;
     'range-select': CustomEvent<CalendarRangeSelectDetail>;
     'month-select': CustomEvent<CalendarMonthSelectDetail>;
   }

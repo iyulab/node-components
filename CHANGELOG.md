@@ -4,10 +4,15 @@
 
 ### Added
 
+- **`<u-calendar>` — a calendar that stays open in the page.** The grid the date pickers open is now a public element
+  (`@iyulab/components/calendar`). `selection="multiple"` picks any number of separate days: `value` is a list of ISO days and
+  `days-select` reports the list and the day that changed. `marks` puts a dot under a day and adds what it means to the
+  day's accessible name. It keeps its own value for a day, days, a range (`start`/`end`) or, with `view="month"`, a month.
 - **`u-split-panel` sizes a list beside a reading pane.** A panel's own `min-inline-size` / `max-inline-size` (block sizes when vertical) are kept while dragging, with the keys and when the host resizes — before, a panel could be dragged to 0. `fixed="start" | "end"` keeps the first or last panel at a px size (`fixed-size`, or its ratio's size) while the others take what is left, and it gives way first, to its own minimum, when the host is too narrow. `autosave="<name>"` remembers the sizes on this device and restores them before the first paint; double-clicking a handle forgets them. The shift events carry `detail.sizes` (px), and a handle's `aria-valuemin` / `aria-valuemax` follow the limits. Panels are now laid out as flex items weighted by `ratio` instead of with inline widths.
 
 ### Fixed
 
+- Date pickers: the chosen day and month keep their face in forced-colours mode (Windows high contrast), which removed it.
 - `u-select`: when the option holding focus in an open list is removed — a list that shows «Loading…» and swaps in the loaded options, for instance — focus moves to the remaining selected option, or the first one, or the field itself, instead of dropping to the page. Inside a layer that traps focus (`u-drawer`, `u-dialog`), the trap no longer sends focus back to the layer's first field, which scrolled the field and its open list out of view.
 
 ## [4.1.0] - 2026-12-23

@@ -26,6 +26,7 @@ import { styles } from "./USelect.styles.js";
 import { SlotPresence } from "../../utilities/slotPresence.js";
 import { delegate } from "../../utilities/listenInShadow.js";
 import { enumeratedValues } from "../../utilities/enumerated.js";
+import { stringOrListConverter } from "../../utilities/stringOrListConverter.js";
 import { setCustomState } from "../../utilities/customState.js";
 /**
  * 드롭다운 목록에서 값을 선택하는 폼 컨트롤 컴포넌트입니다.
@@ -131,17 +132,7 @@ export class USelect extends UFormControlElement<string | string[]> {
   @property({ type: String }) placeholder?: string;
 
   /** 폼 제출 시 사용되는 값. attribute로는 단일 값 문자열 또는 JSON 배열(`value='["a","b"]'`)을 지원한다. */
-  @property({
-    converter: {
-      fromAttribute: (value: string | null): string | string[] | undefined => {
-        if (value == null) return undefined;
-        if (value.trim().startsWith('[')) {
-          try { return JSON.parse(value); } catch { return value; }
-        }
-        return value;
-      },
-    },
-  }) value?: string | string[];
+  @property({ converter: stringOrListConverter }) value?: string | string[];
 
   @query('.container', true) containerEl?: HTMLElement;
   @query('u-popover', true) popoverEl?: UPopover;

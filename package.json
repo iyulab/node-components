@@ -55,6 +55,7 @@
     "./breadcrumb-item": "./src/components/breadcrumb-item/UBreadcrumbItem.js",
     "./button": "./src/components/button/UButton.js",
     "./button-group": "./src/components/button-group/UButtonGroup.js",
+    "./calendar": "./src/components/calendar/UCalendar.js",
     "./card": "./src/components/card/UCard.js",
     "./carousel": "./src/components/carousel/UCarousel.js",
     "./checkbox": "./src/components/checkbox/UCheckbox.js",
