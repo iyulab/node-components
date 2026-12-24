@@ -76,7 +76,7 @@ describe('u-file-browser — list', () => {
     expect(button('.picked', 'Download')).toBeDefined();
     await stand('a');
     expect(button('.picked', 'Share')).toBeDefined();
-    await click(row('b').querySelector('.cell.name')!, { modifiers: ['Control'] });
+    await click(row('b').querySelector('.cell.name')!, { modifiers: ['ControlOrMeta'] });
     expect(el.selected).toEqual(['a', 'b']);
     expect(button('.picked', 'Share')).toBeUndefined();
     expect(button('.picked', 'Rename')).toBeUndefined();
@@ -297,7 +297,7 @@ describe('u-file-browser — move and delete', () => {
   it('delete says what goes with it, sends the counts that were shown, and gives the row back its focus', async () => {
     await mount({ deleteNote: 'Kept for 30 days.' });
     await stand('z');
-    await click(row('a').querySelector('.cell.name')!, { modifiers: ['Control'] });
+    await click(row('a').querySelector('.cell.name')!, { modifiers: ['ControlOrMeta'] });
     await keys('{Delete}');
     const text = $('u-dialog')!.textContent!;
     expect(text).toContain('3 items');
