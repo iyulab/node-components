@@ -7,6 +7,7 @@ import '../../src/components/panel/UPanel.js';
 import type { UChip } from '../../src/components/chip/UChip.js';
 import type { UTab } from '../../src/components/tab/UTab.js';
 import type { UTabPanel } from '../../src/components/tab-panel/UTabPanel.js';
+import { pressTab } from './tab.js';
 
 afterEach(() => {
   document.body.innerHTML = '';
@@ -39,7 +40,7 @@ describe('UChip — removable 버튼이 키보드로 도달·활성화된다', (
     chip.addEventListener('remove', () => { removed = true; });
 
     (document.getElementById('before') as HTMLElement).focus();
-    await userEvent.tab();
+    await pressTab();
 
     const removeBtnHost = chip.shadowRoot!.querySelector('.remove-btn') as HTMLElement;
     const removeBtnInner = removeBtnHost.shadowRoot!.querySelector('button');
@@ -70,7 +71,7 @@ describe('UTab — removable 닫기 버튼이 키보드로 도달·활성화된�
     tab.focus();
     expect(document.activeElement).toBe(tab);
 
-    await userEvent.tab();
+    await pressTab();
 
     const closeBtnHost = tab.shadowRoot!.querySelector('.remove-btn') as HTMLElement;
     const closeBtnInner = closeBtnHost.shadowRoot!.querySelector('button');
@@ -86,7 +87,7 @@ describe('UTab — removable 닫기 버튼이 키보드로 도달·활성화된�
     tab.addEventListener('remove', () => { removed = true; });
 
     tab.focus();
-    await userEvent.tab();
+    await pressTab();
     await userEvent.keyboard('{Enter}');
 
     expect(removed).toBe(true);
@@ -97,7 +98,7 @@ describe('UTab — removable 닫기 버튼이 키보드로 도달·활성화된�
     await panel.updateComplete;
     const tab = document.getElementById('tab-a') as UTab;
     tab.focus();
-    await userEvent.tab();
+    await pressTab();
     await userEvent.keyboard('{ArrowRight}');
     await panel.updateComplete;
     expect(panel.value).toBe('a');

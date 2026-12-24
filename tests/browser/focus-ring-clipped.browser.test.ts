@@ -1,7 +1,8 @@
 /// <reference types="@vitest/browser-playwright" />
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
-import { page, userEvent } from 'vitest/browser';
+import { page } from 'vitest/browser';
 import '../../src/index.js';
+import { pressTab } from './tab.js';
 
 /**
  * **자르는 호스트 안의 키보드 포커스 링이 보인다** — 픽셀로 잰다(WCAG 2.4.7). `u-button` 과 `u-carousel` 이름 칸.
@@ -72,7 +73,7 @@ describe('u-button keyboard focus ring', () => {
       await new Promise((r) => setTimeout(r, 300)); // 호스트의 배경 전환이 끝난 뒤 찍는다
       const rect = host.getBoundingClientRect();
       const before = await shot();
-      await userEvent.tab();
+      await pressTab();
       const inner = host.shadowRoot!.querySelector('button, a') as HTMLElement;
       expect(inner.matches(':focus-visible')).toBe(true);
       await new Promise((r) => setTimeout(r, 300));
@@ -121,7 +122,7 @@ describe('u-carousel labels: the focused name tab shows its ring', () => {
     const r = tab.getBoundingClientRect();
     const before = await shot();
     // before → (회전 버튼이 있으면 그것) → 첫 이름 칸
-    for (let i = 0; i < 3 && host.shadowRoot!.activeElement !== tab; i++) await userEvent.tab();
+    for (let i = 0; i < 3 && host.shadowRoot!.activeElement !== tab; i++) await pressTab();
     expect(host.shadowRoot!.activeElement).toBe(tab);
     expect(tab.matches(':focus-visible')).toBe(true);
     await new Promise((r) => setTimeout(r, 200));

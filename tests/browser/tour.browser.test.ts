@@ -7,6 +7,7 @@ import type { UDialog } from '../../src/components/dialog/UDialog.js';
 import { Locale } from '../../src/utilities/Locale.js';
 import { axTree } from './ax.js';
 import { forcedColors, expectPaintMode } from './forced-colors.js';
+import { pressTab } from './tab.js';
 
 /**
  * `u-tour` — 대상 하나를 밝히고(둘레는 막고 구멍 안은 실제로 눌린다) 그 옆에 카드를 붙이는 둘러보기.
@@ -417,7 +418,7 @@ describe('u-tour — 입력을 채워 가며 배우는 단계(ready · skip · m
     const helper = inner(tour, '#helper');
     const seen = new Set<Element | null>();
     for (let i = 0; i < 6; i++) {
-      await userEvent.tab();
+      await pressTab();
       seen.add(deep());
     }
     expect(seen.has(helper)).toBe(true);
@@ -440,7 +441,7 @@ describe('u-tour — 초점 · 키보드', () => {
       return el === q('#a') ? 'target' : within(tour, el) ? 'card' : 'outside';
     };
     for (let i = 0; i < 6; i++) {
-      await userEvent.tab();
+      await pressTab();
       seen.push(where());
     }
     expect(seen).not.toContain('outside');
@@ -500,7 +501,7 @@ describe('u-tour — 대화상자 위', () => {
 
     const seen: Element[] = [];
     for (let i = 0; i < 6; i++) {
-      await userEvent.tab();
+      await pressTab();
       await settle();
       seen.push(deep()!);
     }

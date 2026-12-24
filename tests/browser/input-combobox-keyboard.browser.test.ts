@@ -2,6 +2,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import '../../src/components/input/UInput.js';
 import '../../src/components/option/UOption.js';
+import { pressTab } from './tab.js';
 
 /**
  * `u-input` combobox mode follows the WAI-ARIA combobox pattern with real keys:
@@ -39,7 +40,7 @@ const popover = (host: HTMLElement) => host.shadowRoot!.querySelector('u-popover
 /** Puts the keyboard in the field the way a user does: focus the button before it, then Tab. */
 async function tabIntoField(host: Host) {
   (document.getElementById('before') as HTMLButtonElement).focus();
-  await userEvent.tab();
+  await pressTab();
   await settle();
   expect(host.shadowRoot!.activeElement?.localName, 'Tab lands in the field').toBe('input');
   expect(popover(host).open, 'the list opens on focus').toBe(true);
@@ -72,7 +73,7 @@ describe('u-input combobox — keyboard and events', () => {
   it('Tab from the field with the list open goes to the next field and closes the list', async () => {
     const { host, next } = await mount();
     await tabIntoField(host);
-    await userEvent.tab();
+    await pressTab();
     await afterLeaving();
     expect(document.activeElement).toBe(next);
     expect(popover(host).open).toBe(false);
@@ -93,7 +94,7 @@ describe('u-input combobox — keyboard and events', () => {
     await settle();
     expect(active(), 'wraps').toEqual(['kim']);
     expect(events, 'moving the highlight changes nothing').toEqual([]);
-    await userEvent.tab();
+    await pressTab();
     await afterLeaving();
     expect(document.activeElement).toBe(next);
     expect(popover(host).open).toBe(false);
@@ -124,7 +125,7 @@ describe('u-input combobox — keyboard and events', () => {
     await userEvent.keyboard('Le');
     await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}');
     await settle();
-    await userEvent.tab();
+    await pressTab();
     await afterLeaving();
     expect(document.activeElement).toBe(next);
     expect(host.value).toBe('lee');
@@ -137,10 +138,10 @@ describe('u-input combobox — keyboard and events', () => {
     await userEvent.keyboard('{ArrowDown}{Enter}');
     await settle();
     expect(popover(host).open).toBe(false);
-    await userEvent.tab();
+    await pressTab();
     await afterLeaving();
     expect(document.activeElement).toBe(next);
-    await userEvent.tab({ shift: true });
+    await pressTab({ shift: true });
     await settle();
     expect(host.shadowRoot!.activeElement?.localName).toBe('input');
     expect(popover(host).open).toBe(true);

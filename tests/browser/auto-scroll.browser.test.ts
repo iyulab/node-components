@@ -9,6 +9,7 @@ import type { UAutoScroll } from '../../src/components/auto-scroll/UAutoScroll.j
  * NEGATIVE: 넘치지 않는 내용은 움직이지 않고 탭 정지도 아니다 · `paused` 면 굴리지 않는다.
  */
 describe('u-auto-scroll', () => {
+  let mountedAt = 0;
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
   beforeEach(async () => {
@@ -19,6 +20,7 @@ describe('u-auto-scroll', () => {
     // 포인터를 먼저 비켜 둔다 — 붙인 뒤에 옮기면 그 시간이 맨 위의 멈춤을 다 써 버린다.
     document.body.innerHTML = `<button id="away">away</button>`;
     await userEvent.hover(document.getElementById('away')!);
+    mountedAt = performance.now();
     document.body.insertAdjacentHTML('beforeend',
       `<u-auto-scroll ${attrs} style="height: 200px; width: 300px;">` +
       Array.from({ length: rows }, (_, i) => `<div style="height: 40px">row ${i + 1}</div>`).join('') +
@@ -32,17 +34,23 @@ describe('u-auto-scroll', () => {
   it('waits at the top, scrolls to the end, waits, and starts over', async () => {
     const el = await mount(20, 'speed="600" pause="300"'); // 600px to travel at 600px/s
     const end = el.scrollHeight - el.clientHeight;
-    expect(el.scrollTop).toBe(0);
-    await wait(150);
-    expect(el.scrollTop).toBe(0); // 맨 위에서 멈춘다
-    const seen: number[] = [];
-    for (let i = 0; i < 100; i++) { seen.push(el.scrollTop); await wait(30); }
-    const reached = seen.findIndex((v) => v >= end - 1);
-    expect(reached).toBeGreaterThan(0);
-    // 끝에서 멈춘다 — 닿은 뒤 몇 표본은 그대로다.
-    expect(seen.slice(reached, reached + 4).every((v) => v >= end - 1)).toBe(true);
-    // 그 뒤 맨 위로 돌아온다.
-    expect(seen.slice(reached).some((v) => v === 0)).toBe(true);
+    // One reading per frame with the time of that frame, after the element's own step in it — the pauses are then
+    // differences of frame times, which a busy machine does not shorten.
+    const seen: { time: number; top: number }[] = [];
+    let turn = 0;
+    const read = (time: number) => { seen.push({ time, top: el.scrollTop }); turn = requestAnimationFrame(read); };
+    turn = requestAnimationFrame(read);
+    const reached = () => seen.findIndex((s) => s.top >= end - 1);
+    const back = () => (reached() < 0 ? -1 : seen.findIndex((s, i) => i > reached() && s.top === 0));
+    await expect.poll(back, { timeout: 10_000 }).toBeGreaterThan(0);
+    cancelAnimationFrame(turn);
+    // 맨 위에서 멈춘다.
+    expect(seen.find((s) => s.top > 0)!.time - mountedAt).toBeGreaterThanOrEqual(300);
+    // 끝까지 흐른다 — 한 번에 뛰지 않는다.
+    expect(seen.slice(0, reached()).some((s) => s.top > 0)).toBe(true);
+    // 끝에서 멈추고, 그 사이에는 끝에 그대로 있다가 맨 위로 돌아온다.
+    expect(seen[back()].time - seen[reached()].time).toBeGreaterThanOrEqual(300);
+    expect(seen.slice(reached(), back()).every((s) => s.top >= end - 1)).toBe(true);
   });
 
   it('is a keyboard scroll stop while it overflows', async () => {
@@ -78,14 +86,14 @@ describe('u-auto-scroll', () => {
   });
 
   it('starts over from the top when it comes back into view', async () => {
-    const el = await mount(20);
-    await wait(500);
-    expect(el.scrollTop).toBeGreaterThan(0);
+    const el = await mount(20, 'speed="600" pause="600"');
+    await expect.poll(() => el.scrollTop, { interval: 20, timeout: 5000 }).toBeGreaterThan(0);
     el.style.display = 'none';
-    await wait(100);
+    // Out of view is something a frame sees — hidden and shown again within one frame was never out of view.
+    for (let i = 0; i < 4; i++) await new Promise((r) => requestAnimationFrame(r));
     el.style.display = 'block';
-    await wait(80);
-    expect(el.scrollTop).toBe(0);
+    // Sooner than the run itself gets back to the top (the rest of the way, then the pause at the end).
+    await expect.poll(() => el.scrollTop, { interval: 20, timeout: 500 }).toBe(0);
   });
 
   it('duration fits the run into a fixed time, whatever the list length', async () => {

@@ -16,6 +16,8 @@ async function mount(props: Partial<UTextarea> = {}): Promise<{ frame: HTMLEleme
   document.body.replaceChildren(frame);
   await el.updateComplete;
   await settle();
+  // The text is several lines — the first measurement has been made once the box is taller than one.
+  if (el.resize === 'auto') await expect.poll(() => box(el).clientHeight).toBeGreaterThan(30);
   return { frame, el };
 }
 
@@ -26,12 +28,10 @@ describe('u-textarea — a change of width', () => {
     const { frame, el } = await mount();
     const before = box(el).clientHeight;
     frame.style.width = '200px';
-    await settle();
-    expect(box(el).clientHeight).toBeGreaterThan(before);
+    await expect.poll(() => box(el).clientHeight).toBeGreaterThan(before);
     expect(box(el).scrollHeight).toBe(box(el).clientHeight);
     frame.style.width = '390px';
-    await settle();
-    expect(box(el).clientHeight).toBe(before);
+    await expect.poll(() => box(el).clientHeight).toBe(before);
   });
 
   it('is measured when it comes into sight, and after it moves in the document', async () => {
@@ -43,13 +43,12 @@ describe('u-textarea — a change of width', () => {
     el.value = TEXT;
     await settle();
     frame.style.display = '';
-    await settle();
-    expect(box(el).clientHeight).toBe(shown);
+    await expect.poll(() => box(el).clientHeight).toBe(shown);
     const other = document.createElement('div');
     other.style.cssText = 'width:200px;--u-textarea-display:block';
     document.body.append(other);
     other.append(el);
-    await settle();
+    await expect.poll(() => box(el).clientHeight).toBeGreaterThan(shown);
     expect(box(el).scrollHeight).toBe(box(el).clientHeight);
   });
 

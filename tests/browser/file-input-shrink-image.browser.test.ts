@@ -147,8 +147,10 @@ describe('u-file-input image-max-dimension', () => {
 
   it('🔴a newer choice, a reset or a value set from code wins over the one still being made smaller', async () => {
     const { el, events, choose, done } = await mount('image-max-dimension="100"');
-    choose(await phonePhoto('first.jpg', 3000, 2000));
-    choose(await phonePhoto('second.jpg'));
+    // Both photos exist before the first is chosen — making the second takes long enough for the first to finish.
+    const [first, second] = [await phonePhoto('first.jpg', 3000, 2000), await phonePhoto('second.jpg')];
+    choose(first);
+    choose(second);
     await el.updateComplete;
     await done();
     await new Promise((r) => setTimeout(r, 300));

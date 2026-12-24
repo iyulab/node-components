@@ -6,6 +6,7 @@ import '../../src/components/menu-button/UMenuButton.js';
 import '../../src/components/menu-item/UMenuItem.js';
 import type { UMenuButton } from '../../src/components/menu-button/UMenuButton.js';
 import { axTree } from './ax.js';
+import { pressTab } from './tab.js';
 
 /** 접근성 트리는 CDP 로 읽는다 — Chromium 에서만 잰다. */
 const chromium = server.browser === 'chromium';
@@ -27,6 +28,7 @@ const host = () => $<UMenuButton>('u-menu-button');
 const active = () => (document.activeElement as HTMLElement | null)?.getAttribute('value') ?? document.activeElement?.id ?? '';
 const click = async (s: string) => { await userEvent.click($(s)); await settle(); };
 const press = async (key: string) => { await userEvent.keyboard(key); await settle(); };
+const tab = async (options?: { shift?: boolean }) => { await pressTab(options); await settle(); };
 
 const BASIC = `
   <button id="before">before</button>
@@ -78,7 +80,7 @@ describe('u-menu-button', () => {
     const picked: string[] = [];
     host().addEventListener('pick', (e) => picked.push((e as CustomEvent<{ value: string }>).detail.value));
     $('#before').focus();
-    await press('{Tab}');
+    await tab();
     await press('{Enter}');
     expect(host().open).toBe(true);
     expect(active()).toBe('edit');
@@ -108,11 +110,11 @@ describe('u-menu-button', () => {
   it('🔴Tab closes the menu and moves on from the button; Shift+Tab moves back', async () => {
     await mount(BASIC);
     await click('#trigger');
-    await press('{Tab}');
+    await tab();
     expect(host().open).toBe(false);
     expect(active()).toBe('after');
     await click('#trigger');
-    await press('{Shift>}{Tab}{/Shift}');
+    await tab({ shift: true });
     expect(host().open).toBe(false);
     expect(active()).toBe('before');
   });

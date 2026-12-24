@@ -4,6 +4,7 @@ import '../../src/components/rating/URating.js';
 import '../../src/components/tree/UTree.js';
 import '../../src/components/tree-item/UTreeItem.js';
 import type { URating } from '../../src/components/rating/URating.js';
+import { pressTab } from './tab.js';
 
 /**
  * A composite widget is **one** Tab stop; arrows move inside it (APG Radio Group · Tree View).
@@ -25,7 +26,7 @@ async function around(html: string) {
   (document.getElementById('before') as HTMLElement).focus();
 }
 async function tab(shift = false) {
-  await userEvent.keyboard(shift ? '{Shift>}{Tab}{/Shift}' : '{Tab}');
+  await pressTab({ shift });
   await sleep(40);
 }
 

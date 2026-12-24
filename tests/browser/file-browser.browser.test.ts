@@ -20,7 +20,13 @@ const EVENTS = ['navigate', 'open', 'selection-change', 'rename', 'move', 'delet
 
 let el: UFileBrowser;
 let heard: [string, unknown][];
-const settle = async () => { await el.updateComplete; await new Promise((r) => setTimeout(r, 60)); await el.updateComplete; };
+// The element measures itself in animation frames (scroll and resize ask for one), so frames are what to wait for:
+// one brings the scroll or resize event, the next the measuring, the last what was drawn from it.
+const settle = async () => {
+  await new Promise((r) => setTimeout(r, 60));
+  for (let i = 0; i < 4; i++) { await el.updateComplete; await new Promise((r) => requestAnimationFrame(r)); }
+  await el.updateComplete;
+};
 const $ = <T extends HTMLElement = HTMLElement>(selector: string) => el.shadowRoot!.querySelector<T>(selector);
 const $$ = (selector: string) => [...el.shadowRoot!.querySelectorAll<HTMLElement>(selector)];
 const row = (id: string) => $(`.item[data-id="${id}"]`)!;
@@ -124,9 +130,7 @@ describe('u-file-browser — list', () => {
     expect($$('.item').length).toBeLessThan(80);
     // scrolled in the middle: the box is full of rows, no blank
     $('.scroll')!.scrollTop = 90_000;
-    await settle();
-    const at = el.shadowRoot!.elementFromPoint(box.left + 300, box.top + 200);
-    expect(at?.closest('.item')).not.toBeNull();
+    await expect.poll(() => !!el.shadowRoot!.elementFromPoint(box.left + 300, box.top + 200)?.closest('.item')).toBe(true);
     expect(focused()?.dataset.id).toBe('i4999'); // the row with focus stays drawn
   });
 

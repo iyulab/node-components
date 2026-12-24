@@ -6,6 +6,7 @@ import '../../src/components/option/UOption.js';
 import type { URadio } from '../../src/components/radio/URadio.js';
 import type { USelect } from '../../src/components/select/USelect.js';
 import type { UOption } from '../../src/components/option/UOption.js';
+import { pressTab } from './tab.js';
 
 /**
  * `u-radio` · `u-select` 의 키보드 계약 — 스킬 문서 «Keyboard» 절이 약속한 키를 **실제 키 입력**으로 누른다.
@@ -56,16 +57,16 @@ describe('u-radio — 키보드', () => {
   it('그룹은 Tab 정지점이 하나다 — 선택된 옵션에 멈추고, 다음 Tab 은 그룹을 떠난다', async () => {
     const { before, after } = await mountRadio(['a', 'b', 'c'], [], 'b');
     before.focus();
-    await userEvent.tab();
+    await pressTab();
     expect(focusedValue()).toBe('b');
-    await userEvent.tab();
+    await pressTab();
     expect(document.activeElement).toBe(after);
   });
 
   it('ArrowDown·ArrowRight 는 다음 옵션으로 포커스와 선택을 함께 옮기고 끝에서 처음으로 감는다', async () => {
     const { radio, before, changes } = await mountRadio(['a', 'b', 'c'], [], 'b');
     before.focus();
-    await userEvent.tab();
+    await pressTab();
     await userEvent.keyboard('{ArrowDown}');
     expect([radio.value, focusedValue()]).toEqual(['c', 'c']);
     await userEvent.keyboard('{ArrowRight}');
@@ -76,7 +77,7 @@ describe('u-radio — 키보드', () => {
   it('ArrowUp·ArrowLeft 는 이전 옵션으로 옮기고 처음에서 끝으로 감는다', async () => {
     const { radio, before, changes } = await mountRadio(['a', 'b', 'c'], [], 'b');
     before.focus();
-    await userEvent.tab();
+    await pressTab();
     await userEvent.keyboard('{ArrowUp}');
     expect([radio.value, focusedValue()]).toEqual(['a', 'a']);
     await userEvent.keyboard('{ArrowLeft}');
@@ -87,7 +88,7 @@ describe('u-radio — 키보드', () => {
   it('Home·End 는 첫/마지막 옵션으로 옮긴다', async () => {
     const { radio, before } = await mountRadio(['a', 'b', 'c', 'd'], [], 'b');
     before.focus();
-    await userEvent.tab();
+    await pressTab();
     await userEvent.keyboard('{End}');
     expect([radio.value, focusedValue()]).toEqual(['d', 'd']);
     await userEvent.keyboard('{Home}');
@@ -97,7 +98,7 @@ describe('u-radio — 키보드', () => {
   it('비활성 옵션은 건너뛴다', async () => {
     const { radio, before } = await mountRadio(['a', 'b', 'c'], ['b'], 'a');
     before.focus();
-    await userEvent.tab();
+    await pressTab();
     await userEvent.keyboard('{ArrowDown}');
     expect(radio.value).toBe('c');
   });
@@ -105,7 +106,7 @@ describe('u-radio — 키보드', () => {
   it('선택이 없으면 첫 활성 옵션에 멈추고, Space 가 그것을 고른다', async () => {
     const { radio, before, changes } = await mountRadio(['a', 'b'], ['a']);
     before.focus();
-    await userEvent.tab();
+    await pressTab();
     expect(focusedValue()).toBe('b');
     expect(radio.value).toBeFalsy();
     await userEvent.keyboard(' ');
@@ -136,7 +137,7 @@ describe('u-select — 키보드', () => {
 
   async function openWithKey(before: HTMLElement, key = '{Enter}') {
     before.focus();
-    await userEvent.tab();
+    await pressTab();
     await userEvent.keyboard(key);
     await frames();
   }
@@ -265,7 +266,7 @@ describe('u-select — 키보드', () => {
     it('🔴닫힌 채 글자를 치면 열리고 그 글자가 검색어의 첫머리다 — 첫 글자를 잃지 않는다', async () => {
       const { select, before, popover } = await mountSelect(['apple', 'banana', 'blueberry'], { searchable: '' });
       before.focus();
-      await userEvent.tab();
+      await pressTab();
       expect(popover.open).toBe(false);
       await userEvent.keyboard('bl');
       await frames();
@@ -300,7 +301,7 @@ describe('u-select — 키보드', () => {
       const { select, before, popover, changes } = await mountSelect(['apple', 'banana', 'blueberry', 'cherry']);
       textAsValue(select);
       before.focus();
-      await userEvent.tab();
+      await pressTab();
       await userEvent.keyboard('b');
       await frames();
       expect(popover.open).toBe(false);
@@ -315,7 +316,7 @@ describe('u-select — 키보드', () => {
       const { select, before } = await mountSelect(['apple', 'cabbage', 'cherry']);
       textAsValue(select);
       before.focus();
-      await userEvent.tab();
+      await pressTab();
       await userEvent.keyboard('ch');
       expect(select.value).toBe('cherry');
     });
@@ -333,7 +334,7 @@ describe('u-select — 키보드', () => {
       const { select, before, changes } = await mountSelect(['apple', 'banana']);
       textAsValue(select);
       before.focus();
-      await userEvent.tab();
+      await pressTab();
       await userEvent.keyboard('z');
       expect(select.value).toBeFalsy();
       expect(changes).toEqual([]);

@@ -8,7 +8,12 @@ import { commitWithEnter, compose } from './ime.js';
 
 /** What a screen reader gets from `<u-file-browser>` (Chromium's accessibility tree), and Korean typed into a new name. */
 let el: UFileBrowser;
-const settle = async () => { await el.updateComplete; await new Promise((r) => setTimeout(r, 60)); };
+// Frames, not only time: the element measures itself in animation frames.
+const settle = async () => {
+  await new Promise((r) => setTimeout(r, 60));
+  for (let i = 0; i < 4; i++) { await el.updateComplete; await new Promise((r) => requestAnimationFrame(r)); }
+  await el.updateComplete;
+};
 beforeEach(async () => {
   await page.viewport(1000, 700);
   Locale.set('en');

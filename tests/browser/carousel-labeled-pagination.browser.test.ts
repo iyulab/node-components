@@ -38,7 +38,8 @@ describe('u-carousel labeled pagination', () => {
   const fillWidth = (tab: HTMLElement) => tab.querySelector<HTMLElement>('[part~="dot-progress"]')!.getBoundingClientRect().width;
 
   it('shows each slide’s name, below the slides', async () => {
-    const el = await mount('pagination pagination-style="labels" autoplay');
+    // Nothing here is about time — a long interval, so that a slow page does not move on before it is read.
+    const el = await mount('pagination pagination-style="labels" autoplay autoplay-interval="600000"');
     expect(tabs(el).map((t) => t.textContent!.trim())).toEqual(['Late', 'Stages', 'Batches']);
     expect(tabs(el)[0].getAttribute('aria-current')).toBe('true');
     const slides = el.shadowRoot!.querySelector('.slides-wrapper')!.getBoundingClientRect();
