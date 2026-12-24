@@ -58,8 +58,9 @@ describe('u-date-picker 시간칸 — 포커스 표시', () => {
     field.shadowRoot!.querySelector('input')!.focus();
     // ⚠`u-input` 컨테이너는 box-shadow 에 전환(`--u-duration-normal`, 220ms)이 걸려 있다 — 포커스 직후에 읽으면 전환의
     //   시작값(투명 0px)이 나온다(첫 판이 그렇게 틀렸다). 끝난 뒤에 읽는다.
-    await new Promise((r) => setTimeout(r, 350));
-    const inputRing = getComputedStyle(field.shadowRoot!.querySelector('.container')!).boxShadow;
+    const box = field.shadowRoot!.querySelector('.container')!;
+    await Promise.all(box.getAnimations().map((a) => a.finished));
+    const inputRing = getComputedStyle(box).boxShadow;
 
     expect(timeRing, '시간칸에 포커스 링이 없다').not.toBe('none');
     expect(timeRing).toBe(inputRing);

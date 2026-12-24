@@ -26,7 +26,8 @@ describe('u-carousel rotation control', () => {
     document.body.innerHTML =
       `<button id="before">before</button>` +
       `<u-carousel ${attrs} autoplay-interval="${INTERVAL}" style="display:block;width:300px;height:120px">` +
-      `<div>1</div><div>2</div><div>3</div><div>4</div><div>5</div><div>6</div><div>7</div><div>8</div></u-carousel>`;
+      // 많이 둔다 — 여덟 장이던 때는 느린 실행에서 누르기도 전에 마지막 장까지 가 «다시 넘어간다» 가 성립하지 않았다.
+      `${Array.from({ length: 200 }, (_, i) => `<div>${i + 1}</div>`).join('')}</u-carousel>`;
     // 포인터가 앞 시험의 자리에 남아 캐러셀 위에 있으면 «잠시 멈춤» 으로 시작한다 — 밖으로 옮겨 둔다.
     await userEvent.hover(document.getElementById('before')!);
     const el = document.querySelector('u-carousel') as UCarousel;
@@ -52,8 +53,7 @@ describe('u-carousel rotation control', () => {
     const el = await mount();
     expect(button(el)!.getAttribute('aria-label')).toBe('Stop automatic slide show');
     expect(live(el)).toBe('off');
-    await wait(INTERVAL * 3);
-    expect(el.index).toBeGreaterThan(0);
+    await expect.poll(() => el.index).toBeGreaterThan(0);
   });
 
   it('정지 버튼을 누르면 멈추고, 시작 버튼으로 바뀌며, 다시 누르면 넘어간다', async () => {
@@ -70,8 +70,7 @@ describe('u-carousel rotation control', () => {
     await userEvent.click(button(el)!);
     await userEvent.hover(document.getElementById('before')!);
     await el.updateComplete;
-    await wait(INTERVAL * 3);
-    expect(el.index).toBeGreaterThan(at);
+    await expect.poll(() => el.index).toBeGreaterThan(at);
   });
 
   it('캐러셀의 첫 탭 정지점이 회전 버튼이고, 키보드 초점이 들어오면 멈춘다', async () => {
@@ -92,8 +91,7 @@ describe('u-carousel rotation control', () => {
       await userEvent.hover(el);
       await el.updateComplete;
       const at = el.index; // 기준점은 포인터가 올라간 뒤 — 그 전에 넘어간 것을 재면 판별하지 않는다
-      await wait(INTERVAL * 3);
-      expect(el.index).toBeGreaterThan(at);
+      await expect.poll(() => el.index).toBeGreaterThan(at);
     });
 
     it('NEGATIVE: unattended 가 아니면 포인터가 위에 있는 동안 멈춘다', async () => {
@@ -117,8 +115,7 @@ describe('u-carousel rotation control', () => {
       await wait(400);
       await el.updateComplete;
       expect(button(el)!.getAttribute('aria-label')).toBe('Stop automatic slide show');
-      await wait(INTERVAL * 3);
-      expect(el.index).toBeGreaterThan(at);
+      await expect.poll(() => el.index).toBeGreaterThan(at);
     });
 
     it('정지 버튼으로 멈춘 것은 unattended 에서도 저절로 다시 돌지 않는다(2.2.2)', async () => {
@@ -140,8 +137,7 @@ describe('u-carousel rotation control', () => {
       expect(el.index).toBe(at);
       el.startRotation();
       await el.updateComplete;
-      await wait(INTERVAL * 3);
-      expect(el.index).toBeGreaterThan(at);
+      await expect.poll(() => el.index).toBeGreaterThan(at);
     });
   });
 
@@ -175,8 +171,7 @@ describe('u-carousel rotation control', () => {
         expect(el.index).toBe(0);
         button(el)!.click();
         await el.updateComplete;
-        await wait(INTERVAL * 3);
-        expect(el.index).toBeGreaterThan(0);
+        await expect.poll(() => el.index).toBeGreaterThan(0);
       } finally {
         media.restore();
       }
@@ -217,7 +212,6 @@ describe('u-carousel rotation control', () => {
 
     await userEvent.hover(document.getElementById('before')!);
     await el.updateComplete;
-    await wait(INTERVAL * 3);
-    expect(el.index).toBeGreaterThan(at);
+    await expect.poll(() => el.index).toBeGreaterThan(at);
   });
 });
