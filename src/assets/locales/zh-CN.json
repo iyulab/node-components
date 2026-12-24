@@ -103,5 +103,15 @@
   "scanFieldLabel": "代码",
   "scanFieldReady": "等待扫描",
   "scanFieldPaused": "已暂停 — 点击以扫描",
-  "scanFieldOffline": "离线 — 正在保存到本设备"
+  "scanFieldOffline": "离线 — 正在保存到本设备",
+  "cueHighOnce": "一声高音",
+  "cueLowTwice": "两声低音",
+  "cueLowLong": "一声低长音",
+  "cueShortTwice": "两声短音",
+  "cueShortOnce": "一声短音",
+  "buzzOnce": "振动一次",
+  "buzzTwice": "振动两次",
+  "buzzLong": "长振动一次",
+  "buzzLightTwice": "轻振两次",
+  "buzzLightOnce": "轻振一次"
 }

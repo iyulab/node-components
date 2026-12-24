@@ -149,7 +149,18 @@ export type LocaleMessageKey =
   | 'scanFieldLabel'
   | 'scanFieldReady'
   | 'scanFieldPaused'
-  | 'scanFieldOffline';
+  | 'scanFieldOffline'
+  // 결과를 소리 · 진동으로 알리는 신호의 설명(`Cues`)
+  | 'cueHighOnce'
+  | 'cueLowTwice'
+  | 'cueLowLong'
+  | 'cueShortTwice'
+  | 'cueShortOnce'
+  | 'buzzOnce'
+  | 'buzzTwice'
+  | 'buzzLong'
+  | 'buzzLightTwice'
+  | 'buzzLightOnce';
 
 type LocaleTable = Record<LocaleMessageKey, string>;
 

@@ -14,6 +14,9 @@ import { Locale } from '../../utilities/Locale.js';
 
 import { delegate } from "../../utilities/listenInShadow.js";
 import { enumeratedValues } from "../../utilities/enumerated.js";
+/** 고른 조각을 드러내는 방식 — `check` 체크 표시와 테두리(기본) · `highlight` 채운 면. */
+export type ChipIndicator = 'check' | 'highlight';
+
 /**
  * 태그 상태 표시 또는 선택 UI와 인터랙션(선택, 삭제)을 지원하는 칩 컴포넌트입니다.
  *
@@ -37,6 +40,7 @@ export class UChip extends UElement {
     ...super.enumerated,
     appearance: enumeratedValues<TagAppearance>()(['solid', 'soft', 'outlined', 'plain']),
     color: enumeratedValues<TagColor>()(['neutral', 'primary', 'secondary', 'info', 'success', 'warning', 'danger', 'blue', 'green', 'yellow', 'red', 'orange', 'teal', 'cyan', 'purple', 'pink']),
+    indicator: enumeratedValues<ChipIndicator>()(['check', 'highlight']),
   };
 
   static styles = [super.styles, styles];
@@ -53,6 +57,10 @@ export class UChip extends UElement {
   @property({ type: Boolean, reflect: true }) selectable = false;
   /** 선택 상태 */
   @property({ type: Boolean, reflect: true }) selected = false;
+  /** 고른 것을 드러내는 방식. `highlight` 는 고르고 풀 때 폭이 바뀌지 않아 나란한 조각이 밀리지 않는다. */
+  @property({ type: String, reflect: true }) indicator: ChipIndicator = 'check';
+  /** 비활성 — 고르거나 지울 수 없다 */
+  @property({ type: Boolean, reflect: true }) disabled = false;
   /** 칩의 고유값 */
   @property({ type: String }) value: string = '';
 
@@ -83,7 +91,7 @@ export class UChip extends UElement {
         ${delegate('click', this.handleTagClick)}
       >
         <u-icon class="check-icon" part="check" slot="prefix"
-          ?hidden=${!this.selectable || !this.selected}  
+          ?hidden=${!this.selectable || !this.selected || this.indicator !== 'check'}
           lib="internal" 
           name="check"
         ></u-icon>
@@ -95,6 +103,7 @@ export class UChip extends UElement {
         <u-button class="remove-btn" part="remove" slot="suffix"
           ?hidden=${!this.removable}
           rounded
+          ?disabled=${this.disabled}
           appearance="plain"
           aria-label=${this.contentText ? `${Locale.getValue('remove')}, ${this.contentText}` : Locale.getValue('remove')}
           ${delegate('click', this.handleRemoveClick)}>
@@ -138,10 +147,12 @@ export class UChip extends UElement {
       this.contentObserver.disconnect();
       if (this.removable && this.isConnected) this.observeContent();
     }
-    if (!changed.has('selectable') && !changed.has('selected')) return;
+    if (!changed.has('selectable') && !changed.has('selected') && !changed.has('disabled')) return;
     if (this.selectable) {
       this.setAttribute('role', 'button');
       this.setAttribute('aria-pressed', String(this.selected));
+      if (this.disabled) this.setAttribute('aria-disabled', 'true');
+      else if (changed.get('disabled')) this.removeAttribute('aria-disabled');
       if (!this.hasAttribute('tabindex')) {
         this.setAttribute('tabindex', '0');
         this.ownsTabindex = true;
@@ -149,6 +160,7 @@ export class UChip extends UElement {
     } else if (changed.has('selectable')) {
       this.removeAttribute('role');
       this.removeAttribute('aria-pressed');
+      if (this.disabled) this.removeAttribute('aria-disabled');
       if (this.ownsTabindex) {
         this.removeAttribute('tabindex');
         this.ownsTabindex = false;
@@ -169,7 +181,7 @@ export class UChip extends UElement {
   };
 
   private toggle(e: { shiftKey: boolean; metaKey: boolean; ctrlKey: boolean }): void {
-    if (!this.selectable) return;
+    if (!this.selectable || this.disabled) return;
 
     this.selected = !this.selected;
     this.fire<PickEventDetail>('pick', {

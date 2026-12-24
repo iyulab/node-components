@@ -24,6 +24,8 @@ Interactive chip tag. Supports selectable toggle, removable button, and tooltip.
 </u-chip>
 ```
 
+To choose one or several of a set, put chips in a [`u-chip-group`](./chip-group.md).
+
 ---
 
 ## Slots
@@ -45,6 +47,8 @@ Interactive chip tag. Supports selectable toggle, removable button, and tooltip.
 | `removable` | `boolean` | `false` | ✓ | Show remove button |
 | `selectable` | `boolean` | `false` | ✓ | Can be toggled selected |
 | `selected` | `boolean` | `false` | ✓ | Selected state |
+| `indicator` | `'check'\|'highlight'` | `'check'` | ✓ | How a selected chip shows it: a check mark and outline, or a filled face that keeps its width |
+| `disabled` | `boolean` | `false` | ✓ | Cannot be selected or removed |
 | `value` | `string` | `''` | — | Unique identifier value |
 
 ## Events
@@ -61,6 +65,8 @@ A `selectable` chip is a toggle button: it is a stop in the tab order, carries `
 not selectable is a status label — no role, not in the tab order. A `tabindex` you set yourself is
 kept. The remove button of a `removable` chip is its own tab stop, named after the chip ("Remove, Invoice"). A chip
 without text (an icon only) takes its name from an `aria-label` on the element.
+
+A `selectable` chip is at least `--u-target-size` wide and tall when the page sets that token.
 
 ## CSS Parts
 

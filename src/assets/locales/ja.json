@@ -103,5 +103,15 @@
   "scanFieldLabel": "コード",
   "scanFieldReady": "スキャン待機中",
   "scanFieldPaused": "停止中 — クリックしてスキャン",
-  "scanFieldOffline": "オフライン — 端末に保存中"
+  "scanFieldOffline": "オフライン — 端末に保存中",
+  "cueHighOnce": "高い音 1回",
+  "cueLowTwice": "低い音 2回",
+  "cueLowLong": "低く長い音 1回",
+  "cueShortTwice": "短い音 2回",
+  "cueShortOnce": "短い音 1回",
+  "buzzOnce": "振動 1回",
+  "buzzTwice": "振動 2回",
+  "buzzLong": "長い振動 1回",
+  "buzzLightTwice": "弱い振動 2回",
+  "buzzLightOnce": "弱い振動 1回"
 }

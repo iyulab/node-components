@@ -103,5 +103,15 @@
   "scanFieldLabel": "Код",
   "scanFieldReady": "Готово к сканированию",
   "scanFieldPaused": "Пауза — нажмите, чтобы сканировать",
-  "scanFieldOffline": "Нет сети — сохраняется на устройстве"
+  "scanFieldOffline": "Нет сети — сохраняется на устройстве",
+  "cueHighOnce": "Один высокий сигнал",
+  "cueLowTwice": "Два низких сигнала",
+  "cueLowLong": "Один длинный низкий сигнал",
+  "cueShortTwice": "Два коротких сигнала",
+  "cueShortOnce": "Один короткий сигнал",
+  "buzzOnce": "Одна вибрация",
+  "buzzTwice": "Две вибрации",
+  "buzzLong": "Одна длинная вибрация",
+  "buzzLightTwice": "Две лёгкие вибрации",
+  "buzzLightOnce": "Одна лёгкая вибрация"
 }

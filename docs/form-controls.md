@@ -13,6 +13,7 @@ All form-aware components extend `UFormControlElement<T>` which sets `static for
 | `u-select` | `string \| string[]` |
 | `u-checkbox` | `string` |
 | `u-radio` | `string` |
+| `u-chip-group` | `string \| string[]` |
 | `u-switch` | `string` |
 | `u-slider` | `number \| number[]` |
 | `u-rating` | `number` |

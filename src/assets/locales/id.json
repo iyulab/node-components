@@ -103,5 +103,15 @@
   "scanFieldLabel": "Kode",
   "scanFieldReady": "Siap memindai",
   "scanFieldPaused": "Dijeda — klik untuk memindai",
-  "scanFieldOffline": "Luring — menyimpan di perangkat"
+  "scanFieldOffline": "Luring — menyimpan di perangkat",
+  "cueHighOnce": "Satu nada tinggi",
+  "cueLowTwice": "Dua nada rendah",
+  "cueLowLong": "Satu nada rendah panjang",
+  "cueShortTwice": "Dua nada pendek",
+  "cueShortOnce": "Satu nada pendek",
+  "buzzOnce": "Satu getaran",
+  "buzzTwice": "Dua getaran",
+  "buzzLong": "Satu getaran panjang",
+  "buzzLightTwice": "Dua getaran ringan",
+  "buzzLightOnce": "Satu getaran ringan"
 }

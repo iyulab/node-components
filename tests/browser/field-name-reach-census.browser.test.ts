@@ -27,6 +27,7 @@ const CONTROLS: Array<[string, string]> = [
   ['u-file-input', 'button.trigger'],
   ['u-checkbox', 'input'],
   ['u-radio', '[role="radiogroup"]'],
+  ['u-chip-group', '[role="group"]'],
   ['u-switch', 'input'],
   ['u-slider', '[role="slider"]'],
   ['u-rating', '[role="radiogroup"]'],

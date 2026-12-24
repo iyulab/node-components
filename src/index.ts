@@ -15,6 +15,7 @@ export * from './components/carousel/UCarousel.js';
 export * from './components/command-palette/UCommandPalette.js';
 export * from './components/checkbox/UCheckbox.js';
 export * from './components/chip/UChip.js';
+export * from './components/chip-group/UChipGroup.js';
 export * from './components/copy-button/UCopyButton.js';
 export * from './components/calendar/UCalendar.js';
 export * from './components/date-picker/UDatePicker.js';
@@ -64,6 +65,7 @@ export * from './components/tour/UTour.js';
 export * from './components/tree/UTree.js';
 export * from './components/tree-item/UTreeItem.js';
 export * from './components/unit-chart/UUnitChart.js';
+export * from './components/verdict/UVerdict.js';
 
 // Events
 export * from './events/index.js';
@@ -73,6 +75,7 @@ export * from './utilities/BrowserStorage.js';
 export * from './utilities/clipboard.js';
 export * from './utilities/collation.js';
 export * from './utilities/converters.js';
+export * from './utilities/Cues.js';
 export * from './utilities/customState.js';
 export * from './utilities/dateValue.js';
 export * from './utilities/devWarning.js';

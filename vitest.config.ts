@@ -19,6 +19,7 @@ const WEBKIT_AXIS = [
   'calendar-week-start', 'calendar-range-focus-ring',
   'tour', 'menu-button',
   'input-combobox-keyboard', 'date-text-live-value', 'scan-field', 'file-browser',
+  'input-stepper-sides', 'chip-group',
 ];
 
 /** 마우스를 페이지의 먼 구석으로 옮긴다 — 시험 사이에 남은 포인터가 다음 시험의 요소를 호버하지 않게(`tests/browser/pointer.ts`). */

@@ -103,5 +103,15 @@
   "scanFieldLabel": "Code",
   "scanFieldReady": "Ready to scan",
   "scanFieldPaused": "Paused — click to scan",
-  "scanFieldOffline": "Offline — saving on this device"
+  "scanFieldOffline": "Offline — saving on this device",
+  "cueHighOnce": "One high tone",
+  "cueLowTwice": "Two low tones",
+  "cueLowLong": "One long low tone",
+  "cueShortTwice": "Two short tones",
+  "cueShortOnce": "One short tone",
+  "buzzOnce": "One buzz",
+  "buzzTwice": "Two buzzes",
+  "buzzLong": "One long buzz",
+  "buzzLightTwice": "Two light buzzes",
+  "buzzLightOnce": "One light buzz"
 }

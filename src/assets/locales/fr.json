@@ -103,5 +103,15 @@
   "scanFieldLabel": "Code",
   "scanFieldReady": "Prêt à scanner",
   "scanFieldPaused": "En pause — cliquez pour scanner",
-  "scanFieldOffline": "Hors ligne — enregistrement sur l’appareil"
+  "scanFieldOffline": "Hors ligne — enregistrement sur l’appareil",
+  "cueHighOnce": "Un son aigu",
+  "cueLowTwice": "Deux sons graves",
+  "cueLowLong": "Un son grave long",
+  "cueShortTwice": "Deux sons courts",
+  "cueShortOnce": "Un son court",
+  "buzzOnce": "Une vibration",
+  "buzzTwice": "Deux vibrations",
+  "buzzLong": "Une vibration longue",
+  "buzzLightTwice": "Deux vibrations légères",
+  "buzzLightOnce": "Une vibration légère"
 }

@@ -103,5 +103,15 @@
   "scanFieldLabel": "코드",
   "scanFieldReady": "스캔 받는 중",
   "scanFieldPaused": "멈춤 — 눌러서 스캔",
-  "scanFieldOffline": "기기에 쌓는 중"
+  "scanFieldOffline": "기기에 쌓는 중",
+  "cueHighOnce": "높게 한 번",
+  "cueLowTwice": "낮게 두 번",
+  "cueLowLong": "낮게 길게 한 번",
+  "cueShortTwice": "짧게 두 번",
+  "cueShortOnce": "짧게 한 번",
+  "buzzOnce": "한 번 진동",
+  "buzzTwice": "두 번 진동",
+  "buzzLong": "길게 진동",
+  "buzzLightTwice": "약하게 두 번 진동",
+  "buzzLightOnce": "약하게 한 번 진동"
 }

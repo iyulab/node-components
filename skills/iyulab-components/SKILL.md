@@ -84,6 +84,7 @@ import { UButton, UInput } from '@iyulab/components/react';
 - [`u-switch`](./references/components/switch.md) — Toggle switch
 - [`u-slider`](./references/components/slider.md) — Range slider; single-thumb or dual-thumb (range) mode
 - [`u-rating`](./references/components/rating.md) — Star/custom-symbol rating input
+- [`u-chip-group`](./references/components/chip-group.md) — One or several of a short set of chips, as a form control
 - [`u-scan-field`](./references/components/scan-field.md) — Barcode/QR reader input: one `scan` event per Enter, can take keystrokes typed anywhere on a waiting screen
 - [`u-field`](./references/components/field.md) — Layout wrapper providing label, description, and validation message
 - [`u-form`](./references/components/form.md) — Form group with two-way model binding and validation
@@ -148,6 +149,7 @@ set on the host yourself always wins and is never overwritten.
 - [`u-icon`](./references/components/icon.md) — SVG icon from built-in or external icon library
 - [`u-text`](./references/components/text.md) — Semantic typography step; optional heading level
 - [`u-steps`](./references/components/steps.md) — Display-only progress line: complete, current, on-hold and upcoming steps
+- [`u-verdict`](./references/components/verdict.md) — The outcome of a scan or a check on one whole face, read from a few steps away
 
 ---
 
@@ -159,6 +161,7 @@ set on the host yourself always wins and is never overwritten.
 - [`IconRegistry`](./references/utilities/icons.md) — Register and resolve icon libraries
 - [`BrowserStorage`](./references/utilities/browser-storage.md) — Unified localStorage / Cookie API
 - [`converters`](./references/utilities/converters.md) — Lit property attribute converters (array, JSON, date, url…)
+- [`Cues`](./references/utilities/cues.md) — Outcomes by sound and vibration, switched and remembered on the device
 - [`Locale`](./references/utilities/locale.md) — Validation-message locale registry and lookup utility · search matching (`matchesSearch` — Hangul jamo and initials) · text order (`compareText` — digit runs as numbers, the app locale)
 - [`elements`](./references/utilities/elements.md) — Shadow-DOM-aware DOM query helpers
 - [`format`](./references/utilities/format.md) — Locale-aware number, currency, date and relative-time formatting

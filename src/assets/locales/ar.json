@@ -103,5 +103,15 @@
   "scanFieldLabel": "الرمز",
   "scanFieldReady": "جاهز للمسح",
   "scanFieldPaused": "متوقف — انقر للمسح",
-  "scanFieldOffline": "غير متصل — يتم الحفظ على الجهاز"
+  "scanFieldOffline": "غير متصل — يتم الحفظ على الجهاز",
+  "cueHighOnce": "نغمة عالية واحدة",
+  "cueLowTwice": "نغمتان منخفضتان",
+  "cueLowLong": "نغمة منخفضة طويلة",
+  "cueShortTwice": "نغمتان قصيرتان",
+  "cueShortOnce": "نغمة قصيرة واحدة",
+  "buzzOnce": "اهتزازة واحدة",
+  "buzzTwice": "اهتزازتان",
+  "buzzLong": "اهتزازة طويلة",
+  "buzzLightTwice": "اهتزازتان خفيفتان",
+  "buzzLightOnce": "اهتزازة خفيفة"
 }

@@ -103,5 +103,15 @@
   "scanFieldLabel": "รหัส",
   "scanFieldReady": "พร้อมสแกน",
   "scanFieldPaused": "หยุดชั่วคราว — คลิกเพื่อสแกน",
-  "scanFieldOffline": "ออฟไลน์ — กำลังบันทึกในอุปกรณ์"
+  "scanFieldOffline": "ออฟไลน์ — กำลังบันทึกในอุปกรณ์",
+  "cueHighOnce": "เสียงสูงหนึ่งครั้ง",
+  "cueLowTwice": "เสียงต่ำสองครั้ง",
+  "cueLowLong": "เสียงต่ำยาวหนึ่งครั้ง",
+  "cueShortTwice": "เสียงสั้นสองครั้ง",
+  "cueShortOnce": "เสียงสั้นหนึ่งครั้ง",
+  "buzzOnce": "สั่นหนึ่งครั้ง",
+  "buzzTwice": "สั่นสองครั้ง",
+  "buzzLong": "สั่นยาวหนึ่งครั้ง",
+  "buzzLightTwice": "สั่นเบาสองครั้ง",
+  "buzzLightOnce": "สั่นเบาหนึ่งครั้ง"
 }

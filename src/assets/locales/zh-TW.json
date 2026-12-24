@@ -103,5 +103,15 @@
   "scanFieldLabel": "代碼",
   "scanFieldReady": "等待掃描",
   "scanFieldPaused": "已暫停 — 點擊以掃描",
-  "scanFieldOffline": "離線 — 正在儲存到此裝置"
+  "scanFieldOffline": "離線 — 正在儲存到此裝置",
+  "cueHighOnce": "一聲高音",
+  "cueLowTwice": "兩聲低音",
+  "cueLowLong": "一聲低長音",
+  "cueShortTwice": "兩聲短音",
+  "cueShortOnce": "一聲短音",
+  "buzzOnce": "震動一次",
+  "buzzTwice": "震動兩次",
+  "buzzLong": "長震動一次",
+  "buzzLightTwice": "輕震兩次",
+  "buzzLightOnce": "輕震一次"
 }

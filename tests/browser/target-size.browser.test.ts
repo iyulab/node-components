@@ -276,7 +276,7 @@ const NOT_A_TARGET = new Set([
   'u-auto-scroll', 'u-avatar', 'u-badge', 'u-breadcrumb', 'u-button-group', 'u-card', 'u-divider',
   'u-field', 'u-form', 'u-icon', 'u-menu', 'u-menu-button', 'u-meter', 'u-option-group', 'u-panel', 'u-popover', 'u-progress-bar',
   'u-progress-ring', 'u-relative-time', 'u-skeleton', 'u-spinner', 'u-steps', 'u-tab-nav', 'u-tab-panel', 'u-tag',
-  'u-text', 'u-tooltip', 'u-tree', 'u-unit-chart',
+  'u-text', 'u-tooltip', 'u-tree', 'u-unit-chart', 'u-verdict',
 ]);
 
 /**
@@ -416,10 +416,19 @@ const FIXTURES: Record<string, Fixture | Fixture[]> = {
   'u-icon-button': { html: '<u-icon-button name="close"></u-icon-button>' },
   'u-copy-button': { html: '<u-copy-button value="x"></u-copy-button>' },
   // 스캔 칸 — 타깃은 입력 하나다(카메라 단추는 아직 없다 · 생기면 상태를 더한다).
+  'u-chip-group': {
+    html: '<u-chip-group label="Pick"><u-chip>A</u-chip><u-chip>B</u-chip></u-chip-group>',
+    targets: () => [...document.querySelectorAll<HTMLElement>('u-chip')],
+  },
   'u-scan-field': { html: '<u-scan-field style="width:240px"></u-scan-field>' },
   'u-checkbox': { html: '<u-checkbox></u-checkbox>' },
   'u-switch': { html: '<u-switch></u-switch>' },
   'u-input': [
+    {
+      state: '양옆 증감',
+      html: '<u-input type="number" stepper="sides" value="1"></u-input>',
+      targets: () => ['decrement', 'increment'].flatMap((name) => parts(document.querySelector('u-input')!, name)),
+    },
     { state: '기본', html: '<u-input style="width:200px"></u-input>' },
     {
       state: '목록',
@@ -527,6 +536,8 @@ const FIXTURES: Record<string, Fixture | Fixture[]> = {
       });
       await (host as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete;
       await new Promise((r) => setTimeout(r, 100));
+      // 한 줄의 칸 수는 폭을 잰 뒤에 정해진다 — 그 전의 좁은 칸(처음 값 4)에서는 메뉴가 체크 칸에 닿는다.
+      if (view === 'tile') await expect.poll(() => host.shadowRoot!.querySelector('.tile')?.getBoundingClientRect().width ?? 0).toBeGreaterThan(120);
     },
     targets: () => Array.from(document.querySelector('u-file-browser')!.shadowRoot!.querySelectorAll<HTMLElement>(
       '.step, .sorter, button.open, button.menu, .item .check, .cell.check, .toolbar u-button, .view button, .view u-icon-button',
@@ -794,7 +805,9 @@ const FIXTURES: Record<string, Fixture | Fixture[]> = {
       tour.start(undefined, 1);
       for (let i = 0; i < 50 && parts(host, 'next').length < 1; i++) await new Promise((r) => setTimeout(r, 20));
       if (parts(host, 'next').length < 1) throw new Error('둘러보기 카드가 그려지지 않았다');
-      await new Promise((r) => setTimeout(r, 50));
+      // 단추의 받는 상자가 그려질 때까지 — 느린 화면에서는 카드가 자리를 잡은 뒤에야 눌린다. 끝내 안 눌리면 본 시험이 지목한다.
+      const next = parts(host, 'next')[0];
+      for (let i = 0; i < 50 && unreachablePoints(next).length > 0; i++) await new Promise((r) => setTimeout(r, 20));
     },
     targets: () => {
       const t = document.querySelector('u-tour')!;
@@ -1043,7 +1056,7 @@ describe('WCAG 2.2 SC 2.5.8 — 타깃 크기(최소) 게이트', () => {
       //   그때 이 줄을 함께 고치는 것이 그 작업의 완료 신호다.
       expect(
         `판정 ${judged}(${states}상태) · 미판정 ${unjudged.length}(${unjudged.join(' ')}) · 대상아님 ${NOT_A_TARGET.size}`,
-      ).toBe('판정 33(60상태) · 미판정 0() · 대상아님 29');
+      ).toBe('판정 34(62상태) · 미판정 0() · 대상아님 30');
     });
   });
 

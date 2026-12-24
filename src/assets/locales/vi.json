@@ -103,5 +103,15 @@
   "scanFieldLabel": "Mã",
   "scanFieldReady": "Sẵn sàng quét",
   "scanFieldPaused": "Tạm dừng — nhấn để quét",
-  "scanFieldOffline": "Ngoại tuyến — đang lưu trên thiết bị"
+  "scanFieldOffline": "Ngoại tuyến — đang lưu trên thiết bị",
+  "cueHighOnce": "Một tiếng cao",
+  "cueLowTwice": "Hai tiếng trầm",
+  "cueLowLong": "Một tiếng trầm dài",
+  "cueShortTwice": "Hai tiếng ngắn",
+  "cueShortOnce": "Một tiếng ngắn",
+  "buzzOnce": "Rung một lần",
+  "buzzTwice": "Rung hai lần",
+  "buzzLong": "Rung dài một lần",
+  "buzzLightTwice": "Rung nhẹ hai lần",
+  "buzzLightOnce": "Rung nhẹ một lần"
 }
