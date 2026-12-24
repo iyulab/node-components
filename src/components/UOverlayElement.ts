@@ -212,7 +212,7 @@ export abstract class UOverlayElement extends UElement {
    * 읽을 뻔했고, **판별하는 입력을 찾은 뒤에야** 갈렸다.
    * (`tests/browser/overlay-initial-focus.browser.test.ts` 가 둘 다 감시한다.)
    */
-  private resolveInitialFocus(): HTMLElement | false | undefined {
+  private resolveInitialFocus(retry = false): HTMLElement | false | undefined {
     // 자기 섀도에 입력을 그리는 오버레이(명령 팔레트)는 그것을 먼저 준다 — 위 순서는 슬롯 자식만 본다.
     const own = this.ownInitialFocus();
     if (own && this.focusLands(own)) return false;
@@ -229,7 +229,22 @@ export abstract class UOverlayElement extends UElement {
     // 포커스가 대상 안에 들어갔으면 `false`(trap 이 더 옮기지 않는다).
     if (target && this.focusLands(target)) return false;
     const first = querySelectorDeep(content, '*', (el) => isFocusCandidate(el) && this.focusLands(el));
-    return first ? false : undefined; // 없으면 focus-trap 기본값(`fallbackFocus` — 호스트)에 맡긴다
+    if (first) return false;
+    if (!retry) void this.retryInitialFocus();
+    return undefined; // 없으면 focus-trap 기본값(`fallbackFocus` — 호스트)에 맡긴다
+  }
+
+  /**
+   * 받을 것이 없어 호스트에 머문 초점을 다음 몇 프레임에 다시 넣어 본다. 이미 그려져 있던 오버레이가 열리면, 자기
+   * `transition: all` 을 가진 컨트롤(`u-button` 이 그렇다)은 물려받은 `visibility` 도 전환해서 여는 순간에는 아직
+   * 숨어 있고 `focus()` 가 듣지 않는다 — 전환이 한 프레임이라도 나아가면 보인다. 그사이 사람이 초점을 옮겼으면 그만둔다.
+   */
+  private async retryInitialFocus(): Promise<void> {
+    for (let frame = 0; frame < 5; frame++) {
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      if (!this.open || (this.getRootNode() as Document | ShadowRoot).activeElement !== this) return;
+      if (this.resolveInitialFocus(true) === false) return;
+    }
   }
 
   /** 열릴 때 가장 먼저 포커스할 자기 섀도 안의 요소 — 기본은 없음(슬롯 자식에서 찾는다). */

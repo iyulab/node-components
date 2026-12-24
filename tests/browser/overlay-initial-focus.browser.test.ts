@@ -126,3 +126,31 @@ describe('오버레이 초기 포커스', () => {
     expect(document.activeElement).toBe(el);
   });
 });
+
+/**
+ * 위의 것들은 만들자마자 연다 — 그때는 «숨은 상태» 가 그려진 적이 없어 전환도 없다. 앱의 대화상자는 닫힌 채 그려져 있다가
+ * 열리고, 그 순간 `u-button` 은 (`transition: all` 로) 아직 숨은 채라 초점을 받지 못했다.
+ */
+describe.each(['u-dialog', 'u-drawer'])('%s — 닫힌 채 그려져 있다가 열린다', (tag) => {
+  const painted = async (inner: string) => {
+    document.body.innerHTML = `<${tag}>${inner}</${tag}>`;
+    const el = document.body.firstElementChild as Overlay;
+    await el.updateComplete;
+    for (let i = 0; i < 3; i++) await new Promise((r) => requestAnimationFrame(r));
+    getComputedStyle(el.firstElementChild!).visibility;
+    return el;
+  };
+
+  it.each(['<u-button>OK</u-button>', '<u-icon-button name="x"></u-icon-button>', '<button>OK</button>'])('첫 컨트롤에 초점이 간다 — %s', async (inner) => {
+    const el = await painted(inner);
+    el.show();
+    await expect.poll(() => document.activeElement).toBe(el.firstElementChild);
+  });
+
+  it('NEGATIVE: 받을 것이 없으면 호스트에 머문다', async () => {
+    const el = await painted('<p>text</p>');
+    el.show();
+    await new Promise((r) => setTimeout(r, 450));
+    expect(document.activeElement).toBe(el);
+  });
+});
