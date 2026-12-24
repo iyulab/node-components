@@ -24,6 +24,7 @@
 
 ### Fixed
 
+- Build plugin `vite-plugin-glob-resolve`: `?inline` / `?raw` / `?url` on a file of another package (`some-package/sheet.css?inline`) was looked for beside the importing file and failed. An inlined sheet no longer carries its comments.
 - `u-tree-item`, `u-menu-item` with `indicator="highlight"` and outlined `u-radio` buttons: the selected text sank into a dark page (2.2:1 on the tree). It is now mixed toward white there; the light theme is unchanged.
 - `u-scan-field` with `capture-keys` could take the first character of a code scanned while a dialog was open, on Safari, when focus had just left the dialog for the page.
 - `u-tree-item` no longer removes an `aria-disabled` the page set on it.
