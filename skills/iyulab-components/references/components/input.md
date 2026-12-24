@@ -37,9 +37,22 @@ locale's decimal separator; no grouping is inserted.
 
 `min`/`max`/`step` are checked on the parsed number with native semantics: no `step` means 1, so a
 field that takes decimals sets `step="any"` or a fractional step. The `−`/`+` icons in the suffix
-area and ArrowUp/ArrowDown step the value, snapping to the step from `min` (or 0) and stopping at
+area and ArrowUp/ArrowDown step the value (Shift+ArrowUp/ArrowDown by ten steps), snapping to the step from `min` (or 0) and stopping at
 `min`/`max`. A field-specific step (e.g. `step="1000"` for a KRW amount) is the consumer's call —
 the library does not infer one from field meaning.
+
+### Counting by hand
+
+```html
+<u-input type="number" stepper="sides" label="Good" min="0" inputmode="numeric" style="--u-target-size: 56px"></u-input>
+```
+
+`stepper="sides"` puts a button on each side of a centred number, each as tall as the field — a quantity entered by
+thumb or with a glove on. `--u-target-size` sets the height; make the number larger with
+`::part(input) { font-size: 26px }`. Entering the field selects the whole number, so typing replaces it. A button
+pressed from the keyboard keeps the focus, so Enter repeats the step instead of submitting the form.
+
+In both layouts a finger on a button leaves the on-screen keyboard as it is.
 
 ---
 
@@ -66,6 +79,7 @@ the library does not infer one from field meaning.
 | `min` | `string` | — | — | Minimum value (number/date) |
 | `max` | `string` | — | — | Maximum value |
 | `step` | `number` | — | — | Step increment used by both keyboard arrows and the stepper buttons below. Unset behaves like the native default of `1` |
+| `stepper` | `'end'\|'sides'` | `'end'` | ✓ | `type="number"`: small icons at the end, or a large button on each side of the number |
 | `pattern` | `string` | — | — | Regex validation pattern |
 | `autofocus` | `boolean` | `false` | — | Auto-focus on render |
 | `autocomplete` | `AutoFill` | — | — | Browser autocomplete |
@@ -153,6 +167,7 @@ next visit (verified in Chrome).
 | `field` | Outer field wrapper |
 | `container` | Input area wrapper |
 | `input` | Native `<input>` element |
+| `decrement`, `increment` | The side buttons (`stepper="sides"`) |
 | `popover` | Combobox dropdown |
 
 ## CSS Custom Properties
@@ -162,6 +177,7 @@ next visit (verified in Chrome).
 | `--u-input-display` | Host `display` (default `inline-block`); set `block` to fill a form or grid cell |
 | `--u-input-width` | Host `width` (default `auto`); set `100%` where `block` alone does not stretch, such as in a flex container |
 | `--input-min-text` | Minimum width of the text area (default `4ch`). The stepper, clear and password-toggle icons never squeeze the text below it — a field given less width overflows its host visibly instead of drawing an input you cannot see into |
+| `--input-stepper-width` | Width of a side button (default: the larger of `2.5em` and `--u-target-size`) |
 | `--input-popover-width` | Combobox popover width (fixed to anchor width by default) |
 | `--input-popover-min-height` | Combobox popover min-height |
 | `--input-popover-max-height` | Combobox popover max-height |

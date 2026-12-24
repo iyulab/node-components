@@ -171,6 +171,96 @@ export const styles = css`
     padding-inline-end: max(0.25em, calc(12px - 0.5em), calc(var(--u-target-size, 0px) / 2 - 0.5em));
   }
 
+  /* 단추로 바꾼 값을 말하는 자리 — 보이지 않는다. */
+  .stepped {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* === 양옆 증감 단추 === 상자의 안쪽 여백을 입력이 갖고 단추는 테두리까지 찬다 — 칸의 높이는 그대로다. */
+  :host([stepper="sides"]) input {
+    /* 수는 스무 자가 필요 없다 — 입력의 고유 폭(20자)이 큰 글자에서 휴대폰 폭을 넘긴다. 남는 폭은 늘어나 채운다. */
+    inline-size: 6ch;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  :host([stepper="sides"]) .container.sides {
+    --_side: var(--input-stepper-width, max(2.5em, var(--u-target-size, 0px)));
+    align-items: stretch;
+    padding: 0;
+    /* 자르지 않는다 — 단추가 모서리를 스스로 둥글린다. 칸의 높이가 소수이면 자르는 경계가 단추의 끝 줄을 먹는다. */
+    overflow: visible;
+    min-inline-size: calc(2px + 2 * var(--_side) + var(--input-min-text, 4ch) + var(--_icons, 0) * var(--_icon-box));
+  }
+  .sides input {
+    padding-block: var(--u-field-padding-block, 0.3em);
+  }
+  .sides .affix,
+  .sides .suffix-item {
+    align-self: center;
+  }
+  .sides .affix-prefix {
+    margin-inline-start: var(--u-field-padding-inline, 0.6em);
+  }
+  .sides .affix-suffix {
+    margin-inline-end: var(--u-field-padding-inline, 0.6em);
+  }
+  .side {
+    display: grid;
+    place-items: center;
+    flex: none;
+    box-sizing: border-box;
+    width: var(--_side);
+    /* 누르는 높이는 칸의 테두리까지다(호스트 하한을 1px 도 잃지 않는다) — 그 1px 은 투명해 칸의 테두리가 비친다. */
+    margin: -1px 0;
+    padding: 0;
+    border: 1px solid transparent;
+    border-inline-width: 0;
+    background-clip: padding-box;
+    background-color: var(--u-bg-color-raised, #FAFAFA);
+    color: var(--u-txt-color, #212121);
+    font: inherit;
+    font-size: 1em;
+    cursor: pointer;
+    user-select: none;
+    /* 연달아 누르는 단추다 — 두 번 누름 확대가 끼어들지 않게. */
+    touch-action: manipulation;
+    transition: background-color var(--u-duration-fast, 140ms) var(--u-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+  }
+  .side.decrement {
+    border-inline-end: 1px solid var(--u-border-color-weak, #EEEEEE);
+    border-start-start-radius: var(--u-field-radius, 0.25em);
+    border-end-start-radius: var(--u-field-radius, 0.25em);
+  }
+  .side.increment {
+    border-inline-start: 1px solid var(--u-border-color-weak, #EEEEEE);
+    border-start-end-radius: var(--u-field-radius, 0.25em);
+    border-end-end-radius: var(--u-field-radius, 0.25em);
+  }
+  .side u-icon {
+    font-size: 1.25em;
+  }
+  .side:hover {
+    background-color: var(--u-bg-color-active, #EEEEEE);
+  }
+  .side:active {
+    background-color: color-mix(in srgb, var(--u-bg-color-active, #EEEEEE) 88%, var(--u-txt-color, #212121));
+  }
+  .side[aria-disabled="true"] {
+    background-color: transparent;
+    color: var(--u-txt-color-disabled, #BDBDBD);
+    cursor: default;
+  }
+  /* 칸의 초점 테두리와 겹치지 않게 링을 안쪽에 그린다. */
+  .side:focus-visible {
+    outline: 2px solid var(--u-focus-ring-color, #1565C0);
+    outline-offset: -2px;
+  }
+
   u-popover {
     width: var(--input-popover-width, var(--anchor-width, 100%));
     min-height: var(--input-popover-min-height);

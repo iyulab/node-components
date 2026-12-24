@@ -1,4 +1,4 @@
-import { html, PropertyValues } from "lit";
+import { html, nothing, PropertyValues } from "lit";
 import { customElement, property, query, state } from "lit/decorators.js";
 import { ifDefined } from "lit/directives/if-defined.js";
 import { live } from "lit/directives/live.js";
@@ -30,6 +30,8 @@ export type AutoCapitalize = 'off' | 'none' | 'on' | 'sentences' | 'words' | 'ch
 export type FieldAppearance = 'outlined' | 'soft' | 'underlined' | 'plain';
 /** 필드 크기 — 버튼의 `size` 와 같은 세 단. */
 export type FieldSize = 'sm' | 'md' | 'lg';
+/** 증감 단추의 자리 — `end` 끝에 나란한 작은 아이콘(기본) · `sides` 숫자 양옆의 큰 단추. */
+export type InputStepper = 'end' | 'sides';
 
 /**
  * 사용자 입력을 받는 텍스트 입력 필드 컴포넌트입니다.
@@ -43,7 +45,10 @@ export type FieldSize = 'sm' | 'md' | 'lg';
  * string (`""` when the text is not a number — that text reports `badInput`), `valueAsNumber` the
  * number. On blur the text is shown with the locale's decimal separator. `min`/`max`/`step` are
  * checked on the parsed number with native semantics (no `step` = 1; `step="any"` = no step check);
- * the stepper buttons and ArrowUp/ArrowDown step the value.
+ * the stepper buttons and ArrowUp/ArrowDown step the value, Shift+ArrowUp/ArrowDown by ten steps.
+ *
+ * `stepper="sides"` sets the buttons on both sides of a centred number, each as tall as the field — a count
+ * entered by thumb or with a glove on. Height comes from `--u-target-size`, the number's size from `::part(input)`.
  *
  * @slot - u-option 아이템 (combobox 모드)
  * @slot prefix - 입력 필드 앞에 표시하는 아이콘 등
@@ -56,6 +61,8 @@ export type FieldSize = 'sm' | 'md' | 'lg';
  *   예: `u-input[type="number"]::part(input) { text-align: right; font-variant-numeric: tabular-nums; }`
  *   (숫자 우측정렬은 값이 열로 쌓여 자릿수를 비교할 때 유효하므로 라이브러리 기본값으로 두지 않는다.
  *    docs/theming.md 참고)
+ * @csspart decrement - `stepper="sides"` 의 왼쪽(줄이기) 단추
+ * @csspart increment - `stepper="sides"` 의 오른쪽(늘리기) 단추
  * @csspart popover - 드롭다운 팝오버 요소
  * 
  * @cssprop --u-input-display - 호스트의 display (기본값: inline-block). 폼/그리드 셀에서
@@ -64,6 +71,7 @@ export type FieldSize = 'sm' | 'md' | 'lg';
  *   늘어나지 않는 맥락에서 `100%`로 지정한다.
  * @cssprop --input-min-text - 글자 영역의 최소 폭 (기본값: 4ch). 접미 아이콘(스테퍼·지우기·비밀번호 토글)이 폭을 나눠도 글자
  *   영역은 이 아래로 접히지 않는다 — 주어진 폭이 그보다 좁으면 칸이 호스트 밖으로 넘친다.
+ * @cssprop --input-stepper-width - `stepper="sides"` 단추의 폭 (기본값: 2.5em 과 `--u-target-size` 가운데 큰 것)
  * @cssprop --input-popover-width - 드롭다운 팝오버의 너비 (기본값: 앵커(트리거) 너비)
  * @cssprop --input-popover-min-height - 드롭다운 팝오버의 최소 높이 (기본값: 0px)
  * @cssprop --input-popover-max-height - 드롭다운 팝오버의 최대 높이 (기본값: 50vh)
@@ -81,6 +89,7 @@ export class UInput extends UFormControlElement<string> {
     appearance: enumeratedValues<FieldAppearance>()(['outlined', 'soft', 'underlined', 'plain']),
     type: enumeratedValues<InputType>()(['text', 'password', 'email', 'tel', 'url', 'search', 'number', 'date', 'time', 'datetime-local', 'month', 'week']),
     size: enumeratedValues<FieldSize>()(['sm', 'md', 'lg']),
+    stepper: enumeratedValues<InputStepper>()(['end', 'sides']),
   };
 
   static styles = [ super.styles, styles ];
@@ -104,6 +113,11 @@ export class UInput extends UFormControlElement<string> {
   @property({ type: String }) max?: string;
   /** 증감 단위 (number, date, time 등) */
   @property({ type: Number }) step?: number;
+  /**
+   * 증감 단추의 자리(`type="number"`). `sides` 는 숫자 양옆에 칸 높이만 한 단추를 세우고 숫자를 가운데 둔다 — 엄지나 장갑으로
+   * 누르는 수량 칸. 칸에 들어오면 숫자 전체가 골라져 바로 새 수를 칠 수 있고, 키보드로 누른 단추는 초점을 지킨다.
+   */
+  @property({ type: String, reflect: true }) stepper: InputStepper = 'end';
   /** 입력 방향 정보 (dir 속성) */
   @property({ type: String }) dirname?: string;
   /** 모바일 키보드 타입 제한 */
@@ -207,7 +221,8 @@ export class UInput extends UFormControlElement<string> {
     const showToggle = this.type === 'password' && editable;
     const showClear = this.clearable && editable && !!this.value;
     const isNumber = this.type === 'number';
-    const showStepper = isNumber && editable;
+    const sides = isNumber && editable && this.stepper === 'sides';
+    const showStepper = isNumber && editable && !sides;
 
     return html`
       <u-field part="field"
@@ -219,9 +234,11 @@ export class UInput extends UFormControlElement<string> {
         .descriptionDisplay=${this.descriptionDisplay}
         .validationMessage=${this.validationMessage}
       >
-        <div class="container" part="container"
+        <div class="container ${sides ? 'sides' : ''}" part="container"
+          @pointerdown=${this.handleContainerPointerDown}
           .style=${`--_icons: ${(showStepper ? 2 : 0) + (showClear ? 1 : 0) + (showToggle ? 1 : 0)}${this.charsWidth.width ? `; --input-min-text: ${this.charsWidth.width}` : ''}`}>
 
+          ${sides ? this.renderSideButton(-1) : nothing}
           <span class="affix affix-prefix" ?hidden=${!this.affixes.has('prefix')}><slot name="prefix"></slot></span>
 
           <input part="input"
@@ -256,6 +273,8 @@ export class UInput extends UFormControlElement<string> {
             @input=${this.handleInputInput}
             @change=${this.handleInputChange}
             @blur=${this.handleInputBlur}
+            @focus=${this.handleInputFocus}
+            ${delegate('mouseup', this.handleInputMouseUp)}
             @keydown=${this.handleInputKeydown}
             @compositionstart=${this.handleCompositionStart}
             @compositionend=${this.handleCompositionEnd}
@@ -305,7 +324,9 @@ export class UInput extends UFormControlElement<string> {
             ${delegate('click', this.handleStepperClick(1))}
             @keydown=${this.handleSuffixIconKeydown(this.handleStepperClick(1))}
           ></u-icon>
+          ${sides ? this.renderSideButton(1) : nothing}
         </div>
+        ${isNumber ? html`<span class="stepped" aria-live="polite">${this.steppedText}</span>` : nothing}
       </u-field>
 
       <!-- 목록은 Tab 정지점이 아니다(칸이 aria-activedescendant 로 오간다) — 스크롤될 만큼 길면 Chromium 이 초점 가능한 자식 없는 스크롤 상자를 Tab 정지점으로 만들므로 tabindex -1 을 명시한다. -->
@@ -324,6 +345,22 @@ export class UInput extends UFormControlElement<string> {
       >
         <slot @slotchange=${this.handleSlotChange}></slot>
       </u-popover>
+    `;
+  }
+
+  /** `stepper="sides"` 의 단추 하나. 칸이 여럿인 화면에서 갈리도록 이름에 칸 이름을 붙인다. */
+  private renderSideButton(delta: 1 | -1) {
+    const [name, icon, can] = delta < 0
+      ? (['decrement', 'minus', this.canDecrement] as const)
+      : (['increment', 'plus', this.canIncrement] as const);
+    const field = this.resolvedAriaLabel;
+    return html`
+      <button class="side ${name}" part=${delta < 0 ? 'decrement' : 'increment'} type="button"
+        aria-label=${field ? `${Locale.getValue(name)}, ${field}` : Locale.getValue(name)}
+        aria-disabled=${ifDefined(can ? undefined : 'true')}
+        @mousedown=${this.keepFocusInField}
+        @click=${this.handleStepperClick(delta)}
+      ><u-icon lib="internal" name=${icon}></u-icon></button>
     `;
   }
 
@@ -651,7 +688,7 @@ export class UInput extends UFormControlElement<string> {
     if (this.type === 'number' && (e.key === 'ArrowUp' || e.key === 'ArrowDown') && !this.popoverEl?.open
         && !this.readonly && !this.effectivelyDisabled) {
       e.preventDefault();
-      this.stepBy(e.key === 'ArrowUp' ? 1 : -1);
+      this.stepBy(e.key === 'ArrowUp' ? 1 : -1, e.shiftKey ? 10 : 1);
       return;
     }
     if (this.options.length === 0) return;
@@ -761,25 +798,51 @@ export class UInput extends UFormControlElement<string> {
     return Number(this.value) > Number(this.min);
   }
 
+  /** 이 칸을 마지막으로 누른 포인터 — 손가락이면 증감 뒤에 입력으로 초점을 옮기지 않는다(화면 자판이 올라와 단추를 가린다). */
+  private pointerType = '';
+  /** 이번 누름이 칸에 초점을 들였는가 — 그 누름을 떼는 기본 동작을 막는다: Safari 는 떼는 때에 커서를 놓으며 전체 선택을 푼다. */
+  private pressedIntoField = false;
+
+  private handleContainerPointerDown = (e: PointerEvent) => {
+    this.pointerType = e.pointerType;
+    this.pressedIntoField = this.shadowRoot?.activeElement !== this.inputEl;
+  };
+
+  private handleInputFocus = () => {
+    this.steppedText = '';
+    if (this.type === 'number' && this.stepper === 'sides') this.inputEl?.select();
+  };
+
+  private handleInputMouseUp = (e: MouseEvent) => {
+    if (this.pressedIntoField && this.type === 'number' && this.stepper === 'sides') e.preventDefault();
+    this.pressedIntoField = false;
+  };
+
+  /** 단추로 바꾼 값 — 초점이 단추에 남는 경우 보조기기가 새 값을 듣는 자리(초점이 입력으로 가면 입력이 말한다). */
+  @state() private steppedText = '';
+
   /** 증감 버튼 — 클릭이 곧 «값을 확정» 하는 동작이라 change 도 함께 낸다(네이티브 스핀 버튼과 같다). */
   private handleStepperClick = (delta: 1 | -1) => (e: PointerEvent) => {
     e.stopImmediatePropagation();
+    // 자판으로 누른 클릭은 detail 이 0 이다 — 양옆 단추는 초점을 지켜 이어 누를 수 있게 한다(Enter 가 폼을 보내지 않는다).
+    const stay = this.pointerType === 'touch' || (this.stepper === 'sides' && e.detail === 0);
     this.stepBy(delta);
-    this.focus();
+    if (stay) this.steppedText = this.displayNumber(this.value ?? '');
+    else this.focus();
   }
 
   /**
    * 한 step 만큼 올리거나 내린다 — 네이티브 `stepUp`/`stepDown` 의 규칙: 기준선(`min`, 없으면 0)에서 step 의
    * 정수배로 맞추고(어긋난 값은 그 방향의 다음 눈금으로), `min`/`max` 로 자른다. 빈 값은 0 에서 출발한다.
-   * 이동이 없으면(경계) 아무 이벤트도 내지 않는다. 소수 step 의 부동소수 잡음(0.1+0.2)은 step·기준선의 자릿수로 반올림한다.
+   * `count` 는 한 번에 갈 눈금 수다. 이동이 없으면(경계) 아무 이벤트도 내지 않는다. 소수 step 의 부동소수 잡음(0.1+0.2)은 step·기준선의 자릿수로 반올림한다.
    */
-  private stepBy(delta: 1 | -1): void {
+  private stepBy(delta: 1 | -1, count = 1): void {
     const step = this.step !== undefined && Number.isFinite(this.step) && this.step > 0 ? this.step : 1;
     const min = this.min !== undefined && this.min !== '' ? Number(this.min) : undefined;
     const max = this.max !== undefined && this.max !== '' ? Number(this.max) : undefined;
     const current = parseNumber(this.numberText) ?? 0;
     const base = min ?? 0;
-    const index = stepIndex(current, base, step, delta);
+    const index = stepIndex(current, base, step, delta) + delta * (count - 1);
     const places = Math.max(fractionDigits(step), fractionDigits(base));
     let next = Number((base + index * step).toFixed(places));
     if (min !== undefined && next < min) next = min;
