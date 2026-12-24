@@ -19,6 +19,16 @@ export interface MeterMark {
   label?: string;
 }
 
+/** 막대를 이루는 조각 하나 — 앞 조각의 끝에 이어 붙는다 */
+export interface MeterSegment {
+  /** 조각의 크기(0 이하이면 그리지 않는다) */
+  value: number;
+  /** 보조기기에 값과 함께 읽히는 이름 */
+  label?: string;
+  /** 조각의 색 — 비우면 막대의 색, `muted` 는 옅은 중립색 */
+  status?: MeterStatus | 'muted';
+}
+
 /** 나란한 두 이름표 사이의 최소 간격(px) */
 const LABEL_GAP = 8;
 
@@ -27,9 +37,12 @@ const LABEL_GAP = 8;
  *
  * 진행률이 아니라 «지금 얼마인가» 입니다. 끝으로 나아가는 작업은 `u-progress-bar` 를 씁니다.
  * `lower` 나 `upper` 를 주면 채운 막대 대신 구간 띠와 값의 점을 그립니다.
+ * `segments` 를 주면 값이 여러 조각의 합입니다(지시 수량 = 앞서 만든 것 + 이번 것 + 불량) — 조각의 이름은 화면에 그리지 않으므로
+ * 색이 무엇인지 말하는 글을 곁에 둡니다.
  *
  * @csspart track - 눈금 바탕
  * @csspart fill - 값까지 채운 막대 (구간이 없을 때)
+ * @csspart segment - `segments` 의 조각 하나
  * @csspart range - 구간 띠
  * @csspart point - 값의 점 (구간이 있을 때)
  * @csspart mark - 기준선
@@ -62,6 +75,11 @@ export class UMeter extends UElement {
   @property({ type: Number }) lower?: number;
   /** 구간의 위 끝. `lower` 만 주면 `max` 까지다 */
   @property({ type: Number }) upper?: number;
+  /**
+   * 값을 이루는 조각들 — 속성으로는 JSON. 주면 `value` · `lower` · `upper` 대신 이것을 그리고 값은 `min` 에 조각의 합을 더한 것이다.
+   * 합이 눈금을 넘으면 막대를 꽉 채우고 조각은 서로의 비율을 지킨다 — 끝의 작은 조각도 사라지지 않는다.
+   */
+  @property({ converter: jsonAttrConverter<MeterSegment[]>() }) segments?: MeterSegment[];
   /** 기준선 목록 — 속성으로는 JSON. 범위 밖의 선은 긋지 않는다 */
   @property({ converter: jsonAttrConverter<MeterMark[]>() }) marks?: MeterMark[];
   /** 이름표와 보조기기에 값을 적는 모양 (예: `{ style: 'percent' }`) */
@@ -88,7 +106,7 @@ export class UMeter extends UElement {
     this.aria.set('role', 'meter');
     this.aria.set('aria-valuemin', String(this.min));
     this.aria.set('aria-valuemax', String(this.max));
-    this.aria.set('aria-valuenow', String(this.clamp(this.value)));
+    this.aria.set('aria-valuenow', String(this.clamp(this.total)));
     this.aria.set('aria-valuetext', this.valueText());
     this.placeLabels();
     this.watchSizes();
@@ -103,13 +121,16 @@ export class UMeter extends UElement {
 
   render() {
     const range = this.range();
+    const segments = this.drawnSegments();
     const marks = this.drawnMarks();
     const labelled = marks.filter((m) => m.label);
 
     return html`
       <div class="scale">
         <div class="track" part="track">
-          ${range ? nothing : html`<div class="fill" part="fill" .style=${`width: ${this.percent(this.value)}%`}></div>`}
+          ${segments ? segments.map((s) => html`<div class="segment" part="segment" data-status=${s.status ?? nothing}
+            .style=${`flex-basis: ${this.segmentPercent(s.value)}%`}></div>`)
+          : range ? nothing : html`<div class="fill" part="fill" .style=${`width: ${this.percent(this.value)}%`}></div>`}
         </div>
         ${range ? html`
           <div class="range" part="range"
@@ -126,6 +147,22 @@ export class UMeter extends UElement {
     `;
   }
 
+  /** 그릴 조각 — 크기가 있는 것만. `segments` 를 주지 않았으면 없다(빈 배열은 빈 막대다). */
+  private drawnSegments(): MeterSegment[] | undefined {
+    return this.segments?.filter((s) => s.value > 0);
+  }
+
+  /** 지금 값 — 조각이 있으면 그 합. */
+  private get total(): number {
+    return this.drawnSegments()?.reduce((sum, s) => sum + s.value, this.min) ?? this.value;
+  }
+
+  /** 조각의 폭(%). 합이 눈금을 넘으면 막대(flex)가 비율대로 줄인다. */
+  private segmentPercent(value: number): number {
+    const p = (value / (this.max - this.min)) * 100;
+    return Number.isFinite(p) ? p : 0;
+  }
+
   private clamp(value: number): number {
     return Math.max(this.min, Math.min(this.max, value));
   }
@@ -138,6 +175,7 @@ export class UMeter extends UElement {
 
   /** 그릴 구간 — 한쪽만 주면 나머지는 눈금 끝, 거꾸로 주면 바로 놓는다. */
   private range(): [number, number] | undefined {
+    if (this.segments) return undefined;
     const given = (n: number | undefined): n is number => typeof n === 'number' && !Number.isNaN(n);
     if (!given(this.lower) && !given(this.upper)) return undefined;
     const ends = [given(this.lower) ? this.lower : this.min, given(this.upper) ? this.upper : this.max];
@@ -153,9 +191,10 @@ export class UMeter extends UElement {
     return formatNumber(value, this.numberFormat);
   }
 
-  /** 그림이 보이는 것을 글로 — 값, 구간, 모든 기준선(눈금 밖의 것도). 판정을 말하려면 앱이 `aria-valuetext` 를 준다. */
+  /** 그림이 보이는 것을 글로 — 값, 조각, 구간, 모든 기준선(눈금 밖의 것도). 판정을 말하려면 앱이 `aria-valuetext` 를 준다. */
   private valueText(): string {
-    const parts = [this.format(this.value)];
+    const parts = [this.format(this.total)];
+    for (const s of this.drawnSegments() ?? []) parts.push(s.label ? `${s.label} ${this.format(s.value)}` : this.format(s.value));
     const range = this.range();
     if (range) {
       parts.push(range[0] === range[1]

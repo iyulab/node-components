@@ -27,6 +27,7 @@ export const styles = css`
   }
 
   .track {
+    display: flex;
     position: absolute;
     inset: 0;
     border-radius: var(--u-radius-pill, 9999px);
@@ -38,6 +39,25 @@ export const styles = css`
     background-color: var(--meter-color);
     transition: width var(--u-duration-slow, 320ms) var(--u-ease-standard, cubic-bezier(0.2, 0, 0, 1));
   }
+
+  /* 조각 — 맞닿은 둘은 바탕색 선으로 가른다. 하나뿐인 불량도 보이게 최소 폭을 준다. */
+  .segment {
+    flex: 0 1 auto;
+    box-sizing: border-box;
+    min-width: 4px;
+    height: 100%;
+    background-color: var(--meter-color);
+    transition: flex-basis var(--u-duration-slow, 320ms) var(--u-ease-standard, cubic-bezier(0.2, 0, 0, 1));
+  }
+  .segment + .segment {
+    border-inline-start: 1px solid var(--u-bg-color, #FFFFFF);
+  }
+  .segment[data-status="muted"] { background-color: var(--u-neutral-500, #9E9E9E); }
+  .segment[data-status="default"] { background-color: var(--u-primary-color-strong, #1565C0); }
+  .segment[data-status="success"] { background-color: var(--u-success-color-strong, #1B5E20); }
+  .segment[data-status="warning"] { background-color: var(--u-warning-color-strong, #8A4A00); }
+  .segment[data-status="error"] { background-color: var(--u-danger-color-strong, #C62828); }
+  .segment[data-status="info"] { background-color: var(--u-info-color-strong, #1565C0); }
 
   /* 구간의 두 끝이 읽히는 자리다 — 옅은 띠만으로는 어디서 끝나는지 안 보여 끝마다 진한 선을 둔다. */
   .range {
@@ -82,13 +102,17 @@ export const styles = css`
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .fill { transition: none; }
+    .fill, .segment { transition: none; }
   }
 
   /* 강제 색에서는 배경색이 지워져 막대 · 띠 · 선이 모두 사라진다 — 시스템 색으로 칠한다. */
   @media (forced-colors: active) {
     .track { border: 1px solid CanvasText; }
     .fill, .point { background-color: Highlight; }
+    .segment { background-color: Highlight; }
+    .segment[data-status="muted"] { background-color: GrayText; }
+    .segment[data-status="error"], .segment[data-status="warning"] { background-color: CanvasText; }
+    .segment + .segment { border-color: Canvas; }
     .range { background-color: Canvas; border: 2px solid Highlight; }
     .point { border-color: Canvas; }
     .mark { background-color: CanvasText; }

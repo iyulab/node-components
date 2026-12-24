@@ -116,6 +116,35 @@ describe('u-meter', () => {
     expect(box(part(el, 'fill')[0]).width).toBe(0);
   });
 
+  it('adds segments up, one after another', async () => {
+    const el = await mount({ max: 800, segments: [{ value: 200, label: 'Before', status: 'muted' }, { value: 400, label: 'Now' }, { value: 0, label: 'None' }, { value: 40, label: 'Rejected', status: 'error' }], marks: [{ value: 800, label: 'Ordered' }] });
+    const [a, b, c, ...rest] = part(el, 'segment');
+    expect(rest).toHaveLength(0);
+    for (const s of [a, b, c]) s.style.transition = 'none';
+    expect(part(el, 'fill')).toHaveLength(0);
+    expect(box(a).width).toBeCloseTo(75, 0);
+    expect(box(b).left).toBeCloseTo(box(a).right, 0);
+    expect(box(b).width).toBeCloseTo(150, 0);
+    expect(box(c).width).toBeCloseTo(15, 0);
+    expect(new Set([a, b, c].map((s) => getComputedStyle(s).backgroundColor)).size).toBe(3);
+    expect(el.getAttribute('aria-valuenow')).toBe('640');
+    expect(el.getAttribute('aria-valuetext')).toBe('640, Before 200, Now 400, Rejected 40, Ordered 800');
+  });
+
+  it('keeps a small segment in sight, and every segment when they pass the end of the scale', async () => {
+    const tiny = await mount({ max: 10000, segments: [{ value: 5000 }, { value: 1, status: 'error' }] });
+    expect(box(part(tiny, 'segment')[1]).width).toBeGreaterThanOrEqual(3);
+    const over = await mount({ max: 100, segments: [{ value: 100 }, { value: 50 }, { value: 1, status: 'error' }] });
+    const last = part(over, 'segment')[2];
+    expect(box(last).right).toBeLessThanOrEqual(box(over).right + 0.5);
+    expect(box(last).width).toBeGreaterThanOrEqual(3);
+    expect(over.getAttribute('aria-valuenow')).toBe('100');
+    expect(over.getAttribute('aria-valuetext')).toMatch(/^151, /);
+    const none = await mount({ max: 100, value: 70, segments: [] });
+    expect(part(none, 'fill')).toHaveLength(0);
+    expect(none.getAttribute('aria-valuenow')).toBe('0');
+  });
+
   it('stays visible in forced colours', async () => {
     await forcedColors(true);
     try {
