@@ -21,7 +21,7 @@ import { UDialog } from '@iyulab/components/react';
 
 `detail` 열이 `unknown` 이면: 표준 DOM 이벤트 이름(`change`·`input`·`copy` …)은 그 DOM 타입(`HTMLElementEventMap[이름]` — `Event`·`ClipboardEvent` 등, `detail` 없음), 그 밖의 이름은 `CustomEvent`(detail 타입 미지정)로 노출된다.
 
-**컴포넌트 37개 · 이벤트 67개**
+**컴포넌트 38개 · 이벤트 86개**
 
 ## `<u-alert>`
 
@@ -114,6 +114,30 @@ import { UDialog } from '@iyulab/components/react';
 |---|---|---|---|
 | `onExpand` | `expand` | `ExpandEventDetail` | 펼쳐질 때 발생 (취소 가능) |
 | `onCollapse` | `collapse` | `CollapseEventDetail` | 접힐 때 발생 (취소 가능) |
+
+## `<u-file-browser>`
+
+| React prop | 이벤트 | detail | 설명 |
+|---|---|---|---|
+| `onNavigate` | `navigate` | `NavigateEventDetail` | 폴더를 열려 할 때(줄 · 길 · 나무 · Backspace) |
+| `onOpen` | `open` | `unknown` | 파일을 열 때. 취소하지 않으면 `href` 의 주소로 간다 |
+| `onSelectionChange` | `selection-change` | `unknown` | 고른 것이 바뀐 뒤 |
+| `onRename` | `rename` | `unknown` | 새 이름을 적고 Enter 를 눌렀을 때 |
+| `onMove` | `move` | `unknown` | 다른 폴더로 옮기려 할 때(대화상자 · 끌어 놓기 · Ctrl+V) |
+| `onDelete` | `delete` | `unknown` | 지우기를 확인했을 때 |
+| `onDownload` | `download` | `unknown` | 받기를 눌렀을 때 |
+| `onAction` | `action` | `unknown` | 호스트가 더한 동작을 골랐을 때 |
+| `onUpload` | `upload` | `unknown` | 파일을 고르거나 놓았을 때 |
+| `onUploadRefuse` | `upload-refuse` | `unknown` | 고르거나 놓은 파일 중 받지 않은 것이 있을 때 |
+| `onUploadCancel` | `upload-cancel` | `unknown` | 올리는 중인 것을 그만둘 때 |
+| `onUploadRetry` | `upload-retry` | `unknown` | 실패한 것을 다시 올릴 때 |
+| `onUploadDismiss` | `upload-dismiss` | `unknown` | 실패한 것을 치울 때 |
+| `onFolderCreate` | `folder-create` | `unknown` | 새 폴더를 청할 때 |
+| `onFolderExpand` | `folder-expand` | `unknown` | 아직 읽지 않은(`lazy`) 나무 마디를 펼칠 때 |
+| `onLoadMore` | `load-more` | `unknown` | `more` 인 동안 목록의 끝이 보일 때 |
+| `onReload` | `reload` | `unknown` | 오류 화면에서 다시 읽기를 눌렀을 때 |
+| `onSortChange` | `sort-change` | `unknown` | 정렬을 바꾸려 할 때(취소하면 바뀌지 않는다) |
+| `onViewChange` | `view-change` | `unknown` | 목록 · 바둑판을 바꾸려 할 때(취소하면 바뀌지 않는다) |
 
 ## `<u-file-input>`
 

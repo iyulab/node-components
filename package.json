@@ -69,6 +69,7 @@
     "./drawer": "./src/components/drawer/UDrawer.js",
     "./expander": "./src/components/expander/UExpander.js",
     "./field": "./src/components/field/UField.js",
+    "./file-browser": "./src/components/file-browser/UFileBrowser.js",
     "./file-input": "./src/components/file-input/UFileInput.js",
     "./file-item": "./src/components/file-item/UFileItem.js",
     "./form": "./src/components/form/UForm.js",

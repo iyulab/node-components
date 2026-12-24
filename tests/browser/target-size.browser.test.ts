@@ -512,6 +512,26 @@ const FIXTURES: Record<string, Fixture | Fixture[]> = {
       html: '<u-select searchable style="width:200px"><u-option value="a">A</u-option><u-option value="b">B</u-option></u-select>',
     },
   ],
+  // 파일 브라우저 — 경로 · 도구줄 · 머리글 정렬 · 행의 «열기» 와 메뉴 · 체크 칸(칸 전체가 누르는 곳이다)을 목록과 타일에서 잰다.
+  'u-file-browser': (['list', 'tile'] as const).map((view) => ({
+    state: view === 'list' ? '목록' : '타일',
+    html: '<u-file-browser style="width:390px;height:520px"></u-file-browser>',
+    prepare: async (host: Element) => {
+      Object.assign(host, {
+        view,
+        path: [{ id: 'root', name: 'Shared' }, { id: 'plans', name: 'Plans' }],
+        items: [
+          { id: 'a', name: 'a.pdf', size: 9000, modified: '2026-01-03T00:00:00Z', actions: [{ id: 'share', label: 'Share' }] },
+          { id: 'z', name: 'Zebra', folder: true, count: 3 },
+        ],
+      });
+      await (host as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete;
+      await new Promise((r) => setTimeout(r, 100));
+    },
+    targets: () => Array.from(document.querySelector('u-file-browser')!.shadowRoot!.querySelectorAll<HTMLElement>(
+      '.step, .sorter, button.open, button.menu, .item .check, .cell.check, .toolbar u-button, .view button, .view u-icon-button',
+    )).filter((el) => el.checkVisibility() && el.getBoundingClientRect().width > 0),
+  })),
   'u-file-input': [
     { state: '빈', html: '<u-file-input></u-file-input>' },
     {
@@ -1023,7 +1043,7 @@ describe('WCAG 2.2 SC 2.5.8 — 타깃 크기(최소) 게이트', () => {
       //   그때 이 줄을 함께 고치는 것이 그 작업의 완료 신호다.
       expect(
         `판정 ${judged}(${states}상태) · 미판정 ${unjudged.length}(${unjudged.join(' ')}) · 대상아님 ${NOT_A_TARGET.size}`,
-      ).toBe('판정 32(58상태) · 미판정 0() · 대상아님 29');
+      ).toBe('판정 33(60상태) · 미판정 0() · 대상아님 29');
     });
   });
 

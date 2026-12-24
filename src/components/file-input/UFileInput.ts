@@ -8,6 +8,7 @@ import { UFormControlElement } from "../UFormControlElement.js";
 import { Locale } from "../../utilities/Locale.js";
 import { styles } from "./UFileInput.styles.js";
 import { formatFileSize } from "../../utilities/fileSize.js";
+import { matchesAccept } from "../../utilities/fileAccept.js";
 import { setCustomState } from "../../utilities/customState.js";
 import { enumeratedValues } from "../../utilities/enumerated.js";
 import { isShrinkable, shrinkImage, type ShrinkImageType } from "../../utilities/shrinkImage.js";
@@ -416,16 +417,6 @@ export class UFileInput extends UFormControlElement<File[] | null> {
 const REFUSAL_TEXT = {
   type: 'fileRejectedType', size: 'fileRejectedSize', count: 'fileRejectedCount', image: 'fileRejectedImage',
 } as const;
-
-/** Whether `file` is one the `accept` list allows — extensions (`.pdf`), `type/*` and exact MIME types. */
-function matchesAccept(file: File, accept: string | undefined): boolean {
-  const tokens = (accept ?? '').split(',').map((t) => t.trim().toLowerCase()).filter(Boolean);
-  if (tokens.length === 0) return true;
-  const name = file.name.toLowerCase();
-  const type = file.type.toLowerCase();
-  return tokens.some((t) =>
-    t.startsWith('.') ? name.endsWith(t) : t.endsWith('/*') ? type.startsWith(t.slice(0, -1)) : type === t);
-}
 
 /** One file `<u-file-input>` did not take, and why. */
 export interface UFileInputRejection {

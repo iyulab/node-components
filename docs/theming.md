@@ -203,6 +203,8 @@ green after you rebrand.
 rebrand moved the blue badge and left the other eight where they were. It now reads the palette
 like its siblings.
 
+The file type badges of `u-file-browser` are on this axis too: their hue tells a PDF from a spreadsheet and means nothing else.
+
 ### Role values on `color` — semantics instead of a hue (1.20.0)
 
 The same `color` attribute also accepts the five **role** values. They are the opposite of the

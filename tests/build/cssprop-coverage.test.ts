@@ -35,6 +35,8 @@ const INTERNAL: Record<string, string> = {
   '--switch-move-width': '--switch-track-width/--switch-thumb-size/--switch-thumb-offset 에서 계산',
   '--_splitter-box': 'u-split-panel 핸들 박스 = max(--splitter-size, --splitter-hit-size) 에서 계산',
   '--_icon-box': 'u-input 접미 아이콘 하나의 받는 상자 = max(1.5em, 24px, --u-target-size) — 글자 영역 하한(min-inline-size) 식의 항',
+  '--_columns': 'u-file-browser 목록의 칸 폭 — `fields` · `columns` 에서 렌더 때 정한다',
+  '--_tiles': 'u-file-browser 바둑판 한 줄의 칸 수 — 폭에서 계산',
   '--_chosen': 'u-calendar 고른 칸의 면 — hover 가 한 단 진한 값을 넣고, 비면 --u-primary-color',
   '--_min-text': '날짜 피커 글자 영역 하한 — 공용 피커 시트의 min-inline-size 가 읽는 항, 공개 값은 --date-picker-min-text·--date-range-picker-min-text',
   '--_target-pad': 'u-input·u-select·날짜 피커·file-input 접미 아이콘 받는 여백 = max(0.25em, 12px − 0.5em, --u-target-size/2 − 0.5em) — 글자 크기와 무관하게 24px(또는 호스트 하한)를 보장하는 식',

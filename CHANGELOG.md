@@ -4,6 +4,12 @@
 
 ### Added
 
+- **`<u-file-browser>` — one folder and everything people do in it** (`@iyulab/components/file-browser`). The app gives the folder's
+  `path` and `items`, each with what may be done with it (`can`), and the element asks with events: `navigate`, `open`, `rename`,
+  `move`, `delete`, `download`, `upload` and the app's own `actions`. When something cannot be done, `reject(ids, reason)` puts the
+  reason under the name being edited or inside the open dialog, and nothing typed or chosen is lost. List and tiles, a folder tree,
+  dropping files from outside and dragging to a folder, with *Move…* and Ctrl/⌘ X · V for the keyboard; thousands of items draw only
+  the rows on screen; one column and a selection bar at the bottom when narrow.
 - `u-tree-item` has a public `selected` property and attribute, to say from the page which item is the current one.
 - **`<u-textarea>` marks stretches of its text while it is edited.** `marks` takes `{ start, end, tone, label, key }` and
   draws them behind the characters; they follow the text as it is typed until the app sets a new list. `mark-select` says

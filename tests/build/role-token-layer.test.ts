@@ -160,7 +160,7 @@ describe('역할 토큰 층', () => {
     const decorative = new Set<string>();
     for (const f of styleFiles()) {
       if (/\[color[~^$*]?=/.test(read(f))) {
-        decorative.add(basename(f).replace(/^U|\.styles\.ts$/g, '').toLowerCase());
+        decorative.add(basename(f).replace(/^U|\.styles\.ts$/g, '').replace(/(?<=[a-z])(?=[A-Z])/g, '-').toLowerCase());
       }
     }
     const undocumented = [...decorative].filter(c => !doc.includes(`u-${c}`)).sort();
