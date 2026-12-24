@@ -26,6 +26,7 @@
 
 - `u-tree-item`, `u-menu-item` with `indicator="highlight"` and outlined `u-radio` buttons: the selected text sank into a dark page (2.2:1 on the tree). It is now mixed toward white there; the light theme is unchanged.
 - `u-tree-item` no longer removes an `aria-disabled` the page set on it.
+- `u-select` and `u-textarea` with an `appearance` line up with `u-input`: a soft textarea started one pixel further in and a plain select was up to 3px shorter than a plain input beside it.
 - Calendar and date pickers: a chosen day or month under the pointer lost its text — white on the pale hover face. It keeps its face and darkens a little.
 - Calendar and date pickers: the previous/next arrows no longer lead to months with nothing to choose. An arrow goes off at the end of `min`/`max`, and there are none when every day that can be chosen is on screen.
 - `u-textarea` with `resize="auto"` fits its height again when its width changes. Text that took more lines in a narrower field was cut off, with no way to scroll to it.
