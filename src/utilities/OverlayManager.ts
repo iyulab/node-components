@@ -127,6 +127,21 @@ export class OverlayManager {
     return this.stack.length;
   }
 
+  /**
+   * 이 요소가 열린 모달 «뒤» 에 있는가 — 가장 위의 모달이 그것을 (섀도 경계를 넘어) 담지 않으면 참.
+   *
+   * 문서 전체의 키를 듣는 요소가 묻는다. 이벤트 경로로는 답할 수 없다: 초점이 몸통으로 빠지면 가두개가 곧 되찾지만,
+   * WebKit 에서는 그 사이의 첫 키가 몸통에서 난다.
+   */
+  public static isBehindModal(el: HTMLElement): boolean {
+    const modal = [...this.stack].reverse().find(o => (o as HTMLElement & { mode?: string }).mode === 'modal');
+    if (!modal) return false;
+    for (let node: Node | null = el; node; node = node instanceof ShadowRoot ? node.host : (node as Element).assignedSlot ?? node.parentNode) {
+      if (node === modal) return false;
+    }
+    return true;
+  }
+
   /** 가장 위에 있는 오버레이인지 확인 */
   public static isTopmost(overlay: HTMLElement): boolean {
     return this.stack.length > 0 && this.stack[this.stack.length - 1] === overlay;

@@ -6,6 +6,7 @@ import { UElement } from '../UElement.js';
 import { styles } from './UScanField.styles.js';
 import { Locale } from '../../utilities/Locale.js';
 import { isImeComposing } from '../../utilities/keyboard.js';
+import { OverlayManager } from '../../utilities/OverlayManager.js';
 import { enumeratedValues } from '../../utilities/enumerated.js';
 
 /** 상태 줄의 톤 — 마지막 스캔이 무엇을 했는가. */
@@ -108,10 +109,11 @@ export class UScanField extends UElement {
 
   private onDocumentKey = (e: KeyboardEvent) => {
     if (e.defaultPrevented || !isCharacterKey(e) || isImeComposing(e) || !this.isCapturer) return;
-    // 열린 대화상자 · 서랍은 초점이 몸통으로 빠져도 키를 자기가 받는다(경로에 선다) — 그래서 층을 따로 묻지 않는다.
     const path = e.composedPath();
     if (path.includes(this)) return;
     if (path.some((n) => n instanceof Element && n.matches(OWNS_KEYS))) return;
+    // 모달 안의 초점이 몸통으로 빠진 순간의 키는 경로에 모달이 없다 — 층에 묻는다.
+    if (OverlayManager.isBehindModal(this)) return;
     // 초점만 옮기면 그 키의 글자가 어디에 들어가는지가 엔진마다 다르다 — 글자를 직접 넣는다.
     e.preventDefault();
     const input = this.input;

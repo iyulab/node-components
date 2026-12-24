@@ -90,6 +90,28 @@ describe('u-scan-field', () => {
     expect(field.value).toBe('');
   });
 
+  it('inside the open dialog it still takes keys typed with focus on another part of that dialog', async () => {
+    const { field, scans } = await mount('<u-dialog label="Hold"><u-scan-field capture-keys></u-scan-field></u-dialog>');
+    await (document.querySelector('u-dialog') as UDialog).show();
+    document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'A', bubbles: true, composed: true, cancelable: true }));
+    expect(field.value).toBe('A');
+    await userEvent.keyboard('1{Enter}');
+    expect(scans).toEqual(['A1']);
+  });
+
+  it('a key that reaches the page body while a dialog is open is not taken — the moment before the focus trap takes focus back', async () => {
+    // 실제 입력으로는 WebKit 에서 다섯에 한 번꼴로만 나는 순간이라, 여기서는 몸통에서 난 키를 직접 만든다.
+    const { field } = await mount('<u-scan-field capture-keys></u-scan-field><u-dialog label="Hold"><p>Wait</p></u-dialog>');
+    const dialog = document.querySelector('u-dialog') as UDialog;
+    const onBody = () => document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'X', bubbles: true, composed: true, cancelable: true }));
+    await dialog.show();
+    onBody();
+    expect(field.value).toBe('');
+    await dialog.hide();
+    onBody();
+    expect(field.value).toBe('X');
+  });
+
   it('leaves Ctrl shortcuts and Space alone', async () => {
     const { field } = await mount('<button id="b">Done</button><u-scan-field capture-keys></u-scan-field>');
     (document.getElementById('b') as HTMLButtonElement).focus();

@@ -25,6 +25,7 @@
 ### Fixed
 
 - `u-tree-item`, `u-menu-item` with `indicator="highlight"` and outlined `u-radio` buttons: the selected text sank into a dark page (2.2:1 on the tree). It is now mixed toward white there; the light theme is unchanged.
+- `u-scan-field` with `capture-keys` could take the first character of a code scanned while a dialog was open, on Safari, when focus had just left the dialog for the page.
 - `u-tree-item` no longer removes an `aria-disabled` the page set on it.
 - `u-select` and `u-textarea` with an `appearance` line up with `u-input`: a soft textarea started one pixel further in and a plain select was up to 3px shorter than a plain input beside it.
 - Calendar and date pickers: a chosen day or month under the pointer lost its text — white on the pale hover face. It keeps its face and darkens a little.
