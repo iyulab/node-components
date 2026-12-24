@@ -39,6 +39,8 @@ export type PopoverDismiss = 'click' | 'escape' | 'scroll' | 'resize';
  *
  * @event show - 팝오버가 표시되기 직전 발생 (취소 가능)
  * @event hide - 팝오버가 닫히기 직전 발생 (취소 가능)
+ * @event after-show - 팝오버가 열리고 전환까지 끝난 뒤 발생 (취소 불가)
+ * @event after-hide - 팝오버가 닫히고 전환까지 끝나 화면에 남은 것이 없을 때 발생 (취소 불가)
  */
 @customElement('u-popover')
 export class UPopover extends UFloatingElement {

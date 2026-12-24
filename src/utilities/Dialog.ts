@@ -233,9 +233,10 @@ export class Dialog {
       // 자식 컴포넌트가 올린 hide 는 무시한다.
       dialog.addEventListener('hide', (e: Event) => {
         if (e.target !== dialog) return;
-        setTimeout(() => dialog.remove(), 300);
         resolve(closeValue);
       });
+      // 닫힘 전환이 다 그려진 뒤에 지운다(전환 길이는 토큰 · 움직임 줄이기에 따라 다르다).
+      dialog.addEventListener('after-hide', (e: Event) => { if (e.target === dialog) dialog.remove(); });
     });
 
     try {

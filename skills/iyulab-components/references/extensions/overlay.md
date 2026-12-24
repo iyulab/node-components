@@ -62,6 +62,19 @@ export class MyModal extends UOverlayElement {
 |-------|------------|-------------|
 | `show` | ✓ | Before overlay opens |
 | `hide` | ✓ | Before overlay closes |
+| `after-show` | — | Open, and the opening transition has ended |
+| `after-hide` | — | Closed, and the closing transition has ended: nothing of it is left on screen |
+
+`hide` comes first and says a close was asked for; `after-hide` comes when the closing has been drawn. Empty the content, or
+remove the element, on `after-hide` — on `hide` it would vanish while the panel is still sliding out. Both `after-` events
+fire however `open` was changed (a method, the property, the attribute), once per opening or closing, also when there is no
+transition (reduced motion). An overlay opened again before it had closed fires no `after-hide`.
+
+```ts
+drawer.addEventListener('after-hide', () => { this.selected = null; });
+```
+
+They do not bubble: listen on the overlay itself.
 
 ## Custom close policy
 

@@ -40,7 +40,7 @@ describe('Dialog.alert 의 확인 버튼', () => {
     let dialog = await open();
     expect(dialog.querySelector('u-button')!.textContent!.trim()).toBe('확인');
     (dialog.querySelector('u-button') as HTMLElement).click();
-    await new Promise((r) => setTimeout(r, 400));
+    await expect.poll(() => document.querySelector('u-dialog')).toBeNull(); // 닫힘이 다 그려진 뒤에 사라진다
     void Dialog.alert('삭제할 수 없습니다.', { confirmLabel: '알겠습니다' });
     dialog = await open();
     expect(dialog.querySelector('u-button')!.textContent!.trim()).toBe('알겠습니다');

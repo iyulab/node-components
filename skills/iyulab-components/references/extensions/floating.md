@@ -81,3 +81,5 @@ field while its list or panel has focus.
 |-------|------------|-------------|
 | `show` | ✓ | Before opening |
 | `hide` | ✓ | Before closing |
+| `after-show` | — | Open, and the opening transition has ended |
+| `after-hide` | — | Closed, and the closing transition has ended: nothing of it is left on screen |

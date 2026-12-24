@@ -102,7 +102,8 @@ import { styles } from './UMyWidget.styles.js';
 
 | 이벤트 | 상황 |
 |--------|------|
-| `show` / `hide` | 표시/숨김 전환 |
+| `show` / `hide` | 표시/숨김 전환 직전 (취소 가능) |
+| `after-show` / `after-hide` | 표시/숨김 전환이 끝난 뒤 (취소 불가) — `RestEvents`(`utilities/settled`) |
 | `pick` | 항목 선택 (선택 상태 포함) |
 | `change` | 값 확정 (blur, enter) |
 | `input` | 실시간 입력값 변경 |

@@ -49,6 +49,8 @@ A native `change` from an inner `<input>` does not cross the shadow root on its 
 |-------|-------------|------------|---------|
 | `show` | `unknown` | ✓ | `u-alert`, `u-dialog`, `u-drawer`, `u-popover`, `u-tooltip` |
 | `hide` | `unknown` | ✓ | `u-alert`, `u-dialog`, `u-drawer`, `u-popover`, `u-tooltip` |
+| `after-show` | `null` | ✗ | `u-dialog`, `u-drawer`, `u-command-palette`, `u-popover`, `u-tooltip` — open, and the transition has ended |
+| `after-hide` | `null` | ✗ | the same — closed, and the transition has ended |
 | `change` | `unknown` | ✗ | `u-checkbox`, `u-radio`, `u-select`, `u-slider`, `u-switch`, `u-rating`, `u-menu`, `u-tree`, `u-form` |
 | `input` | `unknown` | ✗ | `u-input`, `u-textarea` |
 | `query-change` | `{ query: string }` | ✗ | `u-select` (when `searchable`) — the text that filters the options changed. Not fired during an IME composition: it fires once with the finished text when the composition ends |

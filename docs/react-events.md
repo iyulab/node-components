@@ -21,7 +21,7 @@ import { UDialog } from '@iyulab/components/react';
 
 `detail` 열이 `unknown` 이면: 표준 DOM 이벤트 이름(`change`·`input`·`copy` …)은 그 DOM 타입(`HTMLElementEventMap[이름]` — `Event`·`ClipboardEvent` 등, `detail` 없음), 그 밖의 이름은 `CustomEvent`(detail 타입 미지정)로 노출된다.
 
-**컴포넌트 42개 · 이벤트 91개**
+**컴포넌트 42개 · 이벤트 101개**
 
 ## `<u-alert>`
 
@@ -83,6 +83,8 @@ import { UDialog } from '@iyulab/components/react';
 |---|---|---|---|
 | `onShow` | `show` | `ShowEventDetail` | 열리기 직전(취소하면 열리지 않는다). |
 | `onHide` | `hide` | `HideEventDetail` | 닫히기 직전(취소하면 닫히지 않는다). |
+| `onAfterShow` | `after-show` | `AfterShowEventDetail` | 열림 전환까지 끝난 뒤(취소 불가). |
+| `onAfterHide` | `after-hide` | `AfterHideEventDetail` | 닫힘 전환까지 끝난 뒤(취소 불가). |
 | `onCommand` | `command` | `UCommandPaletteCommandDetail` | 항목을 골랐다. `detail: { item, source }` · 취소 가능 · 거품 없음. |
 
 ## `<u-copy-button>`
@@ -113,6 +115,8 @@ import { UDialog } from '@iyulab/components/react';
 |---|---|---|---|
 | `onShow` | `show` | `ShowEventDetail` | 오버레이가 표시되기 직전 발생합니다. 핸들러에서 취소하면 표시되지 않습니다. |
 | `onHide` | `hide` | `HideEventDetail` | 오버레이가 숨겨지기 직전 발생합니다. 핸들러에서 취소하면 닫히지 않습니다. |
+| `onAfterShow` | `after-show` | `AfterShowEventDetail` | 열림 전환까지 끝난 뒤 발생합니다(취소 불가). 전환이 없으면 열린 직후 납니다. |
+| `onAfterHide` | `after-hide` | `AfterHideEventDetail` | 닫힘 전환까지 끝나 화면에 남은 것이 없을 때 발생합니다(취소 불가). 내용을 비우거나 요소를 지울 자리입니다. |
 
 ## `<u-drawer>`
 
@@ -120,6 +124,8 @@ import { UDialog } from '@iyulab/components/react';
 |---|---|---|---|
 | `onShow` | `show` | `ShowEventDetail` | 오버레이가 표시되기 직전 발생합니다. 핸들러에서 취소하면 표시되지 않습니다. |
 | `onHide` | `hide` | `HideEventDetail` | 오버레이가 숨겨지기 직전 발생합니다. 핸들러에서 취소하면 닫히지 않습니다. |
+| `onAfterShow` | `after-show` | `AfterShowEventDetail` | 열림 전환까지 끝난 뒤 발생합니다(취소 불가). 전환이 없으면 열린 직후 납니다. |
+| `onAfterHide` | `after-hide` | `AfterHideEventDetail` | 닫힘 전환까지 끝나 화면에 남은 것이 없을 때 발생합니다(취소 불가). 내용을 비우거나 요소를 지울 자리입니다. |
 
 ## `<u-expander>`
 
@@ -215,6 +221,8 @@ import { UDialog } from '@iyulab/components/react';
 |---|---|---|---|
 | `onShow` | `show` | `ShowEventDetail` | 팝오버가 표시되기 직전 발생 (취소 가능) |
 | `onHide` | `hide` | `HideEventDetail` | 팝오버가 닫히기 직전 발생 (취소 가능) |
+| `onAfterShow` | `after-show` | `AfterShowEventDetail` | 팝오버가 열리고 전환까지 끝난 뒤 발생 (취소 불가) |
+| `onAfterHide` | `after-hide` | `AfterHideEventDetail` | 팝오버가 닫히고 전환까지 끝나 화면에 남은 것이 없을 때 발생 (취소 불가) |
 
 ## `<u-radio>`
 
@@ -299,6 +307,8 @@ import { UDialog } from '@iyulab/components/react';
 |---|---|---|---|
 | `onShow` | `show` | `ShowEventDetail` | 툴팁을 표시하기 직전 발생 (취소 가능) |
 | `onHide` | `hide` | `HideEventDetail` | 툴팁을 숨기기 직전 발생 (취소 가능) |
+| `onAfterShow` | `after-show` | `AfterShowEventDetail` | 툴팁이 열리고 전환까지 끝난 뒤 발생 (취소 불가) |
+| `onAfterHide` | `after-hide` | `AfterHideEventDetail` | 툴팁이 닫히고 전환까지 끝나 화면에 남은 것이 없을 때 발생 (취소 불가) |
 
 ## `<u-tour>`
 

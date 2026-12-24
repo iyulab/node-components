@@ -17,6 +17,8 @@ let nextTooltipId = 0;
  *
  * @event show - 툴팁을 표시하기 직전 발생 (취소 가능)
  * @event hide - 툴팁을 숨기기 직전 발생 (취소 가능)
+ * @event after-show - 툴팁이 열리고 전환까지 끝난 뒤 발생 (취소 불가)
+ * @event after-hide - 툴팁이 닫히고 전환까지 끝나 화면에 남은 것이 없을 때 발생 (취소 불가)
  * @cssprop --tooltip-padding-block - 세로 여백
  * @cssprop --tooltip-padding-inline - 가로 여백
  */

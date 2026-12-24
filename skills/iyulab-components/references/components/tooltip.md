@@ -74,3 +74,5 @@ Inherits all `UFloatingElement` properties (see [floating.md](../extensions/floa
 |-------|------------|-------------|
 | `show` | ✓ | Before tooltip opens |
 | `hide` | ✓ | Before tooltip closes |
+| `after-show` | — | Open, and the opening transition has ended |
+| `after-hide` | — | Closed, and the closing transition has ended: nothing of it is left on screen |

@@ -28,8 +28,8 @@ describe('react wrapper — 이벤트 수집', () => {
     // leaf 파일만 파싱하던 시절 두 컴포넌트는 events:{} 로 생성됐고, React 소비자는
     // onShow/onHide 를 붙여도 아무 일도 일어나지 않았다 — 에러도 경고도 없이.
     it('베이스 클래스가 발화하는 이벤트를 상속받는다', () => {
-      expect(names('components/dialog/UDialog.ts')).toEqual(['hide', 'show']);
-      expect(names('components/drawer/UDrawer.ts')).toEqual(['hide', 'show']);
+      expect(names('components/dialog/UDialog.ts')).toEqual(['after-hide', 'after-show', 'hide', 'show']);
+      expect(names('components/drawer/UDrawer.ts')).toEqual(['after-hide', 'after-show', 'hide', 'show']);
     });
 
     it('상속받은 이벤트의 detail 타입 경로가 **선언한 파일** 기준으로 해석된다', () => {

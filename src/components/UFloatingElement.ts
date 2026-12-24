@@ -5,6 +5,7 @@ import { computePosition, offset, shift, flip, autoPlacement, autoUpdate, arrow,
 import type { OffsetOptions, Placement, VirtualElement } from '@floating-ui/dom';
 
 import { getParentElement, querySelectorAllWithin } from '../utilities/elements.js';
+import { RestEvents, settled } from '../utilities/settled.js';
 import { UElement } from './UElement.js';
 import { styles } from './UFloatingElement.styles.js';
 import { ShowEventDetail } from '../events/ShowEvent.js';
@@ -20,6 +21,8 @@ export type FloatingStrategy = 'absolute' | 'fixed';
  *
  * @event show - 엘리먼트가 표시되기 전에 발생합니다. 이벤트 핸들러에서 false를 반환하면 표시가 취소됩니다.
  * @event hide - 엘리먼트가 숨겨지기 전에 발생합니다. 이벤트 핸들러에서 false를 반환하면 숨김이 취소됩니다.
+ * @event after-show - 열림 전환까지 끝난 뒤 발생합니다(취소 불가). 전환이 없으면 열린 직후 납니다.
+ * @event after-hide - 닫힘 전환까지 끝나 화면에 남은 것이 없을 때 발생합니다(취소 불가). 내용을 비우거나 요소를 지울 자리입니다.
  *
  * @attr {boolean} anchor-hidden - **읽기 전용 파생 상태**(설정하지 마세요). 앵커가 클리핑
  *   영역(스크롤 컨테이너·뷰포트) 밖으로 완전히 벗어난 동안 자동으로 붙습니다. 이때 엘리먼트는
@@ -153,6 +156,8 @@ export class UFloatingElement extends UElement {
   private readonly floatingInternals: ElementInternals | undefined =
     typeof this.attachInternals === 'function' ? this.attachInternals() : undefined;
   private parkSeq = 0;
+  /** `after-show` · `after-hide` — 전환이 끝난 자리에서 낸다. */
+  private readonly rest = new RestEvents(this);
   /** The element set `popover` itself (and so takes it away) — an author's own `popover` is left alone. */
   private ownsPopover = false;
   /** The array `findAnchors()` set — tells anchors looked up here from anchors set by code. */
@@ -199,8 +204,13 @@ export class UFloatingElement extends UElement {
     // `show()` 는 `open` 을 켜기 전에 추적을 시작하므로 그 경로에서는 여는 분기가 돌지 않는다.
     // 닫는 분기는 조건 없이 끊는다 — 계산이 아직 끝나지 않은(추적이 걸리기 전) 채 닫혀도 무효화해야 한다.
     if (!changedProperties.has('open')) return;
-    if (this.open) this.unpark();
-    else void this.parkWhenSettled();
+    if (this.open) {
+      this.unpark();
+      void this.rest.changed();
+    } else {
+      // 레이아웃에서 빠진 뒤에 알린다 — 듣는 쪽이 재는 화면에 닫힌 상자가 남아 있지 않게.
+      void this.rest.changed(this.parkWhenSettled());
+    }
     if (this.open && this.cleanup === null) {
       const target = this.targetEl ?? this.anchors?.[0];
       if (target) void this.track(target);
@@ -260,8 +270,7 @@ export class UFloatingElement extends UElement {
 
   private async parkWhenSettled() {
     const seq = ++this.parkSeq;
-    // getAnimations() 는 대기 중인 스타일 변경을 반영한 뒤 답한다 — 방금 시작한 닫힘 전환도 담긴다.
-    await Promise.all(this.getAnimations().map((a) => a.finished.catch(() => undefined)));
+    await settled(this);
     if (seq !== this.parkSeq || this.open || this.cleanup !== null || this.showTimer) return;
     this.setParked(true);
     this.lower();

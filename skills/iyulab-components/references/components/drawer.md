@@ -50,6 +50,8 @@ Same as `u-dialog`: exposed as a **`dialog`** (`aria-modal` when modal), named b
 |-------|------------|-------------|
 | `show` | ✓ | Before drawer opens |
 | `hide` | ✓ | Before drawer closes |
+| `after-show` | — | Open, and the opening transition has ended |
+| `after-hide` | — | Closed, and the closing transition has ended: nothing of it is left on screen |
 
 ## Methods
 

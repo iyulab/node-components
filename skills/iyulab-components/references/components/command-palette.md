@@ -76,6 +76,7 @@ document.addEventListener('keydown', (e) => {
 |-------|--------|-------------|
 | `command` | `{ item, source }` | An item was chosen. Cancelable; does not bubble |
 | `show` / `hide` | — | Before opening / closing (cancelable), from the overlay base |
+| `after-show` / `after-hide` | — | Open / closed, and its transition has ended (not cancelable) |
 
 ## Methods
 

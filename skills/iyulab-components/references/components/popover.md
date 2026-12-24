@@ -110,6 +110,8 @@ popover is *hidden* rather than closed (see `anchor-hidden` in
 |-------|------------|-------------|
 | `show` | ✓ | Before popover opens |
 | `hide` | ✓ | Before popover closes |
+| `after-show` | — | Open, and the opening transition has ended |
+| `after-hide` | — | Closed, and the closing transition has ended: nothing of it is left on screen |
 
 ## Methods
 

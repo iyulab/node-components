@@ -141,6 +141,8 @@ let nextId = 0;
  * @event command - 항목을 골랐다. `detail: { item, source }` · 취소 가능 · 거품 없음.
  * @event show - 열리기 직전(취소하면 열리지 않는다).
  * @event hide - 닫히기 직전(취소하면 닫히지 않는다).
+ * @event after-show - 열림 전환까지 끝난 뒤(취소 불가).
+ * @event after-hide - 닫힘 전환까지 끝난 뒤(취소 불가).
  *
  * @csspart panel - 대화상자 상자
  * @csspart input - 검색 칸

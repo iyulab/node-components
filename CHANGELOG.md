@@ -4,6 +4,9 @@
 
 ### Added
 
+- **`after-show` and `after-hide`** on `u-dialog`, `u-drawer`, `u-command-palette`, `u-popover` and `u-tooltip`: the opening or
+  closing has been drawn to its end. `after-hide` is the place to empty the content or remove the element. They fire
+  however `open` was changed, also without a transition, and cannot be cancelled. In React: `onAfterShow` · `onAfterHide`.
 - **`u-input type="number"` takes `stepper="sides"`** — a large button on each side of a centred number, as tall as the field, for a quantity entered by thumb or with a glove on. Entering the field selects the number; the buttons are named after the field; pressed from the keyboard they keep the focus. New parts `decrement` · `increment`, new property `--input-stepper-width`. In every number field Shift+↑/↓ moves ten steps.
 - **`<u-chip-group>` — one or several of a short set of chips, as a form control** (`@iyulab/components/chip-group`). A labelled group with one Tab stop, arrow keys between chips, `value` as a string or a list, `required` and form data.
 - **`<u-verdict>` — the outcome of a scan or a check on one whole face** (`@iyulab/components/verdict`), read from a few steps away: tone, mark, heading, code, and slots for the explanation, route, note and actions. It flashes and is announced when the outcome changes, and sizes itself by its own width.
@@ -39,6 +42,8 @@
 
 ### Fixed
 
+- `Dialog.alert` · `confirm` · `prompt` took the dialog out 300ms after it was closed, before its fade had ended. It now leaves when the
+  fade has.
 - `u-input type="number"`: a finger on `+` or `−` moved the focus into the field and opened the on-screen keyboard over the page. The keyboard now stays as it was, and the new number is announced.
 - Build plugin `vite-plugin-glob-resolve`: `?inline` / `?raw` / `?url` on a file of another package (`some-package/sheet.css?inline`) was looked for beside the importing file and failed. An inlined sheet no longer carries its comments.
 - `u-tree-item`, `u-menu-item` with `indicator="highlight"` and outlined `u-radio` buttons: the selected text sank into a dark page (2.2:1 on the tree). It is now mixed toward white there; the light theme is unchanged.

@@ -7,6 +7,7 @@ import { isFocusCandidate, querySelectorDeep } from '../utilities/elements.js';
 import { OverlayManager } from '../utilities/OverlayManager.js';
 import { arrayAttrConverter } from '../utilities/converters.js';
 import { HostAria, nameFromSlot } from '../utilities/hostAria.js';
+import { RestEvents } from '../utilities/settled.js';
 import { UElement } from './UElement.js';
 import { styles } from './UOverlayElement.styles.js';
 import { ShowEventDetail } from '../events/ShowEvent.js';
@@ -23,6 +24,8 @@ export type OverlayMode = 'modal' | 'non-modal';
  *
  * @event show - 오버레이가 표시되기 직전 발생합니다. 핸들러에서 취소하면 표시되지 않습니다.
  * @event hide - 오버레이가 숨겨지기 직전 발생합니다. 핸들러에서 취소하면 닫히지 않습니다.
+ * @event after-show - 열림 전환까지 끝난 뒤 발생합니다(취소 불가). 전환이 없으면 열린 직후 납니다.
+ * @event after-hide - 닫힘 전환까지 끝나 화면에 남은 것이 없을 때 발생합니다(취소 불가). 내용을 비우거나 요소를 지울 자리입니다.
  */
 export abstract class UOverlayElement extends UElement {
   /** 목록 밖의 값은 어떤 규칙에도 안 걸려 조용히 기본 모양이 된다 — 개발 모드에서 한 번 알린다(`UElement.enumerated`). */
@@ -81,6 +84,9 @@ export abstract class UOverlayElement extends UElement {
   /** 이름으로 잇느라 머리 슬롯 요소에 우리가 준 id. */
   private readonly nameIds = new Map<Element, string>();
 
+  /** `after-show` · `after-hide` — 전환이 끝난 자리에서 낸다. */
+  private readonly rest = new RestEvents(this);
+
   /** focus trap 인스턴스 (modal일 때만 사용) */
   private focusTrap?: FocusTrap;
   
@@ -118,6 +124,7 @@ export abstract class UOverlayElement extends UElement {
     if (changedProperties.has('open')) {
       if (this.open) this.setup();
       else this.cleanup();
+      void this.rest.changed();
     }
   }
 
