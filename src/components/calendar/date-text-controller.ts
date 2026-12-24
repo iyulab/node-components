@@ -62,8 +62,14 @@ export class DateTextController implements ReactiveController {
   /** 상자의 글자 하한에 더할 단추 수 — 그려진 것만 센다. 앱이 `::part(calendar-button)` 을 감추면 그 폭도 돌려준다. */
   hostUpdated(): void {
     const box = this.options.container();
-    const shown = [...box?.querySelectorAll('.suffix-item') ?? []].filter(el => getComputedStyle(el).display !== 'none');
-    box?.style.setProperty('--_icons', String(shown.length));
+    if (!box) return;
+    const count = () => {
+      const shown = [...box.querySelectorAll<HTMLElement>('.suffix-item')].filter(el => !el.hidden && getComputedStyle(el).display !== 'none');
+      box.style.setProperty('--_icons', String(shown.length));
+    };
+    count();
+    // 첫 렌더에서는 u-field 가 아직 상자를 꽂지 않아 계산값이 비어 있다 — 꽂힌 뒤 다시 센다.
+    if (!box.assignedSlot) void (box.parentElement as HTMLElement & { updateComplete?: Promise<unknown> }).updateComplete?.then(count);
   }
 
   /** The text box's current text. */

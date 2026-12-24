@@ -66,4 +66,14 @@ describe('형제 컨트롤 글자 영역 하한', () => {
     const b = root(without).querySelector('.container')!.getBoundingClientRect().width;
     expect(a - b).toBeGreaterThan(40);
   });
+
+  it('앱이 처음부터 감춘 달력 버튼의 몫도 세지 않는다', async () => {
+    const width = (el: HTMLElement) => root(el).querySelector('.container')!.getBoundingClientRect().width;
+    const shown = width(await mount('<u-date-picker style="width:10px"></u-date-picker>', '44px'));
+    const sheet = document.head.appendChild(document.createElement('style'));
+    sheet.textContent = 'u-date-picker::part(calendar-button) { display: none }';
+    const hidden = width(await mount('<u-date-picker style="width:10px"></u-date-picker>', '44px'));
+    sheet.remove();
+    expect(shown - hidden).toBeGreaterThan(40);
+  });
 });
