@@ -29,6 +29,7 @@ export * from './components/file-browser/UFileBrowser.js';
 export * from './components/file-input/UFileInput.js';
 export * from './components/file-item/UFileItem.js';
 export * from './components/form/UForm.js';
+export * from './components/freshness/UFreshness.js';
 export * from './components/icon/UIcon.js';
 export * from './components/icon-button/UIconButton.js';
 export * from './components/input/UInput.js';

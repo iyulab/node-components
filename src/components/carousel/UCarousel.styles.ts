@@ -201,6 +201,16 @@ export const styles = css`
     animation-timing-function: linear;
     animation-fill-mode: forwards;
   }
+  /* 자리를 넉넉히 잡아 초가 줄어드는 동안 이름 칸의 폭이 흔들리지 않게 한다. */
+  .countdown {
+    flex: none;
+    min-width: 9em;
+    padding-block: var(--u-space-xs, 6px);
+    font-size: var(--u-text-label-size, 13px);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    color: var(--u-txt-color-weak, #616161);
+  }
   @keyframes u-carousel-progress {
     from { width: 0; }
     to { width: 100%; }

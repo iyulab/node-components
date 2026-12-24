@@ -81,6 +81,16 @@ Less than a minute either way is "now"; from a day on the local calendar decides
 from), `maxDays`, `absolute` (how the date beyond it is written). It is the wording at the time of the call — on a screen
 that stays open use [`u-relative-time`](../components/relative-time.md), which keeps itself current.
 
+### `formatDuration(ms, locale?)`
+
+```ts
+formatDuration(292 * 60_000);         // '4 hours 52 minutes'
+formatDuration(292 * 60_000, 'ko');   // '4시간 52분'
+```
+
+A length of time to the minute: the two largest units, zero ones left out, the sign dropped. On a screen that stays open
+use `<u-relative-time format="duration">`.
+
 ## Date values — `readDateValue` and writers
 
 ```ts

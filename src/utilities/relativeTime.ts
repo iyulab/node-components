@@ -75,3 +75,9 @@ export function relativeChangesIn(when: Date, dayOnly: boolean, now: Date): numb
   else wait = size - DAY + 1;
   return Math.min(wait, midnight);
 }
+
+/** Milliseconds until a distance counted in whole minutes reads differently — up to a minute. */
+export function minuteChangesIn(when: Date, now: Date): number {
+  const diff = when.getTime() - now.getTime();
+  return diff > 0 ? diff % MINUTE || MINUTE : MINUTE - (-diff % MINUTE);
+}

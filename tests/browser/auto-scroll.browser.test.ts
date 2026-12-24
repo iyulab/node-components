@@ -117,8 +117,8 @@ describe('u-auto-scroll', () => {
       await userEvent.hover(el);
       await wait(50);
       const at = el.scrollTop; // 기준점은 포인터 · 초점이 들어온 뒤
-      await wait(300);
-      expect(el.scrollTop).toBeGreaterThan(at);
+      // 움직이는가만 본다 — 느린 실행에서는 그 사이 한 바퀴를 돌아 맨 위에 있을 수 있다.
+      await expect.poll(() => el.scrollTop, { interval: 30 }).not.toBe(at);
     });
 
     it('NEGATIVE: unattended 가 아니면 포인터가 위에 있는 동안 서 있다', async () => {

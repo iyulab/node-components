@@ -74,6 +74,7 @@
     "./file-input": "./src/components/file-input/UFileInput.js",
     "./file-item": "./src/components/file-item/UFileItem.js",
     "./form": "./src/components/form/UForm.js",
+    "./freshness": "./src/components/freshness/UFreshness.js",
     "./icon": "./src/components/icon/UIcon.js",
     "./icon-button": "./src/components/icon-button/UIconButton.js",
     "./input": "./src/components/input/UInput.js",

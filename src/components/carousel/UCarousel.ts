@@ -8,11 +8,29 @@ import '../icon/UIcon.js';
 import { UElement } from "../UElement.js";
 import { Locale } from "../../utilities/Locale.js";
 import { HostAria } from "../../utilities/hostAria.js";
+import type { UAutoScroll } from "../auto-scroll/UAutoScroll.js";
 import { UNATTENDED_IDLE_MS } from "../../utilities/unattended.js";
 import { styles } from "./UCarousel.styles.js";
 
 import { delegate } from "../../utilities/listenInShadow.js";
 import { enumeratedValues } from "../../utilities/enumerated.js";
+
+/** 이 가운데 하나가 바뀌면 지금 장의 시간을 처음부터 다시 잰다. */
+const AUTOPLAY_INPUTS = [
+  'autoplay', 'autoplayInterval', 'autoplayWait', 'countdown', 'index', 'loop', 'slideCount', 'slidesPerView', 'unattended', 'rotationStopped', 'hovered',
+];
+
+/** 장이 보인 뒤 안의 `u-auto-scroll` 이 자리를 재고 처음으로 돌아가기까지 기다리는 시간 (ms). */
+const SETTLE_MS = 100;
+
+/** `root` 안의 `u-auto-scroll` — 장이 섀도 트리에 그리는 요소여도 찾는다. */
+function scrollersIn(root: Element): UAutoScroll[] {
+  return [root, ...root.querySelectorAll('*')].flatMap((el) => [
+    ...(el.localName === 'u-auto-scroll' ? [el as UAutoScroll] : []),
+    ...(el.shadowRoot ? [...el.shadowRoot.children].flatMap(scrollersIn) : []),
+  ]);
+}
+
 /**
  * 여러 슬라이드를 전환하며 표시하는 캐러셀 컴포넌트입니다.
  *
@@ -21,7 +39,11 @@ import { enumeratedValues } from "../../utilities/enumerated.js";
  * `autoplay` 이면 회전 제어 버튼(정지/시작)이 인디케이터 줄의 첫 자리에 그려진다. 포인터가 캐러셀 위에
  * 있는 동안은 잠시 멈추고, 키보드 초점이 안으로 들어오면 사용자가 다시 시작할 때까지 멈춘다
  * (WAI-ARIA APG Carousel · WCAG 2.2.2). 사용자가 동작 줄이기(`prefers-reduced-motion: reduce`)를
- * 켜 두었으면 정지 상태로 시작하고(시작 버튼으로 켤 수 있다), 보는 중에 그 설정이 켜지면 멈춘다.
+ * 켜 두었으면 정지 상태로 시작하고(시작 버튼으로 켤 수 있다), 보는 중에 그 설정이 켜지면 멈춘다. `unattended` 는 예외다 — 켤 사람이
+ * 없으므로 계속 돌되, 장은 미끄러지지 않고 바로 바뀌며 진행 막대는 초 단위로 찬다.
+ *
+ * 장마다 머무는 시간이 다르면 슬라이드에 `data-interval`(ms)을 단다 — 없으면 `autoplay-interval`. `autoplay-wait` 는 장 안의
+ * `u-auto-scroll` 이 끝까지 보일 때까지 그 장을 붙들어 둔다(머무는 시간은 그보다 짧아지지 않는다).
  *
  * `unattended` 는 아무도 앞에서 조작하지 않는 화면(벽걸이 보드 · 로비 · 키오스크)이다 — 전체 화면이면 마우스 커서가 늘 그 위에
  * 있으므로 포인터로는 멈추지 않고, 키보드 초점으로 멈춘 회전은 `resume-delay`(기본 30초) 동안 손대지 않으면 다시 돈다. 정지 버튼으로 멈춘 것은
@@ -42,7 +64,8 @@ import { enumeratedValues } from "../../utilities/enumerated.js";
  * @csspart dot-label - 이름 칸의 글자 (`labels` 일 때만)
  * @csspart dot-track - 이름 칸의 진행 막대 자리 (`labels` 일 때만)
  * @csspart dot-progress - 진행 막대의 채움 — 넘기는 동안 현재 칸이 간격만큼 차오른다 (`labels` 일 때만)
- * @csspart rotation-button - 자동 넘김 정지/시작 버튼 (`autoplay` 일 때만, 인디케이터 안)
+ * @csspart countdown - 다음 장까지 남은 초 (`countdown` 이고 `labels` 일 때만)
+ * @csspart rotation-button - 자동 넘김 정지/시작 버튼 (`autoplay` 이고 넘길 장이 있을 때만, 인디케이터 안)
  */
 @customElement('u-carousel')
 // eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- typed event listeners (the DOM's own `HTMLMediaElementEventMap` pattern): the merged addEventListener/removeEventListener overloads are implemented by EventTarget
@@ -57,8 +80,12 @@ export class UCarousel extends UElement {
   
   /** 자동 재생 활성화 */
   @property({ type: Boolean, reflect: true }) autoplay = false;
-  /** 자동 재생 간격 (ms) */
+  /** 자동 재생 간격 (ms) — 슬라이드에 단 `data-interval` 이 그 장의 시간을 따로 정한다 */
   @property({ type: Number, attribute: 'autoplay-interval' }) autoplayInterval = 3000;
+  /** 장 안의 `u-auto-scroll` 이 끝까지 보일 때까지 넘기지 않는다 — 긴 목록이 있는 장은 그만큼 오래 머문다 */
+  @property({ type: Boolean, reflect: true, attribute: 'autoplay-wait' }) autoplayWait = false;
+  /** 다음 장까지 남은 초를 이름 칸 줄 끝에 적는다 (`pagination-style="labels"` 일 때만). 멈추면 멈췄다고 적는다 */
+  @property({ type: Boolean, reflect: true }) countdown = false;
   /** 처음/끝에서 순환 이동 */
   @property({ type: Boolean, reflect: true }) loop = false;
   /** 이전/다음 내비게이션 버튼 표시 */
@@ -101,6 +128,14 @@ export class UCarousel extends UElement {
   private idleTimer?: number;
 
   private autoplayTimer?: number;
+  /** 지금 장을 보이기 시작한 시각 — 머무는 시간은 여기서 잰다. */
+  private slideStart = 0;
+  /** 지금 장이 머물 시간 전체(ms) — 진행 막대의 길이. 붙들어 둔 장은 도는 동안 다시 셈한다. */
+  @state() private slideTotal = 0;
+  /** 지금 장에서 이미 끝까지 보인 `u-auto-scroll`. */
+  private readonly readThrough = new Set<EventTarget>();
+  /** 다음 장까지 남은 초. */
+  @state() private secondsLeft = 0;
   /** 호스트 역할(region · «캐러셀» 역할 설명)을 속성으로 — 소비자의 `role`·`aria-roledescription` 이 있으면 그것이 이긴다. */
   private readonly aria = new HostAria(this);
   /** 지금 슬롯에 꽂힌 슬라이드와, 그중 우리가 단 속성(소비자가 단 것은 여기 없다 — 덮지도 회수하지도 않는다). */
@@ -114,7 +149,12 @@ export class UCarousel extends UElement {
 
   /** 지금 자동으로 넘기고 있는가. */
   private get rotating() {
-    return this.autoplay && !this.rotationStopped && (this.unattended || !this.hovered);
+    return this.autoplay && this.canRotate && !this.rotationStopped && (this.unattended || !this.hovered);
+  }
+
+  /** 넘길 장이 있는가 — 순환하지 않으면 마지막 장에서 끝난다. */
+  private get canRotate() {
+    return this.pageCount > 1 && (this.loop || this.index < this.maxIndex);
   }
 
   private get showDots() {
@@ -150,9 +190,14 @@ export class UCarousel extends UElement {
     this.addEventListener('pointerleave', this.handlePointerLeave);
     this.addEventListener('keydown', this.handleActivity);
     this.addEventListener('pointerdown', this.handleActivity);
+    this.addEventListener('complete', this.handleContentComplete);
     this.reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     this.reducedMotion?.addEventListener('change', this.handleReducedMotionChange);
-    if (this.rotating) this.startAutoplay();
+    // 떨어졌다 다시 붙으면 Lit 은 다시 그리지 않는다 — 멈춘 타이머를 여기서 잇는다.
+    if (this.hasUpdated && this.rotating) {
+      this.beginSlide();
+      this.runAutoplay();
+    }
   }
 
   disconnectedCallback(): void {
@@ -164,6 +209,7 @@ export class UCarousel extends UElement {
     this.removeEventListener('pointerleave', this.handlePointerLeave);
     this.removeEventListener('keydown', this.handleActivity);
     this.removeEventListener('pointerdown', this.handleActivity);
+    this.removeEventListener('complete', this.handleContentComplete);
     this.clearIdle();
     super.disconnectedCallback();
   }
@@ -174,9 +220,11 @@ export class UCarousel extends UElement {
     // 자동 넘김을 새로 켜면 이전의 «사용자가 멈춤» 은 잊는다 — 동작 줄이기를 켠 사용자에게는
     // 정지 상태로 시작한다(움직임은 사용자가 시작 버튼으로 고른다).
     if (changedProperties.has('autoplay') && this.autoplay) {
-      this.rotationStopped = !!this.reducedMotion?.matches;
+      this.rotationStopped = !!this.reducedMotion?.matches && !this.unattended;
       this.stopReason = this.rotationStopped ? 'motion' : undefined;
     }
+
+    if (this.rotating && AUTOPLAY_INPUTS.some((name) => changedProperties.has(name))) this.beginSlide();
 
     if (changedProperties.has('slidesPerView')) {
       this.style.setProperty('--slides-per-view', String(this.perView));
@@ -193,14 +241,9 @@ export class UCarousel extends UElement {
       this.syncInertSlides();
     }
 
-    if (
-      changedProperties.has('autoplay') ||
-      changedProperties.has('autoplayInterval') ||
-      changedProperties.has('rotationStopped') ||
-      changedProperties.has('hovered')
-    ) {
-      if (this.rotating) this.startAutoplay();
-      else this.stopAutoplay();
+    if (AUTOPLAY_INPUTS.some((name) => changedProperties.has(name))) {
+      this.stopAutoplay();
+      if (this.rotating) this.runAutoplay();
     }
   }
 
@@ -243,8 +286,8 @@ export class UCarousel extends UElement {
       </u-button>
 
       <div part="indicator" class="indicator"
-        ?hidden=${!this.autoplay && !this.showDots}>
-        ${this.autoplay ? html`
+        ?hidden=${this.pageCount <= 1 || (!this.autoplay && !this.showDots)}>
+        ${this.autoplay && this.pageCount > 1 ? html`
           <button part="rotation-button" class="rotation-button"
             aria-label=${Locale.getValue(this.rotationStopped ? 'startSlideRotation' : 'stopSlideRotation')}
             @click=${this.toggleRotation}>
@@ -259,6 +302,11 @@ export class UCarousel extends UElement {
             @click=${() => this.goTo(Math.min(i * this.perMove, this.maxIndex))}>
           </button>
         `)}
+        ${this.countdown && this.autoplay && this.showDots && this.paginationStyle === 'labels' ? html`
+          <span part="countdown" class="countdown">${this.rotating
+            ? Locale.getValue('nextSlideIn', { n: this.secondsLeft })
+            : this.canRotate ? Locale.getValue('slideRotationStopped') : nothing}</span>
+        ` : nothing}
       </div>
     `;
   }
@@ -266,12 +314,15 @@ export class UCarousel extends UElement {
   /** 이름 칸 — 지나온 칸은 찬 막대, 현재 칸은 넘기는 동안 간격만큼 차오르는 막대(멈추면 빈 막대). */
   private renderLabels() {
     const current = this.currentPage;
+    const total = this.slideTotal || this.slideInterval;
+    // 동작 줄이기에서는 막대가 흐르지 않고 초마다 한 칸씩 찬다.
+    const timing = this.reducedMotion?.matches ? `; animation-timing-function: steps(${Math.max(1, Math.round(total / 1000))})` : '';
     return Array.from({ length: this.pageCount }, (_, i) => {
       const fill = i === current && this.rotating
         // 장이 바뀌거나 다시 넘기기 시작하면 새 요소로 — 애니메이션이 처음부터 타이머와 함께 돈다.
         ? keyed(`${this.index}`, html`<span part="dot-progress" class="tab-fill running"
-            .style=${`animation-duration: ${this.autoplayInterval}ms`}></span>`)
-        : html`<span part="dot-progress" class="tab-fill" ?full=${i < current}></span>`;
+            .style=${`animation-duration: ${total}ms${timing}`}></span>`)
+        : html`<span part="dot-progress" class="tab-fill" ?full=${i < current || (this.autoplay && !this.canRotate)}></span>`;
       return html`
         <button part="dot" class="tab"
           aria-current=${i === current ? 'true' : 'false'}
@@ -313,7 +364,6 @@ export class UCarousel extends UElement {
     if (index < 0 || index > this.maxIndex || index === this.index) return;
     const previousIndex = this.index;
     this.index = index;
-    if (this.rotating) this.startAutoplay();
     // 바깥(장마다 따라가는 제목 · 범례)이 지금 장을 알게 — 형제 `u-tab-panel` 과 같은 이름 · 같은 전파(거품 없음).
     this.fire<UCarouselChangeDetail>('change', {
       detail: { index, previousIndex, cause: this.moveCause },
@@ -325,21 +375,61 @@ export class UCarousel extends UElement {
   /** 지금 넘김을 일으킨 것 — 자동 넘김 타이머만 `autoplay` 로 바꾸고 곧바로 되돌린다. */
   private moveCause: UCarouselChangeDetail['cause'] = 'user';
 
-  private startAutoplay() {
+  /** 지금 장이 머물 시간 — 그 장(여러 장이면 첫 보이는 장)의 `data-interval`, 없으면 `autoplay-interval`. */
+  private get slideInterval(): number {
+    const own = Number((this.slides[this.index] as HTMLElement | undefined)?.dataset?.interval);
+    return own > 0 ? own : this.autoplayInterval;
+  }
+
+  /** 보이는 장 안의 `u-auto-scroll` 가운데 가장 오래 남은 것 — 끝까지 보일 때까지의 시간(ms). */
+  private get contentRemaining(): number {
+    const shown = this.slides.slice(this.index, this.index + this.perView);
+    return Math.max(0, ...shown.flatMap((slide) => scrollersIn(slide)).filter((scroller) => !this.readThrough.has(scroller)).map((scroller) => scroller.remaining ?? 0));
+  }
+
+  /** 안의 상자가 끝까지 보였다 — 되감아 다시 도는 상자를 또 기다리지 않고 바로 다시 본다. */
+  private handleContentComplete = (e: Event) => {
+    this.readThrough.add(e.composedPath()[0]);
+    if (!this.autoplayWait || this.autoplayTimer === undefined) return;
     this.stopAutoplay();
-    this.autoplayTimer = window.setInterval(() => {
+    this.runAutoplay();
+  };
+
+  /** 지금 장의 시간을 처음부터 잰다. */
+  private beginSlide() {
+    this.readThrough.clear();
+    this.slideStart = performance.now();
+    this.slideTotal = this.slideInterval;
+    this.secondsLeft = Math.ceil(this.slideTotal / 1000);
+  }
+
+  /** 시간이 다 됐으면 넘기고, 아니면 남은 만큼(붙들거나 초를 적는 동안은 초마다) 뒤에 다시 본다. */
+  private runAutoplay = () => {
+    const elapsed = performance.now() - this.slideStart;
+    const left = Math.max(this.slideInterval - elapsed, this.autoplayWait ? this.contentRemaining : 0);
+    if (left <= 0) {
+      this.autoplayTimer = undefined;
       this.moveCause = 'autoplay';
       try {
         this.next();
       } finally {
         this.moveCause = 'user';
       }
-    }, this.autoplayInterval);
-  }
+      return;
+    }
+    // 장이 막 보였을 때는 안의 상자가 아직 자리를 재기 전이다 — 곧 한 번 더 본다.
+    const settling = this.autoplayWait && elapsed < SETTLE_MS;
+    if (!settling) {
+      this.slideTotal = Math.round(elapsed + left);
+      this.secondsLeft = Math.ceil(left / 1000);
+    }
+    const step = settling ? SETTLE_MS : Math.max(50, left % 1000);
+    this.autoplayTimer = window.setTimeout(this.runAutoplay, Math.ceil(this.autoplayWait || this.countdown ? Math.min(left, step) : left));
+  };
 
   private stopAutoplay() {
     if (this.autoplayTimer) {
-      clearInterval(this.autoplayTimer);
+      clearTimeout(this.autoplayTimer);
       this.autoplayTimer = undefined;
     }
   }
@@ -448,10 +538,15 @@ export class UCarousel extends UElement {
     this.pointerDown = false;
     this.isDragging = false;
     this.dragOffset = 0;
-    if (this.rotating) this.startAutoplay();
+    this.stopAutoplay();
+    if (this.rotating) {
+      this.beginSlide();
+      this.runAutoplay();
+    }
   };
 
-  private toggleRotation = () => {
+  /** 자동 넘김을 멈추거나 다시 시작한다 — 정지 버튼을 누른 것과 같다. 화면의 단축키(Space)가 부른다. */
+  public toggleRotation = (): void => {
     if (this.rotationStopped) this.startRotation();
     else this.stopRotation();
   };
@@ -506,7 +601,8 @@ export class UCarousel extends UElement {
   /** 보는 중에 동작 줄이기가 켜지면 멈춘다. 꺼질 때는 다시 시작하지 않는다 — 멈춘 것을 움직이게
    *  하는 것은 사용자의 몫이다. */
   private handleReducedMotionChange = (e: MediaQueryListEvent) => {
-    if (e.matches && this.autoplay) {
+    this.requestUpdate();
+    if (e.matches && this.autoplay && !this.unattended) {
       this.clearIdle();
       this.rotationStopped = true;
       this.stopReason = 'motion';

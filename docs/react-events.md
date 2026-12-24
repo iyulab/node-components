@@ -21,7 +21,7 @@ import { UDialog } from '@iyulab/components/react';
 
 `detail` 열이 `unknown` 이면: 표준 DOM 이벤트 이름(`change`·`input`·`copy` …)은 그 DOM 타입(`HTMLElementEventMap[이름]` — `Event`·`ClipboardEvent` 등, `detail` 없음), 그 밖의 이름은 `CustomEvent`(detail 타입 미지정)로 노출된다.
 
-**컴포넌트 39개 · 이벤트 87개**
+**컴포넌트 42개 · 이벤트 91개**
 
 ## `<u-alert>`
 
@@ -29,6 +29,13 @@ import { UDialog } from '@iyulab/components/react';
 |---|---|---|---|
 | `onShow` | `show` | `ShowEventDetail` | Alert가 표시되기 직전 발생 (취소 가능) |
 | `onHide` | `hide` | `AlertHideDetail` | Alert가 닫히기 직전 발생 (취소 가능). `detail.reason`: `'timeout'`(자동 닫힘) · `'closed'` |
+
+## `<u-auto-scroll>`
+
+| React prop | 이벤트 | detail | 설명 |
+|---|---|---|---|
+| `onRangeChange` | `range-change` | `UAutoScrollRangeDetail` | 온전히 보이는 항목이 바뀌었다(«6–12 / 22»). 한 항목씩 넘길 때는 멈춰 선 자리에서만 낸다 |
+| `onComplete` | `complete` | `unknown` | 한 바퀴가 끝났다 — 끝까지 보이고 `pause` 만큼 머물렀다. 넘치지 않는 내용에는 나지 않는다 |
 
 ## `<u-breadcrumb-item>`
 
@@ -164,6 +171,12 @@ import { UDialog } from '@iyulab/components/react';
 |---|---|---|---|
 | `onChange` | `change` | `unknown` | 폼 컨트롤 값 변경 시 발생 |
 
+## `<u-freshness>`
+
+| React prop | 이벤트 | detail | 설명 |
+|---|---|---|---|
+| `onStaleChange` | `stale-change` | `FreshnessChangeDetail` | 낡았거나 다시 살아났다 |
+
 ## `<u-input>`
 
 | React prop | 이벤트 | detail | 설명 |
@@ -214,6 +227,12 @@ import { UDialog } from '@iyulab/components/react';
 | React prop | 이벤트 | detail | 설명 |
 |---|---|---|---|
 | `onChange` | `change` | `unknown` | 사용자 상호작용(심볼 클릭·키보드)으로 레이팅 값이 변경될 때 발생. 프로그램적 value 세팅으로는 발화하지 않는다. |
+
+## `<u-relative-time>`
+
+| React prop | 이벤트 | detail | 설명 |
+|---|---|---|---|
+| `onPass` | `pass` | `unknown` | 보이는 동안 시각이 막 지났다 — 이미 지난 시각을 준 것에는 나지 않는다 |
 
 ## `<u-scan-field>`
 

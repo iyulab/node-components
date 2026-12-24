@@ -60,7 +60,8 @@ import { UButton, UInput } from '@iyulab/components/react';
 - [`u-progress-ring`](./references/components/progress-ring.md) — Circular progress indicator
 - [`u-meter`](./references/components/meter.md) — A measurement on a line: value, the range it lies in, named limits
 - [`u-unit-chart`](./references/components/unit-chart.md) — Counts as a pile of marks, one per item, coloured by group
-- [`u-relative-time`](./references/components/relative-time.md) — «3 minutes ago», kept current while on screen
+- [`u-relative-time`](./references/components/relative-time.md) — «3 minutes ago», kept current while on screen; or a length of time («4 hours 52 minutes») for a deadline
+- [`u-freshness`](./references/components/freshness.md) — A frame for live values: when they stop coming a band says since when, and the content fades
 
 ### Buttons & Actions
 
@@ -133,7 +134,7 @@ set on the host yourself always wins and is never overwritten.
 
 - [`u-card`](./references/components/card.md) — Content card with media, header, and footer slots
 - [`u-auto-scroll`](./references/components/auto-scroll.md) — A box that scrolls its overflowing content by itself, for a screen nobody touches (wall display, kiosk)
-- [`u-carousel`](./references/components/carousel.md) — Slide carousel with autoplay, navigation, and pagination (dots, or named tabs with progress for a wall display)
+- [`u-carousel`](./references/components/carousel.md) — Slide carousel with autoplay, navigation, and pagination (dots, or named tabs with progress and a countdown for a wall display); a page can wait for its list to be read to the end
 - [`u-file-browser`](./references/components/file-browser.md) — One folder: open, select, rename, move, delete, download and upload; the app keeps the data and answers events
 - [`u-split-panel`](./references/components/split-panel.md) — Resizable two-panel layout
 - [`u-panel`](./references/components/panel.md) — General-purpose content panel
@@ -164,7 +165,7 @@ set on the host yourself always wins and is never overwritten.
 - [`Cues`](./references/utilities/cues.md) — Outcomes by sound and vibration, switched and remembered on the device
 - [`Locale`](./references/utilities/locale.md) — Validation-message locale registry and lookup utility · search matching (`matchesSearch` — Hangul jamo and initials) · text order (`compareText` — digit runs as numbers, the app locale)
 - [`elements`](./references/utilities/elements.md) — Shadow-DOM-aware DOM query helpers
-- [`format`](./references/utilities/format.md) — Locale-aware number, currency, date and relative-time formatting
+- [`format`](./references/utilities/format.md) — Locale-aware number, currency, date, relative-time and duration formatting
 - [`number-format`](./references/utilities/number-format.md) — One number format for tables, sheets and widgets: spreadsheet codes or `Intl` options
 - [`clipboard`](./references/utilities/clipboard.md) — `copyFromKey` / `pasteFromKey` / `isTextEntry`, Ctrl/Cmd + C · X · V for a grid or list selection in every browser (Safari fires no copy event without a text selection)
 - [`keyboard`](./references/utilities/keyboard.md) — `isImeComposing` for Enter handlers that must not fire mid-composition (Korean/Japanese/Chinese input) · `CompositionTracker` / `replayInput` for inputs that filter as you type

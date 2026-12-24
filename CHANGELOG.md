@@ -8,6 +8,10 @@
 - **`<u-chip-group>` — one or several of a short set of chips, as a form control** (`@iyulab/components/chip-group`). A labelled group with one Tab stop, arrow keys between chips, `value` as a string or a list, `required` and form data.
 - **`<u-verdict>` — the outcome of a scan or a check on one whole face** (`@iyulab/components/verdict`), read from a few steps away: tone, mark, heading, code, and slots for the explanation, route, note and actions. It flashes and is announced when the outcome changes, and sizes itself by its own width.
 - **`Cues` — outcomes by sound and vibration** (`@iyulab/components/utilities/cues`), under the same names as the verdict's tones. What is switched off is remembered on the device, and the sound opens on the first press or key, as browsers require.
+- **`<u-freshness>` — a frame for values that have to keep coming** (`@iyulab/components/freshness`). When none has arrived for `stale-after`, a band says since when and the content fades; the next value clears it.
+- **`u-carousel` for a wall display:** `autoplay-wait` keeps a page until every `u-auto-scroll` in it has shown its end, `data-interval` on a slide sets that slide's own time, `countdown` writes the seconds to the next page, and `toggleRotation()` presses the stop button from code. New part `countdown`.
+- **`u-auto-scroll` says where it is:** `range-change` («6–12 of 22»), `complete` at the end of a round, `remaining`, and `once` to stay at the end. `item-pause` sets the wait at each item apart from the wait at the top and the end.
+- `u-relative-time` takes `format="duration"` («4 hours 52 minutes», kept current), sets `past` and fires `pass` when the moment has come. `formatDuration()` gives the same words. New locale keys `nextSlideIn` · `slideRotationStopped` · `noNewValues`.
 - `u-meter` takes `segments`: a value made of pieces, drawn one after another and read out by name.
 - `u-chip` has `disabled`, and `indicator="highlight"` shows a selected chip by a filled face that keeps its width. A `selectable` chip is at least `--u-target-size` tall and wide when that token is set.
 - **`<u-file-browser>` — one folder and everything people do in it** (`@iyulab/components/file-browser`). The app gives the folder's
@@ -27,6 +31,11 @@
   day's accessible name, and `dateTone` colours a day's number (Sundays, holidays). It keeps its own value for a day, days, a range (`start`/`end`) or, with `view="month"`, a month.
 - `u-date-picker` and `u-date-range-picker` have the parts `calendar-button` and `clear-button`. With the calendar picture hidden the box gives its room back, so a `plain` month picker stands between previous/next buttons as text alone.
 - **`u-split-panel` sizes a list beside a reading pane.** A panel's own `min-inline-size` / `max-inline-size` (block sizes when vertical) are kept while dragging, with the keys and when the host resizes — before, a panel could be dragged to 0. `fixed="start" | "end"` keeps the first or last panel at a px size (`fixed-size`, or its ratio's size) while the others take what is left, and it gives way first, to its own minimum, when the host is too narrow. `autosave="<name>"` remembers the sizes on this device and restores them before the first paint; double-clicking a handle forgets them. The shift events carry `detail.sizes` (px), and a handle's `aria-valuemin` / `aria-valuemax` follow the limits. Panels are now laid out as flex items weighted by `ratio` instead of with inline widths.
+
+### Changed
+
+- `u-carousel unattended` and `u-auto-scroll unattended` keep going under reduced motion, where they stood still for good on a screen nobody can start: slides change without sliding, the bar fills by the second, a list turns a screenful at a time.
+- `u-carousel autoplay` with a single page shows no stop button and no row: there is nothing to turn.
 
 ### Fixed
 

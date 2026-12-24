@@ -45,6 +45,11 @@ export type LocaleMessageKey =
   // 자동 넘김 캐러셀의 회전 제어 버튼 — 움직이는 콘텐츠에는 멈출 수단이 있어야 한다(WCAG 2.2.2).
   | 'stopSlideRotation'
   | 'startSlideRotation'
+  // 벽 화면의 이름 칸 줄 끝 — 다음 장까지 남은 초 · 멈춰 있음.
+  | 'nextSlideIn'
+  | 'slideRotationStopped'
+  // u-freshness 의 띠 — 마지막 값의 시각 뒤로 새 값이 오지 않았다.
+  | 'noNewValues'
   | 'chooseDate'
   | 'chooseDateRange'
   // 기간 피커의 빠른 선택(프리셋) 문구 — «오늘» 은 위의 `today` 를 함께 쓴다.

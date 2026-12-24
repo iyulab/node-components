@@ -119,6 +119,28 @@ export function formatRelativeTime(
   return new Intl.RelativeTimeFormat(locale ?? Locale.get(), { numeric }).format(distance, unit);
 }
 
+/**
+ * Writes a length of time in the locale's words, to the minute — `4 hours 52 minutes`, `2 days 3 hours`, `0 minutes`.
+ *
+ * The two largest units only, and a unit that is zero is left out. Part of a minute is dropped, and the sign too: how far
+ * apart two moments are, not which comes first — for that use {@link formatRelativeTime}.
+ */
+export function formatDuration(ms: number, locale?: LocaleTag): string {
+  if (!Number.isFinite(ms)) return String(ms);
+  const minutes = Math.floor(Math.abs(ms) / 60_000);
+  const parts: [number, 'day' | 'hour' | 'minute'][] = [
+    [Math.floor(minutes / 1440), 'day'],
+    [Math.floor(minutes / 60) % 24, 'hour'],
+    [minutes % 60, 'minute'],
+  ];
+  const from = parts.findIndex(([value]) => value > 0);
+  const shown = from < 0 ? [parts[2]] : parts.slice(from, from + 2).filter(([value]) => value > 0);
+  const tag = locale ?? Locale.get();
+  return new Intl.ListFormat(tag, { type: 'unit', style: 'narrow' }).format(
+    shown.map(([value, unit]) => new Intl.NumberFormat(tag, { style: 'unit', unit, unitDisplay: 'long' }).format(value)),
+  );
+}
+
 /** The decimal separator `Intl.NumberFormat` writes for `locale` (`.` or `,` in practice). */
 function decimalSeparatorOf(locale: LocaleTag): string {
   return new Intl.NumberFormat(locale).formatToParts(1.1).find(p => p.type === 'decimal')?.value ?? '.';

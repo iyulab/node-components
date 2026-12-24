@@ -28,6 +28,7 @@ const FOLLOWS_PAGE: Record<string, string> = {
   'u-split-panel': 'content box',
   'u-carousel': 'content box',
   'u-auto-scroll': 'content box',
+  'u-freshness': 'content box',
   'u-form': 'content box',
   'u-verdict': 'content box — the default slot takes the explanation (the code is isolated)',
   'u-text': 'typography — sentences follow the page',

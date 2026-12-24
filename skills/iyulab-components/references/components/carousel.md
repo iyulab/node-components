@@ -50,6 +50,9 @@ the current tab fills over `autoplay-interval` while the carousel rotates. When 
 </u-carousel>
 ```
 
+`countdown` writes the seconds left at the end of the row ("Next in 12 s", or "Stopped"). To put the stop button last, as
+a board often has it, give `::part(rotation-button)` an `order`.
+
 Give the carousel a height (`flex: 1` in a full-screen column, or a fixed height) — the row takes its share of it.
 
 ### Nobody at the screen — `unattended`
@@ -63,6 +66,35 @@ default) without a key press or a click in it. The stop button still stops it, a
 
 ```html
 <u-carousel autoplay loop unattended pagination pagination-style="labels" autoplay-interval="20000" aria-label="Floor board">…</u-carousel>
+```
+
+With reduced motion an `unattended` carousel keeps turning — nobody is there to press start — but its slides change at
+once instead of sliding, and the current tab's bar fills by the second.
+
+### A page that needs longer — `data-interval`, `autoplay-wait`
+
+`data-interval` on a slide sets that slide's own time in ms; the others take `autoplay-interval`. With `autoplay-wait`
+a page also stays until every [`u-auto-scroll`](./auto-scroll.md) in it has shown its end, so a list of 40 orders is
+read through and a list of 5 does not hold the board up. The bar and the countdown run for the whole stay. Set
+`unattended` on both elements: a list that a resting cursor holds still would hold the page as well.
+
+```html
+<u-carousel autoplay autoplay-wait countdown loop unattended pagination pagination-style="labels" autoplay-interval="20000" aria-label="Floor board">
+  <section aria-label="Today" data-interval="30000">…</section>
+  <section aria-label="Late"><u-auto-scroll mode="item" once unattended pause="1000">…</u-auto-scroll></section>
+</u-carousel>
+```
+
+The carousel takes no keys of its own. On a full-screen board, where the page's keys belong to it, wire them to its methods:
+
+```js
+document.addEventListener('keydown', (e) => {
+  if (e.target.closest?.('button, a, input, select, textarea')) return;
+  if (e.key === 'ArrowRight') board.next();
+  else if (e.key === 'ArrowLeft') board.prev();
+  else if (e.key === ' ') { e.preventDefault(); board.toggleRotation(); }
+  else if (/^[1-9]$/.test(e.key)) board.goTo(Number(e.key) - 1);
+});
 ```
 
 ### Following the shown slide — `change`
@@ -93,7 +125,9 @@ slide yourself is left as it is.
 | Property | Type | Default | Description |
 |----------|------|---------|-------------|
 | `autoplay` | `boolean` | `false` | Auto-advance slides |
-| `autoplayInterval` | `number` | `3000` | Auto-advance interval in ms |
+| `autoplayInterval` | `number` | `3000` | Auto-advance interval in ms; a slide's `data-interval` overrides it for that slide |
+| `autoplayWait` | `boolean` | `false` | `autoplay-wait` — keep a slide until every `u-auto-scroll` in it has shown its end |
+| `countdown` | `boolean` | `false` | Write the seconds to the next slide at the end of the row (`pagination-style="labels"` only) |
 | `loop` | `boolean` | `false` | Loop from last to first |
 | `navigation` | `boolean` | `false` | Show prev/next buttons |
 | `pagination` | `boolean` | `false` | Show dot pagination |
@@ -121,6 +155,7 @@ slide yourself is left as it is.
 | `goTo(index)` | Jump to a specific slide index |
 | `startRotation()` | Start automatic rotation again — whatever stopped it (the stop button, keyboard focus, reduced motion) |
 | `stopRotation()` | Stop automatic rotation, as the stop button does |
+| `toggleRotation()` | Press the stop/start button from code |
 
 ## CSS Parts
 
@@ -133,5 +168,6 @@ slide yourself is left as it is.
 | `dot` | Individual pagination dot — with `labels`, one named tab |
 | `dot-label` | A tab's name (`labels` only) |
 | `dot-track` | A tab's progress track (`labels` only) |
-| `dot-progress` | A tab's fill — runs over `autoplay-interval` on the current tab while rotating (`labels` only) |
-| `rotation-button` | Stop/start button (only with `autoplay`, inside the indicator) |
+| `dot-progress` | A tab's fill — runs over the slide's stay on the current tab while rotating (`labels` only) |
+| `countdown` | The seconds to the next slide (`countdown` with `labels` only) |
+| `rotation-button` | Stop/start button (only with `autoplay` and more than one page, inside the indicator) |
