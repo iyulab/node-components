@@ -175,10 +175,10 @@ Theme.set('system');
 
 ## Accessibility
 
-기준판은 **WCAG 2.2** 입니다. 아래는 이 패키지가 **테스트로 재서 보장하는 것**이고, 그 밖의
+기준판은 **WCAG 2.2** 입니다. 아래는 이 패키지가 **테스트로 확인하는 것**이고, 그 밖의
 성공 기준까지 포함한 전체 준수 선언이 아닙니다.
 
-| 성공 기준 | 보장 | 어디서 재는가 |
+| 성공 기준 | 확인한 것 | 어디서 재는가 |
 |---|---|---|
 | SC 1.4.3 · 1.4.11 명암비 | 역할 토큰의 `-color`·`-color-strong`·`-bg-color` 단계가 텍스트 4.5 / 비텍스트 3.0 을 라이트·다크 양쪽에서 충족 | `tests/build/token-contrast.test.ts` |
 | SC 2.5.8 타깃 크기(최소) | 등록된 모든 컴포넌트의 포인터 타깃이 24×24 CSS px 이상이거나 간격 예외(중심 간 24px)를 충족하고, 그 좌표에서 실제로 눌린다 | `tests/browser/target-size.browser.test.ts`(실제 크로미움) |
@@ -202,7 +202,7 @@ Theme.set('system');
 <u-field label="Keyword"><u-input label="Keyword"></u-input></u-field>
 ```
 
-⚠ 타깃 크기 보장은 `--u-density` **`14px` 이상**에서 성립합니다 — 컨트롤 패딩이 `em` 이라 그보다
+⚠ 타깃 크기는 `--u-density` **`14px` 이상**에서 기준을 채웁니다 — 컨트롤 패딩이 `em` 이라 그보다
 낮추면 타깃이 함께 줄어듭니다([docs/theming.md](./docs/theming.md)의 밀도 절 참고).
 터치·장갑 환경처럼 더 큰 타깃이 필요하면 글자 크기와 따로 `--u-target-size`(예: `44px`)로 하한을 올립니다
 ([docs/theming.md](./docs/theming.md)의 «Target size» 절).
@@ -215,7 +215,7 @@ Theme.set('system');
 **준수 선언이 아닙니다** — 인증은 완성된 앱을 대상으로 하고, 앱이 직접 그린 것은 언제나 앱의
 몫입니다.
 
-- **게이트 보장** — 이 생태계가 그리는 것에 대해 시험이 잰다. 기본 사용이면 앱이 따로 할 일이 없다.
+- **시험으로 확인** — 이 생태계가 그리는 것에 대해 시험이 잰다. 기본 사용이면 앱이 따로 할 일이 없다.
 - **공동 책임** — 이 생태계는 수단을 주고 일부를 잰다. 충족 여부는 앱이 넣는 내용·설정에 달렸다.
 - **비대상** — 이 생태계가 그런 콘텐츠나 입력을 만들지 않는다.
 
@@ -230,16 +230,16 @@ Theme.set('system');
 | 5.3.3 명확한 지시사항 제공 | 공동 책임 | 내장 문구(검증 메시지 등)는 모양·위치에 기대지 않는다. 앱의 안내 문구는 앱이 쓴다 | — |
 | 5.4.1 색에 무관한 콘텐츠 인식 | 공동 책임 | `u-alert` 는 상태를 색과 함께 제목(로케일)으로도 알린다. 앱은 색만으로 뜻을 전하지 않는다 | `tests/browser/alert-default-title` · `alert-aria` |
 | 5.4.2 자동 재생 금지 | 공동 책임 | u-widgets `video` 의 자동 재생은 스펙이 켤 때만이고 언제나 소리 없이 시작한다. chat-components 파일 미리보기의 영상은 사용자가 미리보기를 연 뒤에만 재생된다. 앱이 넣는 영상·음성은 앱의 몫 | — |
-| 5.4.3 텍스트 콘텐츠의 명도 대비 | 게이트 보장 | 역할 토큰이 텍스트 4.5 / 비텍스트 3.0 을 라이트·다크 양쪽에서 충족한다. 토큰을 덮어쓴 색은 앱의 몫 | `tests/build/token-contrast` |
+| 5.4.3 텍스트 콘텐츠의 명도 대비 | 시험으로 확인 | 역할 토큰이 텍스트 4.5 / 비텍스트 3.0 을 라이트·다크 양쪽에서 충족한다. 토큰을 덮어쓴 색은 앱의 몫 | `tests/build/token-contrast` |
 | 5.4.4 콘텐츠 간의 구분 | 공동 책임 | 테두리·간격 토큰을 준다. 콘텐츠 사이 구분은 앱 배치가 정한다 | — |
 | 6.1.1 키보드 사용 보장 | 공동 책임 | 포인터 커서를 보이는 것은 모두 상호작용 요소다(클릭만 받는 `div` 없음). 컴포넌트별 키 조작은 각 시험이 잰다. 앱이 그린 조작 요소는 앱의 몫 | `tests/browser/target-size`(각 패키지) · `tab-panel-keyboard-navigation` · `date-picker-keyboard` · data-components `u-simple-sheet-keyboard-select` |
 | 6.1.2 초점 이동과 표시 | 공동 책임 | 오버레이는 열릴 때 초점을 안으로(`[autofocus]` → 첫 입력) 옮긴다. 셸은 라우트가 끝나면 본문(또는 화면의 `[autofocus]`)으로 초점을 옮긴다. 화면 안 초점 순서는 앱 배치가 정한다 | `tests/browser/overlay-initial-focus` · `focus-delegation` · modern-app `sidebar-layout-route-focus` |
-| 6.1.3 조작 가능 | 게이트 보장 | 포인터 타깃이 24×24 CSS px 이상이거나 간격 예외를 충족하고, 그 자리에서 실제로 눌린다(`--u-density` 14px 이상) | `tests/browser/target-size`(각 패키지) |
+| 6.1.3 조작 가능 | 시험으로 확인 | 포인터 타깃이 24×24 CSS px 이상이거나 간격 예외를 충족하고, 그 자리에서 실제로 눌린다(`--u-density` 14px 이상) | `tests/browser/target-size`(각 패키지) |
 | 6.1.4 문자 단축키 | 공동 책임 | 내장 컴포넌트의 문자 키는 초점을 가진 동안에만 동작한다. 앱 전역 단축키는 앱의 몫 | — |
 | 6.2.1 응답시간 조절 | 공동 책임 | 토스트의 표시 시간·세션 만료 같은 시간 제한은 앱이 정한다 | — |
 | 6.2.2 정지 기능 제공 | 공동 책임 | `u-carousel[autoplay]` 는 정지/시작 버튼·호버 일시정지·키보드 초점 정지를 갖는다. u-widgets `video` 의 자동 재생은 네이티브 컨트롤로 멈춘다 — 스펙이 `controls: false` 로 끄면 앱의 몫 | `tests/browser/carousel-rotation-control` |
 | 6.3.1 깜빡임과 번쩍임 사용 제한 | 공동 책임 | 초당 3회 넘게 번쩍이는 효과를 두지 않고, 장식 애니메이션은 `prefers-reduced-motion` 을 따른다. 앱 콘텐츠는 앱의 몫 | `tests/browser/reduced-motion-decoration` |
-| 6.4.1 반복 영역 건너뛰기 | 게이트 보장 | modern-app 사이드바 셸의 첫 탭 정지점이 «본문으로 건너뛰기» 링크이고 본문은 페이지의 단일 `<main>` 이다. 셸을 쓰지 않는 앱은 앱의 몫 | modern-app `sidebar-layout-skip-link` |
+| 6.4.1 반복 영역 건너뛰기 | 시험으로 확인 | modern-app 사이드바 셸의 첫 탭 정지점이 «본문으로 건너뛰기» 링크이고 본문은 페이지의 단일 `<main>` 이다. 셸을 쓰지 않는 앱은 앱의 몫 | modern-app `sidebar-layout-skip-link` |
 | 6.4.2 제목 제공 | 공동 책임 | router 는 라우트의 `title` 을 문서 제목으로 쓴다. 섹션 제목 단계는 `u-group-box` 가 조정할 수 있다. 제목 문구는 앱이 준다 | modern-app `lob-primitives` |
 | 6.4.3 적절한 링크 텍스트 | 공동 책임 | 새 창으로 여는 내장 링크는 이름에 그 사실을 붙인다. 링크 문구는 앱이 준다 | chat-components `new-tab-link-name` · modern-app `sidebar-link-new-tab-name` · u-widgets `new-tab-link-name` |
 | 6.4.4 고정된 참조 위치 정보 | 비대상 | 쪽 번호를 가진 전자 출판물을 만들지 않는다 | — |
