@@ -28,10 +28,14 @@ calendar.addEventListener('days-select', (e) => {
 - **Marks.** `marks` puts a dot under a day and adds `label` to the day's accessible name («5, Already entered»). Sighted
   users see only the dot, so say beside the calendar what it means. A marked day can still be chosen — to refuse it, use
   `isDateDisabled`.
+- **Sundays and holidays.** `dateTone` gives a day's number a colour: `(iso) => isHoliday(iso) ? 'danger' : undefined`. The
+  app decides which days; colour is not announced, so name a holiday with `marks`. A chosen or disabled day keeps its own face.
 - **Range (`selection="range"`).** The first press sets one end, the second the other, in either order. Escape drops a
   half-picked range.
 - **Which month is shown.** The month of the first chosen day; without one, today, or the nearer end of `min`/`max`. After
   the person turns the page or picks a day, a new value no longer moves it — call `showDate()`.
+- **Turning the page.** An arrow goes off where `min`/`max` leave nothing to choose on that side. When every day that can be
+  chosen is already on screen there are no arrows.
 - **Keyboard.** Arrow keys move by a day and a week, Home/End to the ends of the week, Enter or Space picks. The grid is one
   Tab stop. The week starts on the locale's first day.
 - **Name.** Each grid is named by its month. To name the whole, put `role="group"` and `aria-label` on the element or a
@@ -52,6 +56,7 @@ calendar.addEventListener('days-select', (e) => {
 | `max` | `string` | — | — | Latest day that can be chosen (ISO, inclusive) |
 | `isDateDisabled` | `(date: string) => boolean` | — | — | App rule for days that cannot be chosen (ISO in, `true` = disabled). Property only |
 | `marks` | `Record<string, { label: string }>` | — | — | Days to mark, by ISO day. Property only |
+| `dateTone` | `(date: string) => 'danger' \| 'info' \| undefined` | — | — | Colour of a day's number (ISO in). Property only |
 | `visibleMonths` | `number` | `1` | — | Months shown side by side (`visible-months`); they stack where the width runs out |
 
 ## Events

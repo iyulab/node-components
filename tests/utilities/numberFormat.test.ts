@@ -83,6 +83,22 @@ describe('applyNumberFormat — spreadsheet format codes', () => {
     expect(text(1234.5, '#,##0.00')).toBe('1.234,50');
   });
 
+  it('keeps the sign of a negative number in every numbering system, and of -Infinity', () => {
+    for (const locale of ['ar-EG', 'fa', 'bn', 'en']) {
+      const digits = applyNumberFormat(1234.5, '#,##0.0', locale)!.text;
+      expect(applyNumberFormat(-1234.5, '#,##0.0', locale)?.text, locale).toBe(`-${digits}`);
+      expect(applyNumberFormat(-0.01, '#,##0.0', locale)?.text, locale).toBe(applyNumberFormat(0, '#,##0.0', locale)!.text);
+      expect(applyNumberFormat(-0.001, '#.##', locale)?.text, locale).toBe('');
+    }
+    expect(applyNumberFormat(-Infinity, '0', 'en')?.text).toBe('-∞');
+  });
+
+  it('drops the whole part of `#.##` below one in every numbering system', () => {
+    expect(applyNumberFormat(0.5, '#.##', 'en')?.text).toBe('.5');
+    expect(applyNumberFormat(0.5, '#.##', 'ar-EG')?.text).toBe('٫٥');
+    expect(applyNumberFormat(10.5, '#.##', 'ar-EG')?.text).toBe('١٠٫٥');
+  });
+
   it('a code with more digit placeholders than Intl takes is unsupported (null), not a throw', () => {
     // Intl.NumberFormat takes 1–21 integer and 0–100 fraction digits
     expect(applyNumberFormat(5, '0'.repeat(21), 'en')?.text).toBe('000000000000000000005');

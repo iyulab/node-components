@@ -49,7 +49,7 @@ cell.addEventListener('click', () => field.selectMark('sales'));
 | `value` | `string` | — | — | Current text value |
 | `appearance` | `'outlined'\|'soft'\|'underlined'\|'plain'` | `'outlined'` | ✓ | How much chrome: `outlined` · `soft` tinted face · `underlined` bottom line only · `plain` no chrome |
 | `size` | `'sm'\|'md'\|'lg'` | `'md'` | ✓ | Field size, like a button's: `--u-density` (14px) for md, 6/7 of it for sm (12px) and 8/7 for lg (16px) — change the density and all three follow. A field and a button of the same size share a height |
-| `resize` | `'none'\|'vertical'\|'horizontal'\|'both'\|'auto'` | `'auto'` | ✓ | Resize behavior |
+| `resize` | `'none'\|'vertical'\|'horizontal'\|'both'\|'auto'` | `'auto'` | ✓ | Resize behavior. `auto` fits the height to the text, also when the width changes |
 | `minRows` | `number` | — | — | Minimum visible rows |
 | `maxRows` | `number` | — | — | Maximum rows (auto-resize cap) |
 | `counter` | `boolean` | `false` | ✓ | Show character counter |

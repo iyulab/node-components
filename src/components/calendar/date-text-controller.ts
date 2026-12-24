@@ -59,6 +59,13 @@ export class DateTextController implements ReactiveController {
 
   hostConnected(): void {}
 
+  /** 상자의 글자 하한에 더할 단추 수 — 그려진 것만 센다. 앱이 `::part(calendar-button)` 을 감추면 그 폭도 돌려준다. */
+  hostUpdated(): void {
+    const box = this.options.container();
+    const shown = [...box?.querySelectorAll('.suffix-item') ?? []].filter(el => getComputedStyle(el).display !== 'none');
+    box?.style.setProperty('--_icons', String(shown.length));
+  }
+
   /** The text box's current text. */
   get text(): string {
     return this.draft ?? this.options.shown();

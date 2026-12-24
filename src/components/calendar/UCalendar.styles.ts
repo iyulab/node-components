@@ -81,7 +81,9 @@ export const styles = css`
     font-family: inherit;
     cursor: pointer;
   }
-  .day:hover:not([aria-disabled="true"]) {
+  /* 글자가 흰 칸(고른 날 · 범위의 양 끝)은 뺀다 — 옅은 hover 바탕이 그 위에 서면 글자가 보이지 않는다. */
+  .day:hover:not([aria-disabled="true"], [aria-selected="true"]:not([data-in-range]), [aria-selected="true"][data-preview],
+    [data-range-start]:not([data-preview]), [data-range-end]:not([data-preview])) {
     background-color: var(--u-bg-color-hover, #F5F5F5);
   }
   .day:focus-visible {
@@ -95,9 +97,21 @@ export const styles = css`
     font-weight: 700;
     color: var(--u-primary-color-strong, #1565C0);
   }
+  /* 앱이 준 뜻(휴일 등)의 색 — 오늘의 색보다 뒤, 고른 날의 글자색보다 앞. */
+  .day[data-tone="danger"] {
+    color: var(--u-danger-color-strong, #C62828);
+  }
+  .day[data-tone="info"] {
+    color: var(--u-info-color-strong, #1565C0);
+  }
   .day[aria-selected="true"] {
-    background-color: var(--u-primary-color, #1976D2);
+    background-color: var(--_chosen, var(--u-primary-color, #1976D2));
     color: var(--u-primary-txt-color, #FFFFFF);
+  }
+  /* 고른 칸의 hover — 여러 날 고르기에서는 다시 누르면 빠지므로 눌리는 자리임이 보여야 한다. */
+  .day:hover,
+  .month-cell:hover {
+    --_chosen: color-mix(in srgb, var(--u-primary-color, #1976D2) 85%, black);
   }
   /* 범위 — 안쪽 날은 띠로 잇고(모서리 없음), 양 끝은 선택 원으로 둔다. 미리 표시(앵커를 고른 뒤
      두 번째 날을 고르기 전)는 띠 대신 위아래 점선으로 그려 아직 확정 전임을 구분한다. */
@@ -121,7 +135,7 @@ export const styles = css`
   .day[data-range-start]:not([data-preview]),
   .day[data-range-end]:not([data-preview]),
   .day[aria-selected="true"][data-preview] {
-    background-color: var(--u-primary-color, #1976D2);
+    background-color: var(--_chosen, var(--u-primary-color, #1976D2));
     color: var(--u-primary-txt-color, #FFFFFF);
   }
   /* 앱의 표시 — 숫자 아래 점. 배경이 아니라 테두리로 그려 강제 색 모드에서도 남고, 글자색을 따라 고른 날 위에서도 보인다. */
@@ -156,7 +170,7 @@ export const styles = css`
     font-family: inherit;
     cursor: pointer;
   }
-  .month-cell:hover:not([aria-disabled="true"]) {
+  .month-cell:hover:not([aria-disabled="true"], [aria-selected="true"]) {
     background-color: var(--u-bg-color-hover, #F5F5F5);
   }
   .month-cell:focus-visible {
@@ -168,7 +182,7 @@ export const styles = css`
     color: var(--u-primary-color-strong, #1565C0);
   }
   .month-cell[aria-selected="true"] {
-    background-color: var(--u-primary-color, #1976D2);
+    background-color: var(--_chosen, var(--u-primary-color, #1976D2));
     color: var(--u-primary-txt-color, #FFFFFF);
   }
   .month-cell[aria-disabled="true"] {

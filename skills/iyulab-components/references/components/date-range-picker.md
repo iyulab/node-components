@@ -191,6 +191,8 @@ Validation: `required` with no value → `valueMissing`; a value that is not two
 | `field` | The `u-field` element |
 | `container` | The element wrapping the trigger area |
 | `input` | The text box |
+| `clear-button` | The button that clears the value (`clearable`) |
+| `calendar-button` | The calendar picture at the end of the box. With `display: none` the box gives its room back; a press on the box or ArrowDown still opens the calendar |
 | `popover` | The popover element showing the calendar |
 | `calendar` | The calendar container |
 | `calendar-month` | One month block |

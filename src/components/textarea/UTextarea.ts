@@ -127,6 +127,35 @@ export class UTextarea extends UFormControlElement<string> {
     layer: this.renderRoot?.querySelector<HTMLElement>('.marks'),
   }));
 
+  /** 폭이 바뀌면 줄 수가 바뀐다 — `resize="auto"` 의 높이를 다시 맞춘다. 높이만 바뀐 알림(우리가 맞춘 것)은 지나간다. */
+  private widthObserver?: ResizeObserver;
+  private fittedWidth = -1;
+  private fitFrame = 0;
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    if (this.hasUpdated) this.watchWidth();
+  }
+
+  disconnectedCallback(): void {
+    super.disconnectedCallback();
+    this.widthObserver?.disconnect();
+    cancelAnimationFrame(this.fitFrame);
+  }
+
+  protected firstUpdated(changedProperties: PropertyValues): void {
+    super.firstUpdated(changedProperties);
+    this.watchWidth();
+  }
+
+  private watchWidth(): void {
+    if (!this.textareaEl || typeof ResizeObserver === 'undefined') return;
+    this.widthObserver ??= new ResizeObserver(() => {
+      if (this.resize === 'auto' && this.textareaEl?.offsetWidth !== this.fittedWidth) this.resizeTextarea();
+    });
+    this.widthObserver.observe(this.textareaEl);
+  }
+
   protected willUpdate(changedProperties: PropertyValues): void {
     super.willUpdate(changedProperties);
     const text = this.value ?? '';
@@ -289,9 +318,16 @@ export class UTextarea extends UFormControlElement<string> {
     this.fire<MarkSelectDetail>('mark-select', { detail: { mark, key: mark?.key ?? null }, cancelable: false });
   };
 
+  /** 다음 프레임에 높이를 글에 맞춘다 — 한 프레임 안에서 비우고 재고 채워야 중간 높이가 화면에 서지 않는다. */
   private resizeTextarea(): void {
+    cancelAnimationFrame(this.fitFrame);
+    this.fitFrame = requestAnimationFrame(() => this.fitHeight());
+  }
+
+  private fitHeight(): void {
     const textarea = this.textareaEl;
-    if (!textarea) return;
+    if (!textarea || this.resize !== 'auto') return;
+    this.fittedWidth = textarea.offsetWidth;
 
     const computed = getComputedStyle(textarea);
     const lineHeight = parseFloat(computed.lineHeight) || parseFloat(computed.fontSize) * 1.5;
@@ -307,13 +343,9 @@ export class UTextarea extends UFormControlElement<string> {
       : Infinity;
 
     textarea.style.height = 'auto';
-    requestAnimationFrame(() => {
-      const scrollHeight = textarea.scrollHeight;
-      const newHeight = Math.min(Math.max(scrollHeight, minHeight), maxHeight);
-
-      textarea.style.height = `${newHeight}px`;
-      textarea.style.overflowY = scrollHeight > maxHeight ? 'auto' : 'hidden';
-    });
+    const scrollHeight = textarea.scrollHeight;
+    textarea.style.height = `${Math.min(Math.max(scrollHeight, minHeight), maxHeight)}px`;
+    textarea.style.overflowY = scrollHeight > maxHeight ? 'auto' : 'hidden';
   }
 
   private handleTextareaInput = (e: InputEvent) => {

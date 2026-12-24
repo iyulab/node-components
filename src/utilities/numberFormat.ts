@@ -239,16 +239,16 @@ function renderDigits(abs: number, s: Section, locale: LocaleTag): string {
   let n = abs;
   if (s.percent) n *= 100;
   if (s.scale) n /= 1000 ** s.scale;
-  const text = new Intl.NumberFormat(locale, {
+  const format = new Intl.NumberFormat(locale, {
     minimumIntegerDigits: Math.max(1, s.intZeros),
     minimumFractionDigits: s.minFraction,
     maximumFractionDigits: s.maxFraction,
     useGrouping: s.grouping,
-  }).format(n);
-  // `#.##` 는 0.5 를 «.5» 로 — 정수 자리에 `0` 이 없으면 앞의 0 을 쓰지 않는다.
-  if (s.intZeros === 0 && /^0(?=\D)/.test(text)) return text.slice(1);
-  if (s.intZeros === 0 && text === '0') return '';
-  return text;
+  });
+  if (s.intZeros > 0) return format.format(n);
+  // `#.##` 는 0.5 를 «.5» 로 — 정수 자리에 `0` 이 없으면 앞의 0 을 쓰지 않는다. 0 은 로케일의 숫자로 견준다(`ar-EG` ٠).
+  const zero = new Intl.NumberFormat(locale).format(0);
+  return format.formatToParts(n).filter(p => p.type !== 'integer' || p.value !== zero).map(p => p.value).join('');
 }
 
 function renderSection(s: Section, abs: number, text: string, locale: LocaleTag): string {
@@ -283,7 +283,8 @@ function formatCode(value: unknown, code: string, locale: LocaleTag): FormattedN
   // 한 섹션이면 Excel 처럼 부호가 접두(통화 기호)보다 앞에 선다: -₩1,234.
   const body = renderSection(section, Math.abs(num), String(value), locale);
   // 반올림해 0 이 된 음수는 부호를 붙이지 않는다(Excel 은 «-0» 을 쓰지 않는다).
-  const roundsToZero = sign && section.hasNumber && !/[1-9]/.test(renderDigits(Math.abs(num), section, locale));
+  // 0 의 글과 견준다 — 숫자 글자로 찾으면 다른 숫자 체계(`ar-EG` · `fa`)와 ∞ 가 0 으로 읽혀 부호를 잃는다.
+  const roundsToZero = sign && section.hasNumber && renderDigits(Math.abs(num), section, locale) === renderDigits(0, section, locale);
   return { text: (roundsToZero ? '' : sign) + body, tone: section.tone };
 }
 

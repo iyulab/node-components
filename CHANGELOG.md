@@ -11,11 +11,16 @@
 - **`<u-calendar>` — a calendar that stays open in the page.** The grid the date pickers open is now a public element
   (`@iyulab/components/calendar`). `selection="multiple"` picks any number of separate days: `value` is a list of ISO days and
   `days-select` reports the list and the day that changed. `marks` puts a dot under a day and adds what it means to the
-  day's accessible name. It keeps its own value for a day, days, a range (`start`/`end`) or, with `view="month"`, a month.
+  day's accessible name, and `dateTone` colours a day's number (Sundays, holidays). It keeps its own value for a day, days, a range (`start`/`end`) or, with `view="month"`, a month.
+- `u-date-picker` and `u-date-range-picker` have the parts `calendar-button` and `clear-button`. With the calendar picture hidden the box gives its room back, so a `plain` month picker stands between previous/next buttons as text alone.
 - **`u-split-panel` sizes a list beside a reading pane.** A panel's own `min-inline-size` / `max-inline-size` (block sizes when vertical) are kept while dragging, with the keys and when the host resizes — before, a panel could be dragged to 0. `fixed="start" | "end"` keeps the first or last panel at a px size (`fixed-size`, or its ratio's size) while the others take what is left, and it gives way first, to its own minimum, when the host is too narrow. `autosave="<name>"` remembers the sizes on this device and restores them before the first paint; double-clicking a handle forgets them. The shift events carry `detail.sizes` (px), and a handle's `aria-valuemin` / `aria-valuemax` follow the limits. Panels are now laid out as flex items weighted by `ratio` instead of with inline widths.
 
 ### Fixed
 
+- Calendar and date pickers: a chosen day or month under the pointer lost its text — white on the pale hover face. It keeps its face and darkens a little.
+- Calendar and date pickers: the previous/next arrows no longer lead to months with nothing to choose. An arrow goes off at the end of `min`/`max`, and there are none when every day that can be chosen is on screen.
+- `u-textarea` with `resize="auto"` fits its height again when its width changes. Text that took more lines in a narrower field was cut off, with no way to scroll to it.
+- `applyNumberFormat`: a format code dropped the minus sign of a negative number in locales with their own digits (`ar-EG`, `fa`, `bn`) and of `-Infinity`. `#.##` leaves out the zero before the decimal separator there too.
 - Date pickers: the chosen day and month keep their face in forced-colours mode (Windows high contrast), which removed it.
 - `u-select`: when the option holding focus in an open list is removed — a list that shows «Loading…» and swaps in the loaded options, for instance — focus moves to the remaining selected option, or the first one, or the field itself, instead of dropping to the page. Inside a layer that traps focus (`u-drawer`, `u-dialog`), the trap no longer sends focus back to the layer's first field, which scrolled the field and its open list out of view.
 

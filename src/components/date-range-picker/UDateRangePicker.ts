@@ -97,6 +97,9 @@ const dayPart = (half: string) => splitDateTime(half).day;
  * @csspart field - the u-field element
  * @csspart input - the text box
  * @csspart container - the element wrapping the trigger area
+ * @csspart clear-button - the button that clears the value (`clearable`)
+ * @csspart calendar-button - the calendar picture at the end of the box — with `display: none` the box gives its room back;
+ *   a press on the box or ArrowDown still opens the calendar
  * @csspart popover - the popover element showing the calendar
  * @csspart calendar - the calendar container
  * @csspart calendar-month - one month block
@@ -349,12 +352,6 @@ export class UDateRangePicker extends UFormControlElement<string> {
     }
   }
 
-  /** 보이는 접미 버튼 수 — 글자 영역 하한(`min-inline-size`)이 그만큼의 받는 상자를 뺀다. 아래 `?hidden` 조건과 같다. */
-  private suffixButtonCount(): number {
-    if (this.effectivelyDisabled || this.readonly) return 0;
-    return (this.clearable && this.value ? 1 : 0) + 1;
-  }
-
   render() {
     const chars = this.charsWidth.width;
     const pattern = this.textPattern();
@@ -371,7 +368,7 @@ export class UDateRangePicker extends UFormControlElement<string> {
         .validationMessage=${this.validationMessage}
       >
         <div class="container" part="container" ${delegate('click', this.textEntry.handleContainerClick)}
-          .style=${`--_icons: ${this.suffixButtonCount()}${chars ? `; --date-range-picker-min-text: ${chars}` : ''}`}>
+          .style=${chars ? `--date-range-picker-min-text: ${chars}` : ''}>
           <input class="text-input" part="input"
             .style=${width ? `inline-size: ${width}` : ''}
             type="text"
@@ -391,7 +388,7 @@ export class UDateRangePicker extends UFormControlElement<string> {
             @keydown=${this.textEntry.handleKeydown}
             @blur=${this.textEntry.commit}
           />
-          <u-icon class="suffix-item"
+          <u-icon class="suffix-item" part="clear-button"
             ?hidden=${!this.clearable || !this.value || this.effectivelyDisabled || this.readonly}
             role="button"
             tabindex="0"
@@ -401,7 +398,7 @@ export class UDateRangePicker extends UFormControlElement<string> {
             ${delegate('click', this.handleClearClick)}
             @keydown=${this.handleClearKeydown}
           ></u-icon>
-          <u-icon class="suffix-item calendar-button"
+          <u-icon class="suffix-item calendar-button" part="calendar-button"
             role="button"
             tabindex="-1"
             aria-label=${Locale.getValue('chooseDateRange')}

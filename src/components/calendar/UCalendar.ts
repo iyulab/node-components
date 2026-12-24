@@ -75,6 +75,9 @@ export interface CalendarMark {
   label: string;
 }
 
+/** Colour of a day's number — see `UCalendar.dateTone`. */
+export type CalendarDateTone = 'danger' | 'info';
+
 /** `single` picks one day, `multiple` any number of separate days, `range` a first and a last day. */
 export type CalendarSelection = 'single' | 'multiple' | 'range';
 /** `day` draws a month of days; `month` draws a year of months (`selection="single"` only). */
@@ -85,6 +88,9 @@ const MONTH_LABEL: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'long'
 
 /** Months per row in the `month` view — a year is four rows of three. */
 const MONTHS_PER_ROW = 3;
+
+/** Whether there is a month to turn to on each side of the shown ones. */
+interface Turns { before: boolean; after: boolean }
 
 /** The first of each month of `year`, January first. */
 function monthsOfYear(year: number): Date[] {
@@ -100,7 +106,9 @@ function monthsOfYear(year: number): Date[] {
  * 폼 컨트롤이 아니다: 이름 · 검증 · 제출이 필요한 한 칸은 `u-date-picker` · `u-date-range-picker` 의 일이다.
  *
  * `selection="multiple"` 에서는 날을 누를 때마다 그 날이 더해지거나 빠지고 `days-select` 가 난다. `value` 는
- * 앞선 날부터 늘어선 ISO 날짜의 배열이다. `marks` 는 날짜 아래 점을 찍고 그 뜻을 접근 이름에 더한다.
+ * 앞선 날부터 늘어선 ISO 날짜의 배열이다. `marks` 는 날짜 아래 점을 찍고 그 뜻을 접근 이름에 더한다. `dateTone` 은 날짜 글자의 색을 준다.
+ *
+ * 이전 · 다음 화살표는 `min`/`max` 밖의 달로는 꺼지고, 고를 수 있는 날이 보이는 달들 안에 다 있으면 서지 않는다.
  *
  * 처음 보이는 달은 고른 날의 달(없으면 오늘, 오늘이 `min`/`max` 밖이면 가까운 끝)이다. 사람이 달을 넘기거나 날을
  * 고른 뒤에는 값이 밖에서 바뀌어도 달을 옮기지 않는다 — 옮기려면 `showDate()`.
@@ -171,6 +179,9 @@ export class UCalendar extends UElement {
   /** Days that already mean something to the app, by ISO day — a dot under the number, and `label` in the day's
    *  accessible name. Property only. Say what the dot means beside the calendar too: sighted users see only the dot. */
   @property({ attribute: false }) marks?: Readonly<Record<string, CalendarMark>>;
+  /** App rule for the colour of a day's number (ISO in): `danger` red, `info` blue, nothing for the usual colour — e.g. Sundays
+   *  and public holidays. The colour is not announced: name a holiday with `marks`. Property only. */
+  @property({ attribute: false }) dateTone?: (date: string) => CalendarDateTone | undefined;
   /** How many consecutive months to show side by side. */
   @property({ type: Number, attribute: 'visible-months' }) visibleMonths: number = 1;
 
@@ -253,13 +264,14 @@ export class UCalendar extends UElement {
     this.weekStart = weekStartDay(Locale.get());
     const weekdayLabels = getWeekdayLabels(this.weekStart);
     const range = this.shownRange();
+    const nav = this.turns(months[0], months[months.length - 1]);
     this.chosen = new Set(this.selection === 'range' ? [] : this.chosenDays());
     // 날짜 숫자는 로케일의 숫자 체계로 쓴다(`fa` ۵ · `ar-EG` ٥ · `bn` ৫) — 날짜 입력 칸이 이미 그 숫자로 쓰고 읽으므로 한 화면의 두 표기를 없앤다.
     // `Intl.DateTimeFormat` 의 `day` 는 `ko` 에서 «5일» 이 되므로 숫자만 내는 `NumberFormat` 으로. 한 번 만들어 모든 셀이 쓴다.
     this.dayNumber = new Intl.NumberFormat(Locale.get(), { useGrouping: false });
     return html`
       <div class="months" @pointerleave=${this.handlePointerLeave}>
-        ${months.map((month, i) => this.renderMonth(month, weekdayLabels, i === 0, i === months.length - 1, range))}
+        ${months.map((month, i) => this.renderMonth(month, weekdayLabels, i === 0, i === months.length - 1, nav, range))}
       </div>
       <span class="status" role="status">${this.anchor
         ? Locale.getValue('rangeStartChosen', { date: formatDate(this.anchor, { dateStyle: 'long', calendar: 'gregory' }) })
@@ -267,20 +279,31 @@ export class UCalendar extends UElement {
     `;
   }
 
-  private renderMonth(month: Date, weekdayLabels: string[], first: boolean, last: boolean, range?: [Date, Date]) {
+  /** 앞뒤로 넘길 달(해)이 있는가 — `first`–`last` 가 보이는 달들이다. */
+  private turns(first: Date, last: Date): Turns {
+    return {
+      before: !this.min || monthDiff(parseISODate(this.min), first) > 0,
+      after: !this.max || monthDiff(last, parseISODate(this.max)) > 0,
+    };
+  }
+
+  /** 이전 · 다음 화살표 — 그쪽에 고를 달이 없으면 꺼지고, 양쪽 다 없으면 자리만 남는다. */
+  private renderTurn(turns: Turns, side: keyof Turns, label: 'previousMonth' | 'nextMonth' | 'previousYear' | 'nextYear', turn: () => void) {
+    if (!turns.before && !turns.after) return html`<span class="nav-spacer"></span>`;
+    return html`<u-icon-button lib="internal" name=${side === 'before' ? 'chevron-left' : 'chevron-right'} ?disabled=${!turns[side]}
+      aria-label=${Locale.getValue(label)} ${delegate('click', turn)}></u-icon-button>`;
+  }
+
+  private renderMonth(month: Date, weekdayLabels: string[], first: boolean, last: boolean, nav: Turns, range?: [Date, Date]) {
     // 격자는 그레고리력이다(`value` 는 그레고리력 ISO) — 제목도 같은 달력으로 읽어야 한다. 로케일 기본 달력(`fa` 페르시아력 · `th` 불교력)이면
     // 제목이 격자와 다른 달 · 다른 연도를 말한다(사람과 화면 낭독기 둘 다).
     const monthLabel = formatDate(month, { year: 'numeric', month: 'long', calendar: 'gregory' });
     return html`
       <div class="month" part="calendar-month">
         <div class="calendar-header" part="calendar-header">
-          ${first
-            ? html`<u-icon-button lib="internal" name="chevron-left" aria-label=${Locale.getValue('previousMonth')} ${delegate('click', this.handlePrevMonth)}></u-icon-button>`
-            : html`<span class="nav-spacer"></span>`}
+          ${first ? this.renderTurn(nav, 'before', 'previousMonth', this.handlePrevMonth) : html`<span class="nav-spacer"></span>`}
           <span class="calendar-title" part="calendar-title">${monthLabel}</span>
-          ${last
-            ? html`<u-icon-button lib="internal" name="chevron-right" aria-label=${Locale.getValue('nextMonth')} ${delegate('click', this.handleNextMonth)}></u-icon-button>`
-            : html`<span class="nav-spacer"></span>`}
+          ${last ? this.renderTurn(nav, 'after', 'nextMonth', this.handleNextMonth) : html`<span class="nav-spacer"></span>`}
         </div>
         <div class="calendar-weekdays" part="calendar-weekdays" role="row">
           ${weekdayLabels.map(w => html`<span class="weekday" role="columnheader">${w}</span>`)}
@@ -324,6 +347,7 @@ export class UCalendar extends UElement {
         aria-disabled=${unavailable}
         ?data-today=${isSameDay(date, new Date())}
         ?data-marked=${!!mark}
+        data-tone=${ifDefined(this.dateTone?.(toISODate(date)))}
         ?data-in-range=${inRange}
         ?data-range-start=${!!range && isSameDay(date, range[0])}
         ?data-range-end=${!!range && isSameDay(date, range[1])}
@@ -345,12 +369,13 @@ export class UCalendar extends UElement {
     const day = this.chosenDays()[0];
     const selected = day ? parseISODate(day) : undefined;
     const now = new Date();
+    const nav = this.turns(months[0], months[11]);
     return html`
       <div class="month" part="calendar-month">
         <div class="calendar-header" part="calendar-header">
-          <u-icon-button lib="internal" name="chevron-left" aria-label=${Locale.getValue('previousYear')} ${delegate('click', this.handlePrevYear)}></u-icon-button>
+          ${this.renderTurn(nav, 'before', 'previousYear', this.handlePrevYear)}
           <span class="calendar-title" part="calendar-title">${yearLabel}</span>
-          <u-icon-button lib="internal" name="chevron-right" aria-label=${Locale.getValue('nextYear')} ${delegate('click', this.handleNextYear)}></u-icon-button>
+          ${this.renderTurn(nav, 'after', 'nextYear', this.handleNextYear)}
         </div>
         <div class="calendar-grid months-grid" part="calendar-grid" role="grid" aria-label=${yearLabel}>
           ${rows.map(row => html`
@@ -395,6 +420,7 @@ export class UCalendar extends UElement {
     this.grabFocusOnUpdate = false;
     this.viewDate = new Date(this.viewDate.getFullYear() + delta, 0, 1);
     this.focusedDate = new Date(this.viewDate.getFullYear(), this.focusedDate.getMonth(), 1);
+    void this.keepFocus();
   }
 
   private handleMonthKeydown = (e: KeyboardEvent, month: Date) => {
@@ -469,6 +495,15 @@ export class UCalendar extends UElement {
     this.viewDate = next;
     const clampedDay = Math.min(this.focusedDate.getDate(), daysInMonth(next));
     this.focusedDate = new Date(next.getFullYear(), next.getMonth(), clampedDay);
+    void this.keepFocus();
+  }
+
+  /** 누른 화살표가 끝에 닿아 꺼지거나 사라졌으면 초점을 격자로 — 꺼진 단추는 초점을 쥐지 못해 페이지로 떨어진다. */
+  private async keepFocus(): Promise<void> {
+    const pressed = this.shadowRoot?.activeElement as (HTMLElement & { disabled?: boolean }) | null | undefined;
+    if (!pressed) return;
+    await this.updateComplete;
+    if (!pressed.isConnected || pressed.disabled) await this.focusDay();
   }
 
   private handleDayKeydown = (e: KeyboardEvent, date: Date) => {

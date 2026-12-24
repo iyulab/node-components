@@ -134,3 +134,24 @@ describe('u-date-picker mode="month"', () => {
     expect(new FormData(document.querySelector('form')!).get('m')).toBe('2026-07');
   });
 });
+
+describe('the calendar picture — a part of the box', () => {
+  it('hidden by the page, it gives its room back, and the box still opens the calendar', async () => {
+    const el = await mount('value="2026-11" appearance="plain" format="locale" chars="14"');
+    const width = () => el.getBoundingClientRect().width;
+    const withPicture = width();
+    document.body.insertAdjacentHTML('beforeend', '<style>u-date-picker::part(calendar-button) { display: none }</style>');
+    el.requestUpdate();
+    await settle(el);
+    expect(withPicture - width()).toBeGreaterThanOrEqual(20);
+    expect(input(el).scrollWidth).toBeLessThanOrEqual(input(el).clientWidth);
+    await openByKeyboard(el);
+    await settle(el);
+    expect(months(el)).toHaveLength(12);
+  });
+
+  it('names the clear button too', async () => {
+    const el = await mount('value="2026-11" clearable');
+    expect([...el.shadowRoot!.querySelectorAll('.suffix-item')].map(b => b.getAttribute('part'))).toEqual(['clear-button', 'calendar-button']);
+  });
+});
