@@ -4,6 +4,7 @@
 
 ### Added
 
+- `u-tree-item` has a public `selected` property and attribute, to say from the page which item is the current one.
 - **`<u-textarea>` marks stretches of its text while it is edited.** `marks` takes `{ start, end, tone, label, key }` and
   draws them behind the characters; they follow the text as it is typed until the app sets a new list. `mark-select` says
   which mark the caret is in and `selectMark(key)` selects one from outside. `warning` and `danger` are underlined as well as
@@ -17,6 +18,8 @@
 
 ### Fixed
 
+- `u-tree-item`, `u-menu-item` with `indicator="highlight"` and outlined `u-radio` buttons: the selected text sank into a dark page (2.2:1 on the tree). It is now mixed toward white there; the light theme is unchanged.
+- `u-tree-item` no longer removes an `aria-disabled` the page set on it.
 - Calendar and date pickers: a chosen day or month under the pointer lost its text — white on the pale hover face. It keeps its face and darkens a little.
 - Calendar and date pickers: the previous/next arrows no longer lead to months with nothing to choose. An arrow goes off at the end of `min`/`max`, and there are none when every day that can be chosen is on screen.
 - `u-textarea` with `resize="auto"` fits its height again when its width changes. Text that took more lines in a narrower field was cut off, with no way to scroll to it.

@@ -62,6 +62,8 @@ export class UTreeItem extends UElement {
   @property({ type: Boolean, reflect: true }) loading: boolean = false;
   /** 트리 펼치기 트리거 방식 */
   @property({ type: String }) trigger: TreeItemTrigger = 'item';
+  /** 골라진 상태(`selectable` 일 때 보조기술에도 알린다). 누르면 트리가 바꾼다 */
+  @property({ type: Boolean }) selected: boolean = false;
   /** 아이템의 고유값 */
   @property({ type: String }) value: string = '';
 
@@ -73,7 +75,6 @@ export class UTreeItem extends UElement {
 
   @state() leaf: boolean = true;
   @state() depth: number = 0;
-  @state() selected: boolean = false;
   @state() checked: boolean = false;
   @state() indeterminate: boolean = false;
   @state() expandIcon?: Node;
@@ -121,7 +122,7 @@ export class UTreeItem extends UElement {
     if (changedProperties.has('disabled')) {
       // 역할이 호스트에 있으므로 비활성도 호스트가 알린다 — 보조기술·자동화 도구가 읽는 것은 이 속성이다.
       if (this.disabled) this.setAttribute('aria-disabled', 'true');
-      else this.removeAttribute('aria-disabled');
+      else if (changedProperties.get('disabled')) this.removeAttribute('aria-disabled'); // 쓰는 쪽이 준 것은 두고 우리가 적은 것만 걷는다
     }
     if (changedProperties.has('depth')) {
       this.style.setProperty('--tree-item-depth', String(this.depth));

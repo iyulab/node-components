@@ -109,10 +109,10 @@ export const styles = css`
 
   /* Default + Outlined */
   :host([type="default"][appearance="outlined"]) ::slotted(u-option) {
-    --option-color-active: var(--radio-color-active);
+    --option-color-active: light-dark(var(--radio-color-active), color-mix(in srgb, var(--radio-color) 55%, white));
     --option-border-color-active: var(--radio-color);
     --option-background-color-active: transparent;
-    --option-color-active-interactive: var(--radio-color-active);
+    --option-color-active-interactive: light-dark(var(--radio-color-active), color-mix(in srgb, var(--radio-color) 55%, white));
     --option-border-color-active-interactive: var(--radio-color-active);
     --option-background-color-active-interactive: transparent;
   }
@@ -129,10 +129,10 @@ export const styles = css`
 
   /* Button + Outlined */
   :host([type="button"][appearance="outlined"]) ::slotted(u-option) {
-    --option-color-active: var(--radio-color-active);
+    --option-color-active: light-dark(var(--radio-color-active), color-mix(in srgb, var(--radio-color) 55%, white));
     --option-border-color-active: var(--radio-color);
     --option-background-color-active: transparent;
-    --option-color-active-interactive: var(--radio-color-active);
+    --option-color-active-interactive: light-dark(var(--radio-color-active), color-mix(in srgb, var(--radio-color) 55%, white));
     --option-border-color-active-interactive: var(--radio-color-active);
     --option-background-color-active-interactive: transparent;
   }

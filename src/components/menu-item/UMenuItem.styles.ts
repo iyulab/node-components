@@ -65,7 +65,8 @@ export const styles = css`
   /* indicator: highlight */
   :host([selected][indicator="highlight"]) .header {
     font-weight: 600;
-    color: color-mix(in srgb, var(--menu-item-color) 85%, black);
+    /* 어두운 화면에서 검정을 섞으면 바탕에 묻힌다 — 그때는 흰색 쪽으로. */
+    color: light-dark(color-mix(in srgb, var(--menu-item-color) 85%, black), color-mix(in srgb, var(--menu-item-color) 55%, white));
     background-color: color-mix(in srgb, var(--menu-item-color) 15%, var(--u-bg-color, #FFFFFF));
   }
   :host([selected][indicator="highlight"]) .header:hover,

@@ -109,6 +109,7 @@ activate the tree item, and the tree item's arrow-key navigation applies only wh
 | `disabled` | `boolean` | `false` | ✓ | Disable the item |
 | `expanded` | `boolean` | `false` | ✓ | Show children |
 | `selectable` | `boolean` | `false` | ✓ | This item can be selected |
+| `selected` | `boolean` | `false` | — | Selected. Pressing the item changes it; set it to start with, or to follow what the page shows. A `u-tree` without `select-multiple` does not clear the others when you set it |
 | `checkable` | `boolean` | `false` | ✓ | Show checkbox |
 | `loading` | `boolean` | `false` | ✓ | Loading state (async children) |
 | `draggable` | `boolean` | `false` | ✓ | Native drag attribute — **no built-in drag & drop** |

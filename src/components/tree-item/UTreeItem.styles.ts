@@ -39,7 +39,8 @@ export const styles = css`
     background-color: var(--u-bg-color-hover, #F5F5F5);
   }
   .header[selected] {
-    color: color-mix(in srgb, var(--tree-item-color) 85%, black);
+    /* 어두운 화면에서 검정을 섞으면 바탕에 묻힌다 — 그때는 흰색 쪽으로. */
+    color: light-dark(color-mix(in srgb, var(--tree-item-color) 85%, black), color-mix(in srgb, var(--tree-item-color) 55%, white));
     font-weight: 600;
     background-color: color-mix(in srgb, var(--tree-item-color) 15%, var(--u-bg-color, #FFFFFF));
   }
