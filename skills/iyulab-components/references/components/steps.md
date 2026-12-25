@@ -163,3 +163,4 @@ the inference from `current`.
 | `--steps-stack-title-width` | Width of the name column when `cells` is a list (default 6rem) |
 | `--steps-current-color` | Current segment with `compact` (default `--steps-bar-color`) — set it where the primary colour is ink and would match the travelled segments |
 | `--steps-current-bar-height` | Current bar or segment thickness with `bars` and `compact` (default `--steps-bar-height`) — thicker than the rest marks the current step by shape; the extra spills evenly above and below |
+| `--steps-current-title-weight` | Weight of the current step's name with `bars` (default `--u-text-subtitle-weight`) |

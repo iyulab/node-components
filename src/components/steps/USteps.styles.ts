@@ -167,6 +167,9 @@ export const styles = css`
   :host([appearance="bars"]) .step[data-status="skipped"] .title {
     color: var(--u-txt-color-weak, #616161);
   }
+  :host([appearance="bars"]) .step[data-status="current"] .title {
+    font-weight: var(--steps-current-title-weight, var(--u-text-subtitle-weight, 600));
+  }
   :host([appearance="bars"]) .description {
     font-variant-numeric: tabular-nums;
   }

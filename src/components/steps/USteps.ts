@@ -94,6 +94,7 @@ export interface StepItem {
  * @cssprop --steps-stack-title-width - `cells` 가 세로 목록일 때 이름 칸의 폭 (기본 6rem)
  * @cssprop --steps-current-color - `compact` 의 지금 칸 색 (기본 `--steps-bar-color`) — 주 색이 잉크인 테마에서 지나온 칸과 가르려고
  * @cssprop --steps-current-bar-height - `bars` · `compact` 의 지금 칸 두께 (기본 `--steps-bar-height`) — 색 말고 모양으로도 지금을 세우려고. 넘친 두께는 위아래로 고르게 나가 이웃의 이름 줄을 밀지 않는다
+ * @cssprop --steps-current-title-weight - `bars` 의 지금 칸 이름 굵기 (기본 `--u-text-subtitle-weight`)
  */
 @customElement('u-steps')
 export class USteps extends UElement {

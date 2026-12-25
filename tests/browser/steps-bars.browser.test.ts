@@ -132,6 +132,14 @@ describe('u-steps bars and compact — the current step', () => {
     expect(Math.round(seg(3).top + seg(3).height / 2)).toBe(Math.round(seg(2).top + seg(2).height / 2));
   });
 
+  it('bars: --steps-current-title-weight sets the name of the current step only', async () => {
+    const weight = (el: USteps, i: number) => getComputedStyle(steps(el)[i].querySelector('.title')!).fontWeight;
+    const plain = await mountCurrent('bars', {});
+    expect([2, 3, 4].map((i) => weight(plain, i))).toEqual(['400', '600', '400']);
+    const el = await mountCurrent('bars', {}, '--steps-current-title-weight:700');
+    expect([2, 3, 4].map((i) => weight(el, i))).toEqual(['400', '700', '400']);
+  });
+
   it('NEGATIVE — without --steps-current-bar-height the current bar is as thick as the others', async () => {
     const el = await mountCurrent('bars', {}, '--steps-bar-height:4px');
     expect(Math.round(marker(el, 3).getBoundingClientRect().height)).toBe(4);
