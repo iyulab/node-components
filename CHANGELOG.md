@@ -42,6 +42,9 @@
 
 ### Fixed
 
+- **`<u-menu selection>`: a screen reader is told which item is chosen.** Items of a menu with `selection="single"` are
+  `menuitemradio`, with `"multiple"` `menuitemcheckbox`, and carry `aria-checked`; they were plain menu items, and the mark
+  was only drawn. In a menu that mixes choices and actions, write the role on the item that is a choice.
 - **A dialog or drawer whose only controls are buttons puts the focus on the first of them when it opens.** When it had been on
   the page for a while before it opened, the focus stayed on the dialog itself: `u-button` was still turning visible at that moment. For the same reason `autofocus` on a `u-button` lost to any text field after it; it is kept now.
 - **A disabled field is readable again.** The fade was applied to the control and once more to what it draws inside: a disabled

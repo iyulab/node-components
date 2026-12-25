@@ -73,7 +73,7 @@ export class UMenu extends UElement {
   protected willUpdate(changedProperties: PropertyValues): void {
     super.willUpdate(changedProperties);
 
-    if (['indicator', 'align', 'inline'].some(k => changedProperties.has(k))) {
+    if (['indicator', 'align', 'inline', 'selection'].some(k => changedProperties.has(k))) {
       this.propagate();
     }
   }
@@ -110,6 +110,7 @@ export class UMenu extends UElement {
     this._items.forEach(item => {
       item.inline = this.inline;
       item.indicator = this.indicator;
+      item.choice = this.selection;
       item.align = this.align;
     });
   }

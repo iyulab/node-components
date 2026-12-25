@@ -76,6 +76,11 @@ export class UMenuItem extends UElement {
     return this._parentItem;
   }
 
+  /** 이 항목이 고르는 것인가 — 메뉴의 `selection` 이 내려 준다(하나 · 여럿). @internal */
+  @property({ attribute: false }) choice: 'none' | 'single' | 'multiple' = 'none';
+  /** 작성자가 호스트에 적은 고르는 역할(`menuitemradio` · `menuitemcheckbox`) — 동작과 고르기가 섞인 메뉴에서 항목마다 말한다. */
+  private authoredRole?: string;
+
   private readonly aria = new HostAria(this);
 
   /** 키보드가 닿는가 — 켜져 있거나, 꺼진 이유를 전해야 한다. */
@@ -92,7 +97,9 @@ export class UMenuItem extends UElement {
 
   connectedCallback(): void {
     super.connectedCallback();
-    this.setAttribute('role', 'menuitem');
+    const role = this.getAttribute('role');
+    if (this.authoredRole === undefined) this.authoredRole = role === 'menuitemradio' || role === 'menuitemcheckbox' ? role : '';
+    this.syncRole();
     this.setAttribute('tabindex', this.reachable ? '0' : '-1');
     if (this.parentElement instanceof UMenuItem) {
       this._parentItem = this.parentElement;
@@ -109,10 +116,19 @@ export class UMenuItem extends UElement {
     super.disconnectedCallback();
   }
 
+  /** 고르는 항목은 골라졌는지를 말한다 — 표시(체크 · 강조)는 눈에만 보인다. 하위 메뉴를 여는 항목은 고르는 것이 아니다. */
+  private syncRole(): void {
+    const role = this.authoredRole || (!this.leaf || this.choice === 'none' ? 'menuitem' : this.choice === 'single' ? 'menuitemradio' : 'menuitemcheckbox');
+    this.setAttribute('role', role);
+    this.aria.set('aria-checked', role === 'menuitem' ? null : String(this.selected));
+  }
+
   protected updated(changedProperties: PropertyValues): void {
     super.updated(changedProperties);
 
     if (changedProperties.has('leaf') || changedProperties.has('expanded')) this.syncSubmenuAria();
+    if (['indicator', 'align', 'inline', 'choice'].some((k) => changedProperties.has(k))) this.propagate();
+    if (changedProperties.has('leaf') || changedProperties.has('choice') || changedProperties.has('selected')) this.syncRole();
 
     if (changedProperties.has('disabled') || changedProperties.has('disabledReason')) {
       this.setAttribute('tabindex', this.reachable ? '0' : '-1');
@@ -226,6 +242,7 @@ export class UMenuItem extends UElement {
     this._childItems.forEach(child => {
       child.inline = this.inline;
       child.indicator = this.indicator;
+      child.choice = this.choice;
       child.align = this.align;
     });
   }

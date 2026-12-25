@@ -158,6 +158,10 @@ activate the menu item, and the menu item's arrow-key navigation applies only wh
 
 ### Accessibility
 
+With `selection` on the menu, its items say whether they are chosen: `menuitemradio` or `menuitemcheckbox` with `aria-checked`
+from `selected`. In a menu that mixes choices and actions leave `selection` off, set `selected` yourself and write the role on
+the items that are choices: `<u-menu-item role="menuitemradio" selected>`.
+
 An item with a submenu is named by its own label (the default slot) — not by its children's labels — and
 carries `aria-haspopup="menu"` and `aria-expanded`; the submenu is a `role="menu"`. An `aria-label` you set on
 the item wins.
