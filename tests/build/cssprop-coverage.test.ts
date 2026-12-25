@@ -58,6 +58,7 @@ const INTERNAL: Record<string, string> = {
   '--_option-frame-outline': 'u-radio 카드형이 키보드 초점 옵션에 넘기는 카드 바깥 고리 — 위와 같다',
   '--_option-content-grow': 'u-radio 카드형이 옵션의 라벨 영역을 늘려 suffix 를 끝에 붙인다',
   '--_option-title-weight': 'u-radio 카드형이 옵션 라벨(설명 제외)의 굵기를 넘긴다',
+  '--_disabled-opacity': '꺼진 폼 요소 · u-field 가 안의 필드 · 선택지 · 조각에 넘기는 흐림 — 1 이면 바깥이 이미 흐렸다(두 번 흐려지지 않게)',
   '--_option-suffix-gap': 'u-radio 카드형이 옵션 suffix 앞 간격을 넘긴다',
   '--_option-suffix-numeric': 'u-radio 카드형이 옵션 suffix 의 숫자 모양(고정폭)을 넘긴다',
   '--_fill': 'u-steps 진행 비율의 찬 쪽 색 — 상태 · 모양 · 늦음 규칙이 정한다(공개 값은 --steps-bar-color·--steps-current-color·--steps-overdue-color)',

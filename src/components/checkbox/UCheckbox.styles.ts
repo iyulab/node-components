@@ -27,7 +27,7 @@ export const styles = css`
 
   /* === 상태 스타일 === */
   :host(:disabled) {
-    opacity: 0.6;
+    opacity: var(--_disabled-opacity, 0.6);
     cursor: not-allowed;
   }
   :host([readonly]) {

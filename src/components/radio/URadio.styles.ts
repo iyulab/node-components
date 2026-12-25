@@ -15,7 +15,7 @@ export const styles = css`
     color: var(--u-txt-color, #212121);
   }
   :host(:disabled) {
-    opacity: 0.6;
+    opacity: var(--_disabled-opacity, 0.6);
     pointer-events: none;
   }
   :host([readonly]) {

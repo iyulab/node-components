@@ -8,8 +8,11 @@ export const styles = css`
     font-family: var(--u-font-base);
   }
   :host([disabled]) {
-    opacity: 0.6;
+    opacity: var(--_disabled-opacity, 0.6);
     cursor: not-allowed;
+  }
+  :host([disabled]) ::slotted(*) {
+    --_disabled-opacity: 1;
   }
   :host([invalid]) .footer {
     color: var(--u-danger-color-strong, #C62828);

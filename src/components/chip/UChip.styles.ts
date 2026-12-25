@@ -11,7 +11,7 @@ export const styles = css`
   }
 
   :host([disabled]) {
-    opacity: 0.5;
+    opacity: var(--_disabled-opacity, 0.5);
     cursor: not-allowed;
   }
   /* 고르는 조각은 누르는 대상이다 — 한 글자 조각도 24px(WCAG 2.2 SC 2.5.8), 호스트 하한(--u-target-size)이 있으면 그만큼. */

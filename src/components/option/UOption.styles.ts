@@ -55,7 +55,7 @@ export const styles = css`
     outline: none;
   }
   :host([disabled]) {
-    opacity: 0.5;
+    opacity: var(--_disabled-opacity, 0.5);
     pointer-events: none;
   }
 
