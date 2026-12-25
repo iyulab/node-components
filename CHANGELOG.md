@@ -43,7 +43,7 @@
 ### Fixed
 
 - **A dialog or drawer whose only controls are buttons puts the focus on the first of them when it opens.** When it had been on
-  the page for a while before it opened, the focus stayed on the dialog itself: `u-button` was still turning visible at that moment.
+  the page for a while before it opened, the focus stayed on the dialog itself: `u-button` was still turning visible at that moment. For the same reason `autofocus` on a `u-button` lost to any text field after it; it is kept now.
 - `Dialog.alert` · `confirm` · `prompt` took the dialog out 300ms after it was closed, before its fade had ended. It now leaves when the
   fade has.
 - `u-input type="number"`: a finger on `+` or `−` moved the focus into the field and opened the on-screen keyboard over the page. The keyboard now stays as it was, and the new number is announced.

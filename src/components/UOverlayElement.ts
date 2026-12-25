@@ -212,25 +212,33 @@ export abstract class UOverlayElement extends UElement {
    * 읽을 뻔했고, **판별하는 입력을 찾은 뒤에야** 갈렸다.
    * (`tests/browser/overlay-initial-focus.browser.test.ts` 가 둘 다 감시한다.)
    */
-  private resolveInitialFocus(retry = false): HTMLElement | false | undefined {
+  private resolveInitialFocus(attempt: 'first' | 'retry' | 'last' = 'first'): HTMLElement | false | undefined {
     // 자기 섀도에 입력을 그리는 오버레이(명령 팔레트)는 그것을 먼저 준다 — 위 순서는 슬롯 자식만 본다.
     const own = this.ownInitialFocus();
     if (own && this.focusLands(own)) return false;
     // 섀도 경계 안쪽까지 — 슬롯 자식이 컴포넌트면 컨트롤은 그 템플릿에 있다.
     const content = Array.from(this.children);
-    const target = querySelectorDeep(content, '[autofocus]', isFocusCandidate)
-      ?? querySelectorDeep(
-        content,
-        'input, select, textarea, u-input, u-textarea, u-select, u-checkbox, u-radio, u-switch, u-slider',
-        isFocusCandidate,
-      );
+    const wanted = querySelectorDeep(content, '[autofocus]', isFocusCandidate);
+    if (wanted && this.focusLands(wanted)) return false;
+    // 짚어 준 것이 아직 숨어 있다(`retryInitialFocus`) — 뒤의 입력에 넘기지 않고 호스트에서 기다린다. 끝내 안 되면 아래 순서다.
+    if (wanted && attempt === 'first') {
+      this.focus({ preventScroll: true });
+      void this.retryInitialFocus();
+      return false;
+    }
+    if (wanted && attempt === 'retry') return undefined;
+    const target = querySelectorDeep(
+      content,
+      'input, select, textarea, u-input, u-textarea, u-select, u-checkbox, u-radio, u-switch, u-slider',
+      isFocusCandidate,
+    );
     // 직접 포커스한다 — `u-input` 처럼 `focus()` 를 안쪽으로 넘기는 호스트는 그 자신이 tabbable 이
     // 아니라서, 노드로 넘기면 focus-trap 이 «포커스 불가» 로 보고 첫 tabbable 로 폴백한다(실측: 앞의 버튼).
     // 포커스가 대상 안에 들어갔으면 `false`(trap 이 더 옮기지 않는다).
     if (target && this.focusLands(target)) return false;
     const first = querySelectorDeep(content, '*', (el) => isFocusCandidate(el) && this.focusLands(el));
     if (first) return false;
-    if (!retry) void this.retryInitialFocus();
+    if (attempt === 'first') void this.retryInitialFocus();
     return undefined; // 없으면 focus-trap 기본값(`fallbackFocus` — 호스트)에 맡긴다
   }
 
@@ -243,7 +251,7 @@ export abstract class UOverlayElement extends UElement {
     for (let frame = 0; frame < 5; frame++) {
       await new Promise((resolve) => requestAnimationFrame(resolve));
       if (!this.open || (this.getRootNode() as Document | ShadowRoot).activeElement !== this) return;
-      if (this.resolveInitialFocus(true) === false) return;
+      if (this.resolveInitialFocus(frame < 4 ? 'retry' : 'last') === false) return;
     }
   }
 

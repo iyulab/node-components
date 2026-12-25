@@ -147,6 +147,20 @@ describe.each(['u-dialog', 'u-drawer'])('%s — 닫힌 채 그려져 있다가 �
     await expect.poll(() => document.activeElement).toBe(el.firstElementChild);
   });
 
+  it('🔴`<u-button autofocus>` 가 뒤의 입력칸보다 먼저다 — 입력칸은 여는 순간 이미 초점을 받을 수 있어 가로챘다', async () => {
+    const el = await painted('<u-button autofocus>Remove</u-button><textarea></textarea>');
+    el.show();
+    await expect.poll(() => document.activeElement).toBe(el.firstElementChild);
+    await new Promise((r) => setTimeout(r, 200));
+    expect(document.activeElement).toBe(el.firstElementChild);
+  });
+
+  it('NEGATIVE: `autofocus` 가 끝내 초점을 받지 못하는 것이면 첫 입력칸이 받는다', async () => {
+    const el = await painted('<div autofocus tabindex="0" style="visibility:hidden">x</div><textarea></textarea>');
+    el.show();
+    await expect.poll(() => document.activeElement).toBe(el.lastElementChild);
+  });
+
   it('NEGATIVE: 받을 것이 없으면 호스트에 머문다', async () => {
     const el = await painted('<p>text</p>');
     el.show();
