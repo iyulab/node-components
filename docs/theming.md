@@ -140,7 +140,7 @@ Each role has five steps on a single **intensity** axis:
 --u-{role}-color-weaker    /* borders */
 --u-{role}-color-weak      /* graphics on the page background — fills, focus rings */
 --u-{role}-color           /* solid surfaces — carries --u-{role}-txt-color on top */
---u-{role}-color-strong    /* text and icons on the page background */
+--u-{role}-color-strong    /* text and icons on the page, a panel or a raised surface */
 ```
 
 The axis is intensity, but **the two darkest steps carry a contrast guarantee** and are therefore
@@ -149,7 +149,7 @@ bound to a usage:
 | Step | Guarantee (WCAG 2.2 — SC 1.4.3 text · SC 1.4.11 non-text) |
 |---|---|
 | `--u-{role}-color` | `--u-{role}-txt-color` on it ≥ 4.5 |
-| `--u-{role}-color-strong` | ≥ 4.5 against `--u-bg-color` |
+| `--u-{role}-color-strong` | ≥ 4.5 against `--u-bg-color`, `--u-panel-bg-color` and `--u-bg-color-raised` |
 | `--u-{role}-bg-color` | body text ≥ 4.5 · `-strong` icon on it ≥ 3.0 |
 
 Those two cannot be one step, because in dark the requirements point in **opposite directions**:
@@ -350,7 +350,7 @@ background is. If you derive, check the two that carry guarantees:
 
 ```
 contrast(--u-{role}-color,        --u-{role}-txt-color)  ≥ 4.5
-contrast(--u-{role}-color-strong, --u-bg-color)          ≥ 4.5
+contrast(--u-{role}-color-strong, --u-bg-color)          ≥ 4.5   (and --u-panel-bg-color, --u-bg-color-raised)
 ```
 
 The same applies when you override `--u-primary-color` outright — the built-in default is AA

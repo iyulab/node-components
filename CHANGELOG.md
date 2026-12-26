@@ -43,6 +43,10 @@
 
 ### Fixed
 
+- **Dark theme: coloured text is readable on panels, cards and table headers.** The `--u-{role}-color-strong` tokens were
+  checked against the page background only; on a raised surface all six roles were below 4.5:1 (3.7 to 4.4), and `danger`
+  on a panel too (4.3). Each is one step lighter, so links, focus rings, error text and status icons in the dark theme
+  look slightly lighter everywhere. A theme that sets these tokens itself is not affected.
 - **`<u-menu selection>`: a screen reader is told which item is chosen.** Items of a menu with `selection="single"` are
   `menuitemradio`, with `"multiple"` `menuitemcheckbox`, and carry `aria-checked`; they were plain menu items, and the mark
   was only drawn. In a menu that mixes choices and actions, write the role on the item that is a choice.

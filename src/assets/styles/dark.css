@@ -162,7 +162,8 @@
 
      ★**다만 두 단은 용도가 확정돼 있다** — 대비 요구가 서로 다르기 때문이다.
         `-color`  = **면**. `--u-*-txt-color` 가 그 위에 얹히므로 on-color 기준 4.5.
-        `-strong` = **글자·아이콘**. `--u-bg-color` 위에 놓이므로 바탕 기준 4.5.
+        `-strong` = **글자·아이콘**. 바탕 · 패널 · 올림면 어디에나 놓이므로 셋 모두에서 4.5
+     (바탕만 재던 때에는 패널 위의 danger 가 4.34, 표 머리 위에서는 여섯 역할 전부 미달이었다).
      라이트에서는 바탕도 on-color 도 흰색이라 두 요구가 한 조건으로 합쳐지지만,
      **다크에서는 정반대 방향**이다(바탕 #121212 · on-color #FFFFFF). 바탕에서 읽히는
      밝은 단은 흰 글자를 못 받고, 흰 글자를 받는 어두운 단은 바탕에서 안 읽힌다.
@@ -175,42 +176,42 @@
   --u-primary-color-weaker:      var(--u-blue-300);
   --u-primary-color-weak:        var(--u-blue-500);
   --u-primary-color:             var(--u-blue-600);  /* 면: 흰 글자 6.09 ✓ */
-  --u-primary-color-strong:      var(--u-blue-800);  /* 글자: 바탕 5.32 ✓ (700 은 4.05 ✗) */
+  --u-primary-color-strong:      var(--u-blue-900);  /* 글자: 올림면 5.26 ✓ (800 은 4.08 ✗) */
 
   /* info — 정보 안내 (primary 와 기본값은 같으나 역할이 다르다 — 브랜딩은 primary 만 바꾼다) */
   --u-info-color-weakest:        var(--u-blue-200);
   --u-info-color-weaker:         var(--u-blue-300);
   --u-info-color-weak:           var(--u-blue-500);
   --u-info-color:                var(--u-blue-600);
-  --u-info-color-strong:         var(--u-blue-800);
+  --u-info-color-strong:         var(--u-blue-900);
 
   /* secondary — 보조 브랜드 색(light.css 참조). primary 와 같은 단 구성이다. */
   --u-secondary-color-weakest:   var(--u-purple-200);
   --u-secondary-color-weaker:    var(--u-purple-300);
   --u-secondary-color-weak:      var(--u-purple-500);
   --u-secondary-color:           var(--u-purple-600);  /* 면: 흰 글자 6.03 ✓ */
-  --u-secondary-color-strong:    var(--u-purple-800);  /* 글자: 바탕 5.77 ✓ (700 은 4.17 ✗) */
+  --u-secondary-color-strong:    var(--u-purple-900);  /* 글자: 올림면 6.03 ✓ (800 은 4.42 ✗) */
 
   /* success — 성공 · 완료 */
   --u-success-color-weakest:     var(--u-green-200);
   --u-success-color-weaker:      var(--u-green-300);
   --u-success-color-weak:        var(--u-green-500);
   --u-success-color:             var(--u-green-600);
-  --u-success-color-strong:      var(--u-green-700);
+  --u-success-color-strong:      var(--u-green-800);
 
   /* warning — 주의 */
   --u-warning-color-weakest:     var(--u-yellow-200);
   --u-warning-color-weaker:      var(--u-yellow-300);
   --u-warning-color-weak:        var(--u-yellow-500);
   --u-warning-color:             var(--u-yellow-600);
-  --u-warning-color-strong:      var(--u-yellow-700);
+  --u-warning-color-strong:      var(--u-yellow-800);
 
   /* danger — 오류 · 위험 · 유효성 실패 */
   --u-danger-color-weakest:      var(--u-red-200);
   --u-danger-color-weaker:       var(--u-red-300);
   --u-danger-color-weak:         var(--u-red-500);
   --u-danger-color:              var(--u-red-600);  /* 면: 흰 글자 6.83 ✓ */
-  --u-danger-color-strong:       var(--u-red-800);  /* 글자: 바탕 4.87 ✓ (700 은 3.67 ✗) */
+  --u-danger-color-strong:       var(--u-red-900);  /* 글자: 올림면 5.14 ✓ (800 은 3.73 ✗) */
   /* Text Colors */
   --u-txt-color:             var(--u-neutral-900);
   --u-txt-color-inverse:     var(--u-neutral-100);

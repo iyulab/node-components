@@ -38,7 +38,7 @@ import { resolve, join } from 'path';
  *   | `-weaker`       | 면 위의 테두리                         | (todo ⑶ 참조) |
  *   | `-weak`         | 바탕 위의 그래픽 (진행바·별점·포커스링) | 3.0 (todo ⑵ — 다크 미달) |
  *   | `-color`        | **면** — `--u-*-txt-color` 를 받는다    | on-color 4.5 |
- *   | `-strong`       | **글자·아이콘** — 바탕 위               | 4.5 |
+ *   | `-strong`       | **글자·아이콘** — 바탕 · 패널 · 올림면 위 | 4.5 |
  *
  *   ★**면과 그래픽을 한 단에 겹쳐 둔 것이 알림 결함의 원인이었다.** `-weakest` 는
  *     진행바 버퍼(그래픽)에도 알림 배경(면)에도 쓰였는데, 그래픽으로 보이려면 진해야 하고
@@ -107,13 +107,15 @@ describe('역할 토큰 대비 계약', () => {
     describe(theme, () => {
       const t = loadTokens(theme);
 
-      it('`-strong` 은 바탕 위에서 본문 글자로 읽힌다 (AA 4.5)', () => {
+      it('`-strong` 은 바탕 · 패널 · 올림면 위에서 본문 글자로 읽힌다 (AA 4.5)', () => {
         // 1.16.0 에서는 라이트 warning 이 제외돼 있었다(yellow-700 = 1.66). 1.17.0 이
         // 그 단을 yellow-1000 으로 옮기면서 **제외가 사라졌다** — 역할 전부 단언한다.
         const fails: string[] = [];
         for (const role of ROLES) {
-          const c = contrast(t[`--u-${role}-color-strong`], t['--u-bg-color']);
-          if (c < AA_TEXT) fails.push(`--u-${role}-color-strong ${t[`--u-${role}-color-strong`]} on ${t['--u-bg-color']} = ${show(c)}`);
+          for (const surface of ['--u-bg-color', '--u-panel-bg-color', '--u-bg-color-raised']) {
+            const c = contrast(t[`--u-${role}-color-strong`], t[surface]);
+            if (c < AA_TEXT) fails.push(`--u-${role}-color-strong ${t[`--u-${role}-color-strong`]} on ${surface} ${t[surface]} = ${show(c)}`);
+          }
         }
         expect(fails).toEqual([]);
       });
