@@ -502,7 +502,7 @@ const RANGE_SEPARATOR = /\s*[~–—]\s*|\s+-\s+/;
  */
 export function parseDateRange(
   text: string,
-  options: { format?: DateTextFormat; locale?: LocaleTag; referenceDate?: Date } = {},
+  options: { format?: DateTextFormat; locale?: LocaleTag; referenceDate?: Date; openEnded?: boolean } = {},
 ): { start: string; end: string } | null {
   const t = asciiDigits(text).trim();
   if (!t) return null;
@@ -510,6 +510,11 @@ export function parseDateRange(
   if (parts.length === 1) {
     const iso = /^(\d{4}-\d{2}-\d{2})\/(\d{4}-\d{2}-\d{2})$/.exec(t);
     if (iso) parts = [iso[1], iso[2]];
+  }
+  const side = options.openEnded ? openSide(t, parts) : undefined;
+  if (side) {
+    const day = parseDate(side.text, options);
+    return day ? { start: '', end: '', [side.at]: day } : null;
   }
   if (parts.length > 2) return null;
   const start = parseDate(parts[0], options);
@@ -527,9 +532,19 @@ export function parseDateRange(
   return start <= end ? { start, end } : { start: end, end: start };
 }
 
-/** Writes a period as `{start} – {end}`, each day as {@link formatDateText} writes it. */
+/** The one day of a period open at the other end — `2026-12-01 ~`, `~ 2026-12-31`, `2026-12-01/..`, `../2026-12-31`. */
+function openSide(text: string, parts: string[]): { at: 'start' | 'end'; text: string } | undefined {
+  const iso = /^(?:([^/]+)\/\.\.|\.\.\/([^/]+))$/.exec(text);
+  if (iso) return iso[1] ? { at: 'start', text: iso[1] } : { at: 'end', text: iso[2] };
+  if (parts.length !== 2 || (parts[0] === '') === (parts[1] === '')) return undefined;
+  return parts[0] ? { at: 'start', text: parts[0] } : { at: 'end', text: parts[1] };
+}
+
+const joinRange = (start: string, end: string) => `${start} – ${end}`.trim();
+
+/** Writes a period as `{start} – {end}`, each day as {@link formatDateText} writes it. An empty end is an open one: `{start} –`. */
 export function formatDateRangeText(start: string, end: string, format: DateTextFormat = 'iso', locale?: LocaleTag): string {
-  return `${formatDateText(start, format, locale)} – ${formatDateText(end, format, locale)}`;
+  return joinRange(start && formatDateText(start, format, locale), end && formatDateText(end, format, locale));
 }
 
 /**
@@ -540,11 +555,13 @@ export function formatDateRangeText(start: string, end: string, format: DateText
  * start and `endTime` (default `23:59`) at the end, so a period of days covers them whole; one day
  * alone runs from `startTime` to `endTime` that day. A short second day takes the first day's year,
  * or the next year when it would otherwise fall before the first day. With `seconds`, both ends are
- * `YYYY-MM-DDTHH:mm:ss` (see {@link parseDateTime}).
+ * `YYYY-MM-DDTHH:mm:ss` (see {@link parseDateTime}). With `openEnded`, one end may be missing, as in {@link parseDateRange}.
  */
 export function parseDateTimeRange(
   text: string,
-  options: { format?: DateTextFormat; locale?: LocaleTag; referenceDate?: Date; startTime?: string; endTime?: string; seconds?: boolean } = {},
+  options: {
+    format?: DateTextFormat; locale?: LocaleTag; referenceDate?: Date; startTime?: string; endTime?: string; seconds?: boolean; openEnded?: boolean;
+  } = {},
 ): { start: string; end: string } | null {
   const t = asciiDigits(text).trim();
   if (!t) return null;
@@ -554,6 +571,11 @@ export function parseDateTimeRange(
   if (parts.length === 1 && t.includes('/')) {
     const iso = /^(\d{4}-\d{2}-\d{2}(?:T[\d:]+)?)[^/]*\/(\d{4}-\d{2}-\d{2}(?:T[\d:]+)?)/.exec(t);
     if (iso) parts = [iso[1], iso[2]];
+  }
+  const side = options.openEnded ? openSide(t, parts) : undefined;
+  if (side) {
+    const moment = parseDateTime(side.text, { ...options, defaultTime: side.at === 'start' ? startTime : endTime });
+    return moment ? { start: '', end: '', [side.at]: moment } : null;
   }
   if (parts.length > 2) return null;
   const start = parseDateTime(parts[0], { ...options, defaultTime: startTime });
@@ -582,5 +604,5 @@ export function parseDateTimeRange(
 
 /** Writes a period with times as `{start} – {end}`, each as {@link formatDateTimeText} writes it. */
 export function formatDateTimeRangeText(start: string, end: string, format: DateTextFormat = 'iso', locale?: LocaleTag, seconds = false): string {
-  return `${formatDateTimeText(start, format, locale, seconds)} – ${formatDateTimeText(end, format, locale, seconds)}`;
+  return joinRange(start && formatDateTimeText(start, format, locale, seconds), end && formatDateTimeText(end, format, locale, seconds));
 }

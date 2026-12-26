@@ -40,6 +40,8 @@
   "thisYear": "هذا العام",
   "quickRanges": "نطاقات سريعة",
   "rangeStartChosen": "البداية: {date}. اختر تاريخ النهاية.",
+  "fromThisDay": "من هذا اليوم",
+  "untilThisDay": "حتى هذا اليوم",
   "previousMonth": "الشهر السابق",
   "nextMonth": "الشهر التالي",
   "previousYear": "السنة السابقة",

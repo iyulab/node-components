@@ -40,6 +40,8 @@
   "thisYear": "ปีนี้",
   "quickRanges": "เลือกด่วน",
   "rangeStartChosen": "วันเริ่มต้น {date} เลือกวันสิ้นสุด",
+  "fromThisDay": "ตั้งแต่วันที่เลือก",
+  "untilThisDay": "จนถึงวันที่เลือก",
   "previousMonth": "เดือนก่อนหน้า",
   "nextMonth": "เดือนถัดไป",
   "previousYear": "ปีก่อนหน้า",

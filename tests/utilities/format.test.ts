@@ -353,6 +353,17 @@ describe('format utilities', () => {
     it.each(['', 'soon', '2026-10-01 ~ soon', '2026-10-01 ~ 2026-10-02 ~ 2026-10-03'])('does not read %j', (text) => {
       expect(parseDateRange(text, { referenceDate: ref })).toBeNull();
     });
+    it('reads a period with one end only when asked, and writes it back', () => {
+      const open = { openEnded: true };
+      expect(parseDateRange('2026-12-01 ~', open)).toEqual({ start: '2026-12-01', end: '' });
+      expect(parseDateRange('~ 2026-12-31', open)).toEqual({ start: '', end: '2026-12-31' });
+      expect(parseDateRange('../2026-12-31', open)).toEqual({ start: '', end: '2026-12-31' });
+      expect(parseDateRange('2026-12-01 ~ 2026-12-31', open)).toEqual({ start: '2026-12-01', end: '2026-12-31' });
+      expect(['~', '../..', 'soon ~'].map((text) => parseDateRange(text, open))).toEqual([null, null, null]);
+      expect(['2026-12-01 ~', '2026-12-01/..'].map((text) => parseDateRange(text))).toEqual([null, null]);
+      expect([formatDateRangeText('2026-12-01', ''), formatDateRangeText('', '2026-12-31')]).toEqual(['2026-12-01 –', '– 2026-12-31']);
+    });
+
     it('round-trips in a locale order', () => {
       const text = formatDateRangeText('2026-10-01', '2026-10-31', 'locale', 'de');
       expect(text).toBe('01.10.2026 – 31.10.2026');

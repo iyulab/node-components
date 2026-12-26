@@ -1,6 +1,7 @@
 import { html, PropertyValues } from "lit";
 import { customElement, property, state } from "lit/decorators.js";
 import { ifDefined } from "lit/directives/if-defined.js";
+import '../button/UButton.js';
 import '../icon-button/UIconButton.js';
 
 import { UElement } from "../UElement.js";
@@ -49,9 +50,9 @@ export interface CalendarDaySelectDetail {
 }
 
 export interface CalendarRangeSelectDetail {
-  /** First day of the chosen range (ISO), never after `end`. */
+  /** First day of the chosen range (ISO), never after `end`. `''` when the range is open there (`open-ended` only). */
   start: string;
-  /** Last day of the chosen range (ISO), never before `start`. */
+  /** Last day of the chosen range (ISO), never before `start`. `''` when the range is open there (`open-ended` only). */
   end: string;
 }
 
@@ -169,6 +170,9 @@ export class UCalendar extends UElement {
   @property({ type: String }) start?: string;
   /** Last day of the selected range (ISO). `selection="range"` only. */
   @property({ type: String }) end?: string;
+  /** `selection="range"`: a range may have only a first or only a last day. Two buttons under the days take the first day
+   *  picked as one or the other, and a `start` or `end` alone is drawn as a range without that end. */
+  @property({ type: Boolean, attribute: 'open-ended' }) openEnded: boolean = false;
   /** Earliest selectable day (ISO), inclusive. */
   @property({ type: String }) min?: string;
   /** Latest selectable day (ISO), inclusive. */
@@ -235,7 +239,7 @@ export class UCalendar extends UElement {
 
   /** 처음 보일 날 — 고른 첫 날, 없으면 오늘(오늘이 `min`/`max` 밖이면 가까운 끝). */
   private openingDay(): Date {
-    const chosen = this.selection === 'range' ? this.start : this.chosenDays()[0];
+    const chosen = this.selection === 'range' ? this.start || this.end : this.chosenDays()[0];
     if (chosen) return parseISODate(chosen);
     const today = new Date();
     if (this.min && isOutOfRange(today, this.min)) return parseISODate(this.min);
@@ -273,6 +277,10 @@ export class UCalendar extends UElement {
       <div class="months" @pointerleave=${this.handlePointerLeave}>
         ${months.map((month, i) => this.renderMonth(month, weekdayLabels, i === 0, i === months.length - 1, nav, range))}
       </div>
+      ${this.openEnded && this.selection === 'range' ? html`<div class="open-ends" part="calendar-open-ends">
+        <u-button appearance="plain" size="sm" ?disabled=${!this.anchor} ${delegate('click', () => this.finish('start'))}>${Locale.getValue('fromThisDay')}</u-button>
+        <u-button appearance="plain" size="sm" ?disabled=${!this.anchor} ${delegate('click', () => this.finish('end'))}>${Locale.getValue('untilThisDay')}</u-button>
+      </div>` : ''}
       <span class="status" role="status">${this.anchor
         ? Locale.getValue('rangeStartChosen', { date: formatDate(this.anchor, { dateStyle: 'long', calendar: 'gregory' }) })
         : ''}</span>
@@ -325,6 +333,8 @@ export class UCalendar extends UElement {
     if (this.selection !== 'range') return undefined;
     if (this.anchor) return ordered(this.anchor, this.hoverDate ?? this.focusedDate);
     if (this.start && this.end) return ordered(parseISODate(this.start), parseISODate(this.end));
+    if (this.openEnded && this.start) return [parseISODate(this.start), new Date(8.64e15)];
+    if (this.openEnded && this.end) return [new Date(-8.64e15), parseISODate(this.end)];
     return undefined;
   }
 
@@ -474,11 +484,27 @@ export class UCalendar extends UElement {
       return;
     }
     const [start, end] = ordered(this.anchor, date);
+    this.take(toISODate(start), toISODate(end));
+  }
+
+  private take(start: string, end: string): void {
     this.anchor = undefined;
     this.hoverDate = undefined;
-    this.start = toISODate(start);
-    this.end = toISODate(end);
-    this.fire<CalendarRangeSelectDetail>('range-select', { detail: { start: this.start, end: this.end } });
+    this.start = start || undefined;
+    this.end = end || undefined;
+    this.fire<CalendarRangeSelectDetail>('range-select', { detail: { start, end } });
+  }
+
+  /** `open-ended` — the first day picked becomes one end, and the other stays open. */
+  private finish(side: 'start' | 'end'): void {
+    if (!this.anchor) return;
+    const day = toISODate(this.anchor);
+    // Focus lands on the day picked, also when the arrows have since turned to other months.
+    if (this.dayButton(this.anchor)) this.focusedDate = this.anchor;
+    else this.showDate(this.anchor);
+    this.take(side === 'start' ? day : '', side === 'end' ? day : '');
+    // The button goes out with the anchor. A picker that closed has already taken focus back.
+    void this.keepFocus();
   }
 
   private handlePointerLeave = () => {

@@ -40,6 +40,8 @@
   "thisYear": "올해",
   "quickRanges": "빠른 선택",
   "rangeStartChosen": "시작일 {date}. 종료일을 고르세요.",
+  "fromThisDay": "이날부터",
+  "untilThisDay": "이날까지",
   "previousMonth": "이전 달",
   "nextMonth": "다음 달",
   "previousYear": "이전 해",

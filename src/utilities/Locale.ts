@@ -66,6 +66,9 @@ export type LocaleMessageKey =
   | 'quickRanges'
   // 범위 달력에서 첫 날(앵커)을 고른 순간의 상태 공지 — 화면에는 띠가 보이지만 스크린리더는 «선택됨» 하나만 듣는다.
   | 'rangeStartChosen'
+  // 한쪽이 열린 기간 — 고른 날을 처음이나 끝으로 삼고 다른 쪽은 비운다.
+  | 'fromThisDay'
+  | 'untilThisDay'
   | 'previousMonth'
   | 'nextMonth'
   | 'previousYear'

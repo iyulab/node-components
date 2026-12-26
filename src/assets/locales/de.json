@@ -40,6 +40,8 @@
   "thisYear": "Dieses Jahr",
   "quickRanges": "Schnellauswahl",
   "rangeStartChosen": "Beginn: {date}. Wählen Sie das Enddatum.",
+  "fromThisDay": "Ab diesem Tag",
+  "untilThisDay": "Bis zu diesem Tag",
   "previousMonth": "Vorheriger Monat",
   "nextMonth": "Nächster Monat",
   "previousYear": "Vorheriges Jahr",

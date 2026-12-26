@@ -40,6 +40,8 @@
   "thisYear": "Этот год",
   "quickRanges": "Быстрый выбор",
   "rangeStartChosen": "Начало: {date}. Выберите дату окончания.",
+  "fromThisDay": "С этого дня",
+  "untilThisDay": "По этот день",
   "previousMonth": "Предыдущий месяц",
   "nextMonth": "Следующий месяц",
   "previousYear": "Предыдущий год",

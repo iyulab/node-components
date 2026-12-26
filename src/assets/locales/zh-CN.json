@@ -40,6 +40,8 @@
   "thisYear": "今年",
   "quickRanges": "快速选择",
   "rangeStartChosen": "开始日期 {date}。请选择结束日期。",
+  "fromThisDay": "从这天起",
+  "untilThisDay": "到这天为止",
   "previousMonth": "上个月",
   "nextMonth": "下个月",
   "previousYear": "上一年",

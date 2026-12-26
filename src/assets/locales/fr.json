@@ -40,6 +40,8 @@
   "thisYear": "Cette année",
   "quickRanges": "Plages rapides",
   "rangeStartChosen": "Début : {date}. Choisissez la date de fin.",
+  "fromThisDay": "À partir de ce jour",
+  "untilThisDay": "Jusqu’à ce jour",
   "previousMonth": "Mois précédent",
   "nextMonth": "Mois suivant",
   "previousYear": "Année précédente",

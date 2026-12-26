@@ -40,6 +40,8 @@
   "thisYear": "This year",
   "quickRanges": "Quick ranges",
   "rangeStartChosen": "Start: {date}. Choose the end date.",
+  "fromThisDay": "From this day",
+  "untilThisDay": "Until this day",
   "previousMonth": "Previous month",
   "nextMonth": "Next month",
   "previousYear": "Previous year",

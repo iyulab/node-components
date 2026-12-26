@@ -13,17 +13,18 @@ export type DateRangePresetName =
 /**
  * A quick range the app defines — a fiscal quarter, "since the last release". `range` runs when
  * the preset is drawn and when it is picked, so a relative range stays current. It returns the
- * two ends as `Date`s (local calendar days) or ISO `YYYY-MM-DD` strings, in either order.
+ * two ends as `Date`s (local calendar days) or ISO `YYYY-MM-DD` strings, in either order. `null` leaves that end
+ * open — «since the last release» — in a picker with `open-ended`; in another picker such a preset is disabled.
  */
 export interface DateRangePreset {
   label: string;
-  range: () => [Date | string, Date | string];
+  range: () => [Date | string | null, Date | string | null];
 }
 
 /** What the `presets` property takes — built-in names and app-defined presets, in display order. */
 export type DateRangePresetOption = DateRangePresetName | DateRangePreset;
 
-/** A preset ready to draw: its label and its two ISO ends, earliest first. */
+/** A preset ready to draw: its label and its two ISO ends, earliest first (`''` = open). */
 export interface ResolvedPreset {
   label: string;
   start: string;
@@ -58,7 +59,7 @@ export const BUILTIN_PRESETS: Record<DateRangePresetName, Builtin> = {
   thisYear: { key: 'thisYear', range: t => [new Date(t.getFullYear(), 0, 1), new Date(t.getFullYear(), 11, 31)] },
 };
 
-const toISO = (v: Date | string) => (typeof v === 'string' ? toISODate(parseISODate(v)) : toISODate(v));
+const toISO = (v: Date | string | null) => (v === null ? '' : typeof v === 'string' ? toISODate(parseISODate(v)) : toISODate(v));
 
 /**
  * Resolves the `presets` list against `today` — labels through the active locale, ends as ISO
@@ -86,5 +87,5 @@ export function resolvePresets(
 }
 
 function ordered(label: string, a: string, b: string): ResolvedPreset {
-  return a <= b ? { label, start: a, end: b } : { label, start: b, end: a };
+  return a <= b || !b ? { label, start: a, end: b } : { label, start: b, end: a };
 }

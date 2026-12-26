@@ -22,6 +22,14 @@ export const styles = css`
     max-inline-size: var(--calendar-month-max-width, 24rem);
   }
 
+  .open-ends {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 4px;
+    padding-top: 4px;
+  }
+
   .calendar-header {
     display: flex;
     flex-direction: row;

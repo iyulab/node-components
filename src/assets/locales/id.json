@@ -40,6 +40,8 @@
   "thisYear": "Tahun ini",
   "quickRanges": "Rentang cepat",
   "rangeStartChosen": "Mulai: {date}. Pilih tanggal akhir.",
+  "fromThisDay": "Mulai tanggal ini",
+  "untilThisDay": "Sampai tanggal ini",
   "previousMonth": "Bulan sebelumnya",
   "nextMonth": "Bulan berikutnya",
   "previousYear": "Tahun sebelumnya",

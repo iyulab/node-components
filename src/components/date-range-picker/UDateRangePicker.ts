@@ -36,25 +36,33 @@ export type { DateRangePreset, DateRangePresetName, DateRangePresetOption } from
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const ISO_DATE_TIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/;
+/** The end a range does not have, as ISO 8601-2 writes it. */
+const OPEN = '..';
 
 /** Splits `"start/end"` into its two halves — ISO dates, or in `mode="datetime"` ISO date-times read
  *  as this browser's wall clock (a half with an offset is an instant — `toLocalDateTime`), or as
- *  written with `local` off; `undefined` unless both halves have that shape. */
-function parseInterval(value: string | undefined, mode: DateRangePickerMode, local = true): { start: string; end: string } | undefined {
+ *  written with `local` off; `undefined` unless both halves have that shape. With `openEnded` one half may be `..`,
+ *  and reads as `''`. */
+function parseInterval(
+  value: string | undefined, { mode, openEnded }: { mode: DateRangePickerMode; openEnded: boolean }, local = true,
+): { start: string; end: string } | undefined {
   if (!value) return undefined;
-  const [start, end, ...rest] = value.split('/');
+  const [start = '', end = '', ...rest] = value.split('/');
   const shape = mode === 'datetime' ? ISO_DATE_TIME : ISO_DATE;
-  if (rest.length || !shape.test(start ?? '') || !shape.test(end ?? '')) return undefined;
-  return mode === 'datetime' && local ? { start: toLocalDateTime(start), end: toLocalDateTime(end) } : { start, end };
+  const open = (half: string) => openEnded && half === OPEN;
+  if (rest.length || (open(start) && open(end)) || ![start, end].every((half) => open(half) || shape.test(half))) return undefined;
+  const read = (half: string) => (open(half) ? '' : mode === 'datetime' && local ? toLocalDateTime(half) : half);
+  return { start: read(start), end: read(end) };
 }
 
-/** Whether `start` comes after `end` — by day in `date` mode, by instant in `datetime` mode. */
+/** Whether `start` comes after `end` — by day in `date` mode, by instant in `datetime` mode. An open range cannot. */
 function reversed(start: string, end: string, mode: DateRangePickerMode): boolean {
+  if (!start || !end) return false;
   return mode === 'datetime' ? new Date(start).getTime() > new Date(end).getTime() : start > end;
 }
 
 /** The ISO day of a half (`YYYY-MM-DD` either way) — a half with an offset on this browser's wall clock. */
-const dayPart = (half: string) => splitDateTime(half).day;
+const dayPart = (half: string) => half && splitDateTime(half).day;
 
 
 /**
@@ -89,6 +97,8 @@ const dayPart = (half: string) => splitDateTime(half).day;
  * whose range reaches outside `min`/`max` is disabled; the one equal to the current range is
  * marked `aria-pressed="true"`. Relative ranges are computed when drawn.
  *
+ * `open-ended` lets a period have one end only — «since …», «until …» (`2026-12-01/..`, `../2026-12-31`).
+ *
  * The calendar week starts on the active locale's first day of the week (same as `u-date-picker`);
  * `thisWeek` and `lastWeek` follow it.
  *
@@ -108,6 +118,7 @@ const dayPart = (half: string) => splitDateTime(half).day;
  * @csspart calendar-weekdays - a weekday header row
  * @csspart calendar-grid - a date grid
  * @csspart calendar-week - one week row inside a date grid
+ * @csspart calendar-open-ends - the row of the two buttons that leave one end open (`open-ended`)
  * @csspart day - a date cell button
  * @csspart calendar-time - the row holding the start and end time inputs (`mode="datetime"` only)
  * @csspart time-input - a time-of-day input (`mode="datetime"` only)
@@ -221,16 +232,20 @@ export class UDateRangePicker extends UFormControlElement<string> {
    *  reads and shows `HH:mm:ss`, and a whole day ends at `23:59:59`. */
   @property({ type: Boolean, reflect: true }) seconds: boolean = false;
 
+  /** A period may have one end only, «since …» or «until …»: the value is then `2026-12-01/..` or `../2026-12-31`
+   *  (ISO 8601-2). Type `2026-12-01 ~` or `~ 2026-12-31`, or pick a day in the calendar and one of the two buttons under it. */
+  @property({ type: Boolean, reflect: true, attribute: 'open-ended' }) openEnded: boolean = false;
+
   /** Start of the range — the ISO day, or in `mode="datetime"` the ISO date-time; `undefined` when
-   *  there is no complete range. */
+   *  there is no range, or it is open there. */
   get start(): string | undefined {
-    return parseInterval(this.value, this.mode, false)?.start;
+    return parseInterval(this.value, this, false)?.start || undefined;
   }
 
   /** End of the range — the ISO day, or in `mode="datetime"` the ISO date-time; `undefined` when
-   *  there is no complete range. */
+   *  there is no range, or it is open there. */
   get end(): string | undefined {
-    return parseInterval(this.value, this.mode, false)?.end;
+    return parseInterval(this.value, this, false)?.end || undefined;
   }
 
   @query('.container', true) containerEl?: HTMLElement;
@@ -265,11 +280,11 @@ export class UDateRangePicker extends UFormControlElement<string> {
       });
     },
     dayOf: (text) => {
-      const start = this.parseTyped(text)?.start;
-      return start ? dayPart(start) : null;
+      const range = this.parseTyped(text);
+      return range ? dayPart(range.start || range.end) : null;
     },
     shown: () => {
-      const range = parseInterval(this.value, this.mode);
+      const range = parseInterval(this.value, this);
       if (!range) return this.value ?? '';
       return this.mode === 'datetime'
         ? formatDateTimeRangeText(range.start, range.end, this.format, undefined, this.seconds)
@@ -291,7 +306,7 @@ export class UDateRangePicker extends UFormControlElement<string> {
     // A reversed range set from code is put in order — the picker never holds end < start.
     // Not a user action, so no `change` (same as any programmatic assignment).
     if (changed.has('value')) {
-      const range = parseInterval(this.value, this.mode);
+      const range = parseInterval(this.value, this);
       if (range && reversed(range.start, range.end, this.mode)) this.value = `${range.end}/${range.start}`;
     }
     // `confirm`: each opening starts from the value, and a value committed another way while the
@@ -312,29 +327,35 @@ export class UDateRangePicker extends UFormControlElement<string> {
 
   /** The times the working range has — or, without one, the ones the next range takes. */
   private workingTimes(): { start: string; end: string } {
-    const range = parseInterval(this.timeSource, this.mode);
+    const range = parseInterval(this.timeSource, this);
     if (this.mode !== 'datetime' || !range) return this.pendingTimes ?? this.wholeDay;
-    return { start: splitDateTime(range.start, true).time, end: splitDateTime(range.end, true).time };
+    const whole = this.pendingTimes ?? this.wholeDay;
+    return {
+      start: range.start ? splitDateTime(range.start, true).time : whole.start,
+      end: range.end ? splitDateTime(range.end, true).time : whole.end,
+    };
   }
 
   /** The value for two days (and, in `mode="datetime"`, two times), earlier first. */
   private build(startDay: string, endDay: string, times: { start: string; end: string }): string {
-    if (this.mode !== 'datetime') return `${startDay}/${endDay}`;
-    const start = toDateTimeOffset(startDay, times.start);
-    const end = toDateTimeOffset(endDay, times.end);
-    return reversed(start, end, this.mode) ? `${end}/${start}` : `${start}/${end}`;
+    const half = (day: string, time: string) => (day && this.mode === 'datetime' ? toDateTimeOffset(day, time) : day);
+    const start = half(startDay, times.start);
+    const end = half(endDay, times.end);
+    return reversed(start, end, this.mode) ? `${end}/${start}` : `${start || OPEN}/${end || OPEN}`;
   }
 
   /** Typed text as a range — days, or in `mode="datetime"` local date-times. A day typed without a
    *  time keeps the working range's time at that end. */
   private parseTyped(text: string): { start: string; end: string } | null {
-    if (this.mode !== 'datetime') return parseDateRange(text, { format: this.format });
+    const { format, openEnded, seconds } = this;
+    if (this.mode !== 'datetime') return parseDateRange(text, { format, openEnded });
     const times = this.workingTimes();
-    return parseDateTimeRange(text, { format: this.format, startTime: times.start, endTime: times.end, seconds: this.seconds });
+    return parseDateTimeRange(text, { format, openEnded, seconds, startTime: times.start, endTime: times.end });
   }
 
   protected shouldValidate(changed: PropertyValues): boolean {
-    return super.shouldValidate(changed) || changed.has('min') || changed.has('max') || changed.has('isDateDisabled');
+    return super.shouldValidate(changed) || changed.has('min') || changed.has('max') || changed.has('isDateDisabled')
+      || changed.has('openEnded');
   }
 
   protected updated(changed: PropertyValues): void {
@@ -348,7 +369,7 @@ export class UDateRangePicker extends UFormControlElement<string> {
     if (changed.has('open') && this.open) {
       // The calendar renders only while open, so a stale half-picked range never survives a
       // reopen. Focus waits for the popover's own update (it is `visibility: hidden` until then).
-      this.textEntry.calendarOpened(this.start ? dayPart(this.start) : new Date());
+      this.textEntry.calendarOpened(dayPart(this.start ?? this.end ?? '') || new Date());
     }
   }
 
@@ -431,18 +452,19 @@ export class UDateRangePicker extends UFormControlElement<string> {
   private renderCalendar() {
     const presets = resolvePresets(this.presets, new Date(), name =>
       devWarnOnce(`date-range-preset:${name}`, `u-date-range-picker: unknown preset "${name}" — it is not listed.`));
-    const working = parseInterval(this.working, this.mode);
+    const working = parseInterval(this.working, this);
     const showClear = this.clearable && !!this.working;
     return html`
       <div class="body">
         ${presets.length ? this.renderPresets(presets) : ''}
         <div class="calendar" part="calendar" ${delegate('mousedown', this.textEntry.holdFocus)}>
           <u-calendar
-            exportparts="calendar-month, calendar-header, calendar-title, calendar-weekdays, calendar-grid, calendar-week, day"
+            exportparts="calendar-month, calendar-header, calendar-title, calendar-weekdays, calendar-grid, calendar-week, calendar-open-ends, day"
             selection="range"
+            ?open-ended=${this.openEnded}
             visible-months="2"
-            .start=${working && dayPart(working.start)}
-            .end=${working && dayPart(working.end)}
+            .start=${working && (dayPart(working.start) || undefined)}
+            .end=${working && (dayPart(working.end) || undefined)}
             .min=${this.min}
             .max=${this.max}
             .isDateDisabled=${this.isDateDisabled}
@@ -471,12 +493,14 @@ export class UDateRangePicker extends UFormControlElement<string> {
   private renderTimeRow() {
     if (this.mode !== 'datetime') return '';
     const times = this.workingTimes();
+    const range = parseInterval(this.working, this);
     return html`
       <div class="calendar-time" part="calendar-time">
         <label class="time-field">${Locale.getValue('startTime')}
           <input type="time" class="time-input" part="time-input"
             step=${ifDefined(this.seconds ? '1' : undefined)}
             .value=${normalizeTime(times.start, this.seconds)}
+            ?disabled=${!!range && !range.start}
             @change=${(e: Event) => this.handleTimeChange('start', e)}
           />
         </label>
@@ -484,6 +508,7 @@ export class UDateRangePicker extends UFormControlElement<string> {
           <input type="time" class="time-input" part="time-input"
             step=${ifDefined(this.seconds ? '1' : undefined)}
             .value=${normalizeTime(times.end, this.seconds)}
+            ?disabled=${!!range && !range.end}
             @change=${(e: Event) => this.handleTimeChange('end', e)}
           />
         </label>
@@ -498,7 +523,7 @@ export class UDateRangePicker extends UFormControlElement<string> {
     const time = normalizeTime((e.target as HTMLInputElement).value || this.wholeDay[which], this.seconds);
     const times = { ...this.workingTimes(), [which]: time };
     this.pendingTimes = times;
-    const range = parseInterval(this.working, this.mode);
+    const range = parseInterval(this.working, this);
     if (!range) return;
     const next = this.build(dayPart(range.start), dayPart(range.end), times);
     if (this.confirm) {
@@ -525,13 +550,14 @@ export class UDateRangePicker extends UFormControlElement<string> {
   /** A preset that reaches outside `min`/`max`, or starts or ends on a disabled day, is not
    *  offered — its label would promise a range the calendar itself refuses. */
   private unavailable(p: { start: string; end: string }): boolean {
-    return (!!this.min && p.start < this.min) || (!!this.max && p.end > this.max)
-      || this.endpointDisabled(p);
+    if (!p.start && !p.end) return true;
+    return (!this.openEnded && (!p.start || !p.end)) || (!!this.min && (p.start || p.end) < this.min)
+      || (!!this.max && (p.end || p.start) > this.max) || this.endpointDisabled(p);
   }
 
   /** Whether `isDateDisabled` refuses either end of the range (the days between may be disabled). */
   private endpointDisabled(p: { start: string; end: string }): boolean {
-    return !!this.isDateDisabled && (this.isDateDisabled(dayPart(p.start)) || this.isDateDisabled(dayPart(p.end)));
+    return [p.start, p.end].some((half) => !!half && !!this.isDateDisabled?.(dayPart(half)));
   }
 
   private handleRangeSelect = (e: CustomEvent<CalendarRangeSelectDetail>) => {
@@ -627,8 +653,9 @@ export class UDateRangePicker extends UFormControlElement<string> {
   protected setValidity(): void {
     let flags: ValidityStateFlags = {};
     let message = '';
-    const parsed = parseInterval(this.value, this.mode);
-    const range = parsed && { start: dayPart(parsed.start), end: dayPart(parsed.end) };
+    const parsed = parseInterval(this.value, this);
+    // An open range is held to the limits by the end it has.
+    const range = parsed && { start: dayPart(parsed.start || parsed.end), end: dayPart(parsed.end || parsed.start) };
 
     if (this.textEntry.unreadable) {
       flags = { badInput: true };

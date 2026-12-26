@@ -44,6 +44,23 @@ exported as `parseDateRange` and `formatDateRangeText`.
   min="2026-01-01" max="2026-12-31" value="2026-03-01/2026-03-31"></u-date-range-picker>
 ```
 
+### A period open at one end (`open-ended`)
+
+`open-ended` lets a period have one end only: «since …» and «until …». The value is then `2026-12-01/..` or
+`../2026-12-31` (ISO 8601-2), and the getter of the missing end returns `undefined`. Type `2026-12-01 ~` or `~ 2026-12-31`, or
+pick a day in the calendar and press **From this day** or **Until this day** under it; a second day still completes a closed
+period. The text box shows `2026-12-01 –`. `min` and `max` hold the end that is there. An app-defined preset leaves an end open with `null`:
+
+```html
+<u-date-range-picker name="due" label="Due" open-ended clearable value="../2026-12-31"></u-date-range-picker>
+```
+
+```ts
+picker.presets = ['thisMonth', { label: 'Since the last release', range: () => ['2026-12-23', null] }];
+```
+
+Without `open-ended` such a value or text reports `badInput`.
+
 ### Date and time (`mode="datetime"`)
 
 `mode="datetime"` adds a start time and an end time under the calendar (labelled inputs). Each half of
@@ -140,8 +157,9 @@ picker.addEventListener('change', () => {
 |----------|------|---------|---------|-------------|
 | `mode` | `'date' \| 'datetime'` | `'date'` | ✓ | `datetime` adds start and end times; each half becomes an ISO-8601 `DateTimeOffset` |
 | `value` | `string` | — | — | The range as `YYYY-MM-DD/YYYY-MM-DD` (start first), or two `DateTimeOffset`s in `mode="datetime"` |
-| `start` | `string` (read-only) | — | — | Start of the range (ISO day, or date-time in `mode="datetime"`), `undefined` without a complete range |
-| `end` | `string` (read-only) | — | — | End of the range (ISO day, or date-time in `mode="datetime"`), `undefined` without a complete range |
+| `start` | `string` (read-only) | — | — | Start of the range (ISO day, or date-time in `mode="datetime"`), `undefined` without a range or when it is open there |
+| `end` | `string` (read-only) | — | — | End of the range (ISO day, or date-time in `mode="datetime"`), `undefined` without a range or when it is open there |
+| `openEnded` | `boolean` | `false` | ✓ | Attribute `open-ended`. A period may have one end only (see «A period open at one end») |
 | `min` | `string` | — | — | Earliest selectable day (ISO `YYYY-MM-DD`), inclusive |
 | `max` | `string` | — | — | Latest selectable day (ISO `YYYY-MM-DD`), inclusive |
 | `appearance` | `'outlined'\|'soft'\|'underlined'\|'plain'` | `'outlined'` | ✓ | How much chrome, as on `u-input`: `outlined` · `soft` tinted face · `underlined` bottom line only · `plain` no chrome — reads as text, e.g. between previous/next buttons; the focus ring still shows |
@@ -201,6 +219,7 @@ Validation: `required` with no value → `valueMissing`; a value that is not two
 | `calendar-weekdays` | A weekday header row |
 | `calendar-grid` | A date grid |
 | `calendar-week` | One week row inside a date grid |
+| `calendar-open-ends` | The row of the two buttons that leave one end open (`open-ended`) |
 | `day` | A date cell button |
 | `calendar-time` | The row holding the start and end time inputs (`mode="datetime"` only) |
 | `time-input` | A time-of-day input (`mode="datetime"` only) |

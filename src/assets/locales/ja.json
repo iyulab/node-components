@@ -40,6 +40,8 @@
   "thisYear": "今年",
   "quickRanges": "クイック選択",
   "rangeStartChosen": "開始日 {date}。終了日を選んでください。",
+  "fromThisDay": "この日から",
+  "untilThisDay": "この日まで",
   "previousMonth": "前月",
   "nextMonth": "翌月",
   "previousYear": "前の年",

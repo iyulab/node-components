@@ -21,6 +21,9 @@
 - **`u-carousel` for a wall display:** `autoplay-wait` keeps a page until every `u-auto-scroll` in it has shown its end, `data-interval` on a slide sets that slide's own time, `countdown` writes the seconds to the next page, and `toggleRotation()` presses the stop button from code. New part `countdown`.
 - **`u-auto-scroll` says where it is:** `range-change` («6–12 of 22»), `complete` at the end of a round, `remaining`, and `once` to stay at the end. `item-pause` sets the wait at each item apart from the wait at the top and the end.
 - `u-relative-time` takes `format="duration"` («4 hours 52 minutes», kept current), sets `past` and fires `pass` when the moment has come. `formatDuration()` gives the same words. New locale keys `nextSlideIn` · `slideRotationStopped` · `noNewValues`.
+- `u-date-range-picker` `open-ended`: a period with one end only, «since …» or «until …» — `2026-12-01/..`, `../2026-12-31`. Type
+  `2026-12-01 ~`, or pick a day in the calendar and press the button under it. A preset leaves an end open with `null`. `u-calendar`
+  has the same `open-ended` for `selection="range"`, and `parseDateRange` / `parseDateTimeRange` take `openEnded`.
 - `u-meter` takes `segments`: a value made of pieces, drawn one after another and read out by name.
 - `u-chip` has `disabled`, and `indicator="highlight"` shows a selected chip by a filled face that keeps its width. A `selectable` chip is at least `--u-target-size` tall and wide when that token is set.
 - **`<u-file-browser>` — one folder and everything people do in it** (`@iyulab/components/file-browser`). The app gives the folder's
