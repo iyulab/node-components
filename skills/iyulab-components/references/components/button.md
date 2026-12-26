@@ -50,6 +50,7 @@ Versatile button with multiple appearances. Renders as an `<a>` element when `hr
 | `size` | `'sm'\|'md'\|'lg'` | `'md'` | ✓ | Button size (font-size `--u-density` × 6/7 · × 1 · × 8/7 — 12/14/16px at the default density; padding, spinner, and icon slots scale proportionally). |
 | `rounded` | `boolean` | `false` | ✓ | Pill-shaped border radius |
 | `disabled` | `boolean` | `false` | ✓ | Disable the button |
+| `affixPlacement` | `'edge'\|'label'` | — | ✓ | Attribute `affix-placement`. Where `prefix`/`suffix` stand when the button is stretched: at its two edges (the default — a chevron at the end) or `label`, next to the label in the middle (a full-width «+ New order» on a phone). No difference at the button's natural width |
 | `disabledReason` | `string` | — | ✓ | Attribute `disabled-reason`. Why the button is disabled — shown on hover and focus and read as its description. See *Saying why a button is disabled* |
 | `loading` | `boolean` | `false` | ✓ | Show loading spinner; disables interaction |
 | `type` | `'button'\|'submit'\|'reset'` | `'button'` | — | Button `type` attribute |

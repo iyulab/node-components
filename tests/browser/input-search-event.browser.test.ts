@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { userEvent } from 'vitest/browser';
+import { server, userEvent } from 'vitest/browser';
 import '../../src/components/input/UInput.js';
+import { commit, compose } from './ime.js';
 import type { UInput } from '../../src/components/input/UInput.js';
 
 /**
@@ -99,5 +100,56 @@ describe('u-input type="search" — search { query }', () => {
     await userEvent.click(inner(input));
     await userEvent.keyboard('kim{Shift>}{Enter}{/Shift}');
     expect(seen).toEqual([]);
+  });
+});
+
+describe('u-input type="search" — commit-delay', () => {
+  beforeEach(() => { document.body.innerHTML = ''; });
+  const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+  it('commits once after typing pauses, and Enter does not commit the same query again', async () => {
+    const el = await mount({ type: 'search', 'commit-delay': '150' });
+    const seen = track(el);
+    await userEvent.click(inner(el));
+    await userEvent.keyboard('ab');
+    expect(seen).toEqual([]);
+    await expect.poll(() => seen).toEqual(['ab']);
+    await userEvent.keyboard('c{Enter}');
+    await pause(300);
+    expect(seen).toEqual(['ab', 'abc']);
+  });
+
+  it.skipIf(server.browser !== 'chromium')('waits out an IME composition, then counts the pause from its end', async () => {
+    const el = await mount({ type: 'search', 'commit-delay': '150' });
+    const seen = track(el);
+    await userEvent.click(inner(el));
+    await compose(['ㅅ', '서', '성']);
+    await pause(350);
+    expect(seen).toEqual([]);
+    await commit('성');
+    await expect.poll(() => seen).toEqual(['성']);
+  });
+
+  it('typing back to the committed query commits nothing', async () => {
+    const el = await mount({ type: 'search', 'commit-delay': '150', value: 'ab' });
+    const seen = track(el);
+    await userEvent.click(inner(el));
+    await userEvent.keyboard('{End}c{Backspace}');
+    await pause(350);
+    expect(seen).toEqual([]);
+  });
+
+  it('without it, and after the field is removed, a pause commits nothing', async () => {
+    const plain = await mount({ type: 'search' });
+    const seen = track(plain);
+    await userEvent.click(inner(plain));
+    await userEvent.keyboard('ab');
+    const el = await mount({ type: 'search', 'commit-delay': '150' });
+    const gone = track(el);
+    await userEvent.click(inner(el));
+    await userEvent.keyboard('ab');
+    el.remove();
+    await pause(350);
+    expect([seen, gone]).toEqual([[], []]);
   });
 });

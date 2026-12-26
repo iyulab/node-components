@@ -78,7 +78,7 @@ export type InputStepper = 'end' | 'sides';
  * 
  * @event input - 입력값이 변경될 때 발생
  * @event change - 값이 확정됐을 때 발생 — Enter 또는 blur 에서, 값이 바뀐 경우에만(네이티브 입력과 같다)
- * @event search - `type="search"` 에서 검색을 확정할 때(Enter · 지우기 버튼 · 값이 있는 Escape) — `detail.query` 는 앞뒤 공백을 걷은 값
+ * @event search - `type="search"` 에서 검색을 확정할 때(Enter · 지우기 버튼 · 값이 있는 Escape · `commit-delay` 만큼 치기를 멈춤) — `detail.query` 는 앞뒤 공백을 걷은 값
  */
 @customElement('u-input')
 // eslint-disable-next-line @typescript-eslint/no-unsafe-declaration-merging -- typed event listeners (the DOM's own `HTMLMediaElementEventMap` pattern): the merged addEventListener/removeEventListener overloads are implemented by EventTarget
@@ -118,6 +118,11 @@ export class UInput extends UFormControlElement<string> {
    * 누르는 수량 칸. 칸에 들어오면 숫자 전체가 골라져 바로 새 수를 칠 수 있고, 키보드로 누른 단추는 초점을 지킨다.
    */
   @property({ type: String, reflect: true }) stepper: InputStepper = 'end';
+  /**
+   * `type="search"` — 치기를 이만큼(ms) 멈추면 Enter 없이도 `search` 를 낸다. 비우면 멈춤으로는 내지 않는다(기본).
+   * IME 조합 중에는 세지 않고, 마지막으로 확정한 글과 같으면 내지 않는다. Enter · 지우기는 기다리지 않고 바로 낸다.
+   */
+  @property({ type: Number, attribute: 'commit-delay' }) commitDelay?: number;
   /** 입력 방향 정보 (dir 속성) */
   @property({ type: String }) dirname?: string;
   /** 모바일 키보드 타입 제한 */
@@ -213,6 +218,7 @@ export class UInput extends UFormControlElement<string> {
     this.groupObserver.disconnect();
     this.removeEventListener('focusin', this.handleHostFocusIn, true);
     this.cleanup(this.options);
+    this.cancelPauseCommit();
     super.disconnectedCallback();
   }
 
@@ -612,7 +618,12 @@ export class UInput extends UFormControlElement<string> {
     // 그 `input` 은 `isComposing` 을 싣고 호스트에서 다시 나간다(`relay`) — 소비자가 조합 단계를 거를 수 있다.
     const next = this.inputEl?.value;
     // compositionend 의 합성 보강이 이미 옮긴 값이면 다시 내지 않는다. 실제 이벤트는 언제나 낸다(Firefox 는 조합 끝 뒤에도 낸다).
-    if (!e.isTrusted && next === this.value) return;
+    if (!e.isTrusted && next === this.value) {
+      // 조합이 끝났다 — 조합 중에 미뤄 둔 멈춤을 이제 센다.
+      if (this.pauseFrom !== undefined) this.schedulePauseCommit(this.pauseFrom);
+      return;
+    }
+    this.schedulePauseCommit(this.pauseFrom ?? (this.value ?? '').trim());
     this.value = next;
     this.relay(e);
     // 친 글이 바뀌면 후보는 놓는다 — 남은 후보를 Enter 가 고르면 친 글이 덮인다.
@@ -779,8 +790,30 @@ export class UInput extends UFormControlElement<string> {
     if (this.type === 'search') this.fireSearch();
   }
 
+  /** 이번에 치기 시작하기 전의 검색어 — 멈췄을 때 이것과 같으면 새로 확정할 것이 없다. 세는 중이 아니면 없다. */
+  private pauseFrom?: string;
+  private pauseTimer?: ReturnType<typeof setTimeout>;
+
+  private schedulePauseCommit(from: string) {
+    clearTimeout(this.pauseTimer);
+    if (this.type !== 'search' || !(this.commitDelay! >= 0)) return;
+    this.pauseFrom = from;
+    if (this.composing) return;
+    this.pauseTimer = setTimeout(() => {
+      const query = (this.value ?? '').trim();
+      this.cancelPauseCommit();
+      if (query !== from) this.fireSearch();
+    }, this.commitDelay);
+  }
+
+  private cancelPauseCommit() {
+    clearTimeout(this.pauseTimer);
+    this.pauseFrom = undefined;
+  }
+
   /** 검색 확정 — 목록 소스의 검색어 모양(`{ query }`). */
   private fireSearch() {
+    this.cancelPauseCommit();
     this.fire<{ query: string }>('search', { detail: { query: (this.value ?? '').trim() }, cancelable: false });
   }
 
@@ -950,7 +983,7 @@ function blocksImplicitSubmission(el: Element): boolean {
 
 /** Custom events `<u-input>` dispatches (its `change`/`input` are the native form-control events). */
 export interface UInputEventMap {
-  /** A search was committed (`type="search"`: Enter, the clear button, or Escape clearing the value). `query` is trimmed. */
+  /** A search was committed (`type="search"`: Enter, the clear button, Escape clearing the value, or a pause of `commit-delay`). `query` is trimmed. */
   'search': CustomEvent<{ query: string }>;
 }
 

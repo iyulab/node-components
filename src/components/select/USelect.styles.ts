@@ -262,4 +262,10 @@ export const styles = css`
     }
   }
 
+
+  /* 종이에서는 누를 것이 없다 — 지우기와 펼침 화살표를 걷는다. */
+  @media print {
+    .suffix-item { display: none; }
+    .container { --_clear: 0 !important; }
+  }
 `;

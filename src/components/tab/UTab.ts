@@ -18,6 +18,8 @@ import { enumeratedValues } from "../../utilities/enumerated.js";
  * (칸형 탭 띠 — 공정마다 쌓인 일처럼 숫자가 탭을 고르는 이유일 때).
  */
 export type TabCountAppearance = 'badge' | 'plain' | 'figure';
+/** `u-tab` 개수의 뜻 — `neutral` 은 정보, `warning` · `negative` 는 손이 가야 하는 일. */
+export type TabCountTone = 'neutral' | 'warning' | 'negative';
 
 /**
  * 탭 아이템 — `u-tab-panel` 안에서는 패널을 고르는 탭(`role="tab"`), `href` 를 주면 `u-tab-nav` 안의
@@ -42,6 +44,7 @@ export class UTab extends UElement {
   static override enumerated = {
     ...super.enumerated,
     countAppearance: enumeratedValues<TabCountAppearance>()(['badge', 'plain', 'figure']),
+    countTone: enumeratedValues<TabCountTone>()(['neutral', 'warning', 'negative']),
   };
 
   static styles = [super.styles, styles];
@@ -75,6 +78,12 @@ export class UTab extends UElement {
    * 비우면 앱 전역 기본값(`UTab.countAppearance`).
    */
   @property({ type: String, attribute: 'count-appearance' }) countAppearance?: TabCountAppearance;
+
+  /**
+   * 개수의 뜻 — `neutral`(기본) · `warning` · `negative`(밀린 일처럼 손이 가야 하는 수). 0 이면 색을 입히지 않는다.
+   * 색만으로 뜻이 서지 않으므로 레이블이 말하게 한다(«지연»). `badge` 는 채운 알약, `plain` · `figure` 는 글자색이다.
+   */
+  @property({ type: String, attribute: 'count-tone' }) countTone?: TabCountTone;
 
   /**
    * 앱 전역 기본값 — 앱 시작 때 한 번 정한다(예: `UTab.countAppearance = 'plain'`). 이미 그려진 탭은 다음 렌더부터 따른다.
@@ -151,6 +160,10 @@ export class UTab extends UElement {
     return this.count != null && !Number.isNaN(this.count) && (this.countAppearance ?? UTab.countAppearance) === 'figure';
   }
 
+  private get toneClass(): string {
+    return this.count && (this.countTone === 'warning' || this.countTone === 'negative') ? this.countTone : '';
+  }
+
   private renderLabel(): TemplateResult {
     const appearance = this.countAppearance ?? UTab.countAppearance;
     return html`
@@ -158,7 +171,7 @@ export class UTab extends UElement {
       <bdi><slot></slot></bdi>
       ${this.count == null || Number.isNaN(this.count)
         ? nothing
-        : html`<span class="count ${appearance === 'plain' || appearance === 'figure' ? appearance : 'badge'}"
+        : html`<span class="count ${appearance === 'plain' || appearance === 'figure' ? appearance : 'badge'} ${this.toneClass}"
             part="count">${formatNumber(this.count)}</span>`}
       <span class="affix affix-suffix" ?hidden=${!this.affixes.has('suffix')}><slot name="suffix"></slot></span>
     `;

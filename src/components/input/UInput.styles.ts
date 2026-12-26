@@ -300,4 +300,11 @@ export const styles = css`
     }
   }
 
+
+  /* 종이에서는 누를 것이 없다 — 단추를 걷고 그 몫의 자리(--_icons 는 렌더가 요소에 쓴다)도 비우지 않는다. */
+  @media print {
+    .suffix-item, .side { display: none; }
+    .container { --_icons: 0 !important; }
+    :host([stepper="sides"]) .container.sides { --_side: 0px; }
+  }
 `;

@@ -461,6 +461,15 @@ export const styles = css`
     overflow-wrap: break-word;
   }
 
+  /* 늘어난 버튼에서도 아이콘이 레이블 옆에 — 셋을 한 덩어리로 가운데에 세운다. */
+  :host([affix-placement="label"]) button,
+  :host([affix-placement="label"]) a {
+    justify-content: center;
+  }
+  :host([affix-placement="label"]) .content {
+    flex: 0 1 auto;
+  }
+
   /* The label isolation wrapper takes the content box's centring, so an icon-only button keeps its icon in the middle
      (a bare inline wrapper would put the icon on a text baseline). */
   .content > bdi {

@@ -163,4 +163,10 @@ export const styles = css`
     }
   }
 
+
+  /* 종이에서는 누를 것이 없다 — 지우기 · 달력 버튼과 그 자리를 걷는다. */
+  @media print {
+    .suffix-item { display: none; }
+    .container { --_icons: 0 !important; }
+  }
 `;

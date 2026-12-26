@@ -35,6 +35,8 @@ export type ButtonColor =
   | "blue" | "green" | "red"
   | "orange" | "teal" | "cyan" | "purple" | "pink";
 export type ButtonSize = "sm" | "md" | "lg";
+/** 폭을 늘린 버튼에서 접두 · 접미의 자리 — `edge` 양 끝 · `label` 레이블 바로 옆. */
+export type ButtonAffixPlacement = "edge" | "label";
 
 /**
  * 클릭 가능한 버튼 컴포넌트입니다. href가 설정되면 앵커 태그로 렌더링됩니다.
@@ -97,6 +99,7 @@ export class UButton extends UElement {
     ]),
     size: enumeratedValues<ButtonSize>()(['sm', 'md', 'lg']),
     type: enumeratedValues<ButtonType>()(['button', 'submit', 'reset']),
+    affixPlacement: enumeratedValues<ButtonAffixPlacement>()(['edge', 'label']),
   };
 
   /** 외형 정도 — `solid`(기본) · `soft` · `outlined` · `plain` · `link` */
@@ -113,6 +116,11 @@ export class UButton extends UElement {
   @property({ type: String, reflect: true }) color?: ButtonColor;
   /** 버튼 크기. `font-size`만 변경하며 나머지는 `em` 단위라 비례 조정됨. */
   @property({ type: String, reflect: true }) size: ButtonSize = "md";
+  /**
+   * 폭을 늘린 버튼에서 접두 · 접미의 자리 — `edge`(기본) 버튼의 양 끝(고르기 버튼의 화살표) · `label` 레이블 바로 옆
+   * (휴대폰의 온폭 «+ 새 주문»). 제 폭의 버튼에서는 둘이 같다.
+   */
+  @property({ type: String, attribute: 'affix-placement', reflect: true }) affixPlacement?: ButtonAffixPlacement;
   /** 경계선 둥글게 여부 */
   @property({ type: Boolean, reflect: true }) rounded = false;
   /** 비활성화 여부 */

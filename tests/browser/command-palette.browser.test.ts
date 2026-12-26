@@ -274,3 +274,27 @@ describe('u-command-palette — matched text', () => {
     expect(marks(await search(items, 'Inv', true))).toEqual([[]]);
   });
 });
+
+describe('u-command-palette — a description in a narrow panel', () => {
+  beforeEach(() => { document.body.innerHTML = ''; });
+  const long = { id: 'a', label: 'Closing time', icon: 'check-lg', description: 'Settlement · Lee · just now · two in the morning is best, the bank check ends at one.' };
+  const rects = async (width: string) => {
+    const el = await mount([staticSource('s', 'Results', [long, { ...long, id: 'b', icon: undefined }])], `style="--command-palette-width: ${width}"`);
+    await open(el);
+    return [...el.shadowRoot!.querySelectorAll('.option')].map((option) => {
+      const at = (name: string) => option.querySelector(`.${name}`)?.getBoundingClientRect();
+      return { icon: at('option-icon'), label: at('option-label')!, description: at('option-description')! };
+    });
+  };
+
+  it('narrow: under the name, starting where the name starts', async () => {
+    const [withIcon, without] = await rects('360px');
+    for (const { label, description } of [withIcon, without]) {
+      expect(description.top).toBeGreaterThanOrEqual(label.bottom - 1);
+      expect(Math.abs(description.left - label.left)).toBeLessThan(1);
+      expect(label.height).toBeLessThan(30);
+    }
+    expect(withIcon.icon!.right).toBeLessThanOrEqual(withIcon.label.left);
+  });
+});
+

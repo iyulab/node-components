@@ -4,6 +4,11 @@
 
 ### Added
 
+- **`u-input type="search"` takes `commit-delay`** — `search` also fires when typing pauses that many ms, not during an IME
+  composition and not for a query already committed. Off by default.
+- **`u-tab` takes `count-tone`** (`warning` · `negative`) for a count that calls for action, such as «Overdue 2». A count of 0
+  is not coloured.
+- **`u-button` takes `affix-placement="label"`** — in a stretched button the icon stands next to the label, not at the edge.
 - **`after-show` and `after-hide`** on `u-dialog`, `u-drawer`, `u-command-palette`, `u-popover` and `u-tooltip`: the opening or
   closing has been drawn to its end. `after-hide` is the place to empty the content or remove the element. They fire
   however `open` was changed, also without a transition, and cannot be cancelled. In React: `onAfterShow` · `onAfterHide`.
@@ -43,6 +48,10 @@
 
 ### Fixed
 
+- `u-command-palette` in a narrow panel: a description goes under its name. Side by side, both were squeezed to a few letters and
+  broke over several lines.
+- `u-input`, `u-select` and the date pickers print without their buttons and arrow (− / +, clear, show password, calendar),
+  and without the room these take.
 - **Dark theme: coloured text is readable on panels, cards and table headers.** The `--u-{role}-color-strong` tokens were
   checked against the page background only; on a raised surface all six roles were below 4.5:1 (3.7 to 4.4), and `danger`
   on a panel too (4.3). Each is one step lighter, so links, focus rings, error text and status icons in the dark theme

@@ -125,6 +125,20 @@ export const styles = css`
     font-weight: var(--u-text-display-weight, 700);
     text-align: start;
   }
+  .count.badge.warning {
+    background-color: var(--u-warning-color, #FDD835);
+    color: var(--u-warning-txt-color, #000000);
+  }
+  .count.badge.negative {
+    background-color: var(--u-danger-color, #D32F2F);
+    color: var(--u-danger-txt-color, #FFFFFF);
+  }
+  .count.plain.warning, .count.figure.warning {
+    color: var(--u-warning-color-strong, #8A4A00);
+  }
+  .count.plain.negative, .count.figure.negative {
+    color: var(--u-danger-color-strong, #C62828);
+  }
 
   .remove-btn {
     flex-shrink: 0;

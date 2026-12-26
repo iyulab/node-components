@@ -73,6 +73,7 @@ export const styles = css`
     min-height: 0;
     overflow-y: auto;
     padding: var(--u-space-xs, 6px);
+    container-type: inline-size;
   }
   .listbox[hidden] {
     display: none;
@@ -116,6 +117,30 @@ export const styles = css`
     font-size: var(--u-text-label-size, 13px);
     color: var(--u-txt-color-weak, #616161);
     overflow-wrap: anywhere;
+  }
+  /* 좁으면 설명이 이름 아래로 간다 — 나란히 두면 둘 다 두세 글자 폭까지 눌려 꺾이고, 시작하는 자리가 항목마다 달랐다. */
+  @container (max-width: 30rem) {
+    .option {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-content: center;
+      row-gap: 0;
+      padding-block: var(--u-space-xs, 6px);
+    }
+    .option-icon {
+      grid-row: 1 / span 2;
+    }
+    .option-icon:nth-last-child(2) {
+      grid-row: 1;
+    }
+    .option-label,
+    .option-description {
+      grid-column: 1 / -1;
+    }
+    .option-icon ~ .option-label,
+    .option-icon ~ .option-description {
+      grid-column: 2;
+    }
   }
   /* 맞은 글자 — 색과 굵기로. 브라우저 기본의 노란 바탕은 걷는다. */
   .match {

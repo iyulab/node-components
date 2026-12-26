@@ -78,6 +78,7 @@ In both layouts a finger on a button leaves the on-screen keyboard as it is.
 | `maxlength` | `number` | — | — | Maximum character count |
 | `min` | `string` | — | — | Minimum value (number/date) |
 | `max` | `string` | — | — | Maximum value |
+| `commitDelay` | `number` | — | — | Attribute `commit-delay`. `type="search"`: also commit (`search`) after typing pauses this many ms. Waits out an IME composition and skips a query already committed. Unset: only `Enter`, clear and `Escape` commit |
 | `step` | `number` | — | — | Step increment used by both keyboard arrows and the stepper buttons below. Unset behaves like the native default of `1` |
 | `stepper` | `'end'\|'sides'` | `'end'` | ✓ | `type="number"`: small icons at the end, or a large button on each side of the number |
 | `pattern` | `string` | — | — | Regex validation pattern |
@@ -106,7 +107,7 @@ In both layouts a finger on a button leaves the on-screen keyboard as it is.
 |-------|-------------|
 | `input` | Fires on every keystroke, and when a combobox option is picked |
 | `change` | Fires when the value is committed — on `Enter` or on blur, and only if it changed (like a native `<input>`). On `Enter` inside a form it fires before the form submits. Picking a combobox option that changes the value fires `input` then `change` |
-| `search` | `type="search"` only — a search was committed: `Enter`, the clear button, or `Escape` (which clears a non-empty value; on an empty field `Escape` is left to the page, e.g. to close a dialog). `detail.query` is the value with surrounding spaces trimmed. This is the shape list sources take (`bindSource`, `u-list-page` in `@iyulab/enterprise`) |
+| `search` | `type="search"` only — a search was committed: `Enter`, a pause of `commit-delay` ms, the clear button, or `Escape` (which clears a non-empty value; on an empty field `Escape` is left to the page, e.g. to close a dialog). `detail.query` is the value with surrounding spaces trimmed. This is the shape list sources take (`bindSource`, `u-list-page` in `@iyulab/enterprise`) |
 
 ## Combobox keyboard
 
