@@ -130,6 +130,7 @@ function monthsOfYear(year: number): Date[] {
  * @csspart calendar-weekdays - the weekday header row
  * @csspart calendar-grid - the date grid
  * @csspart calendar-week - one week row inside the date grid
+ * @csspart calendar-open-ends - the row of the two buttons that leave one end open (`open-ended`)
  * @csspart day - a date cell button
  * @csspart month - a month cell button (`view="month"`)
  *

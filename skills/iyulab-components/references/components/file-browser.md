@@ -117,7 +117,7 @@ Backspace goes up · F2 renames · Ctrl/⌘+X, Ctrl/⌘+V move · Delete deletes
 | `fields` | `FileBrowserField[]` | `['modified', 'size', 'by']` | — | Built-in columns after the name |
 | `columns` | `FileBrowserColumn[]` | `[]` | — | Columns the app adds (`{ id, label, value, sortValue?, width?, align? }`) |
 | `selected` | `string[]` | `[]` | — | Ids of the selected items |
-| `sort` | `FileBrowserSort` | name, ascending | — | `{ column, direction }`. Pinned items and folders stay first |
+| `sort` | `FileBrowserSort` | `{ column: 'name', direction: 'ascending' }` | — | `{ column, direction }`. Pinned items and folders stay first |
 | `hostSorted` | `boolean` | `false` | ✓ | Attribute `host-sorted`. Keep the order given and only fire `sort-change` |
 | `view` | `'list' \| 'tile'` | `'list'` | ✓ | Rows with columns, or tiles |
 | `more` | `boolean` | `false` | ✓ | There is more to read |
