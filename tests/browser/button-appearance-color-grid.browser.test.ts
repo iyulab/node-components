@@ -142,18 +142,19 @@ describe('u-button appearance × color 격자', () => {
   it('색을 가진 plain 은 호버 면도 그 색이다 — 회색 호버가 위험 신호를 지우지 않는다', async () => {
     const danger = await mount({ appearance: 'plain', color: 'danger' });
     const bare = await mount({ appearance: 'plain' });
-    // 호스트에 `transition: all` 이 있어 호버 직후는 중간값이다 — 끝난 뒤 잰다.
-    const settle = () => new Promise((r) => setTimeout(r, 400));
-    await userEvent.hover(danger);
-    await settle();
-    const dangerHover = paintedColor(danger, 'host-bg');
-    await userEvent.hover(bare);
-    await settle();
-    const bareHover = paintedColor(bare, 'host-bg');
+    const plain = [danger, bare].map((el) => paintedColor(el, 'host-bg'));
     const probe = document.createElement('div');
     probe.style.backgroundColor = getComputedStyle(document.documentElement)
       .getPropertyValue('--u-danger-bg-color').trim();
     document.body.appendChild(probe);
+    // 호스트에 `transition: all` 이 있어 호버 직후는 중간값이다 — 정한 시간이 아니라 전환이 끝나기를 기다린다.
+    const hovered = async (el: HTMLElement, before: string) => {
+      await userEvent.hover(el);
+      await expect.poll(() => paintedColor(el, 'host-bg') !== before && el.getAnimations({ subtree: true }).length === 0, { timeout: 5000 }).toBe(true);
+      return paintedColor(el, 'host-bg');
+    };
+    const dangerHover = await hovered(danger, plain[0]);
+    const bareHover = await hovered(bare, plain[1]);
     expect(dangerHover).toBe(getComputedStyle(probe).backgroundColor);
     expect(dangerHover).not.toBe(bareHover);
   });
