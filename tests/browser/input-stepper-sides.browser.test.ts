@@ -107,6 +107,19 @@ describe('u-input stepper="sides"', () => {
     expect(selected()).toBe('12');
   });
 
+  it('keeps the whole number chosen after a step, so the number typed next replaces it', async () => {
+    const el = await mount({ value: '400' });
+    await userEvent.click(field(el));
+    await userEvent.keyboard('{ArrowDown}');
+    await el.updateComplete;
+    await userEvent.keyboard('30');
+    expect(el.value).toBe('30');
+    await userEvent.click(button(el, 'increment'));
+    await el.updateComplete;
+    await userEvent.keyboard('7');
+    expect(el.value).toBe('7');
+  });
+
   it('leaves focus on the button pressed from the keyboard, so Enter repeats instead of submitting', async () => {
     const form = document.createElement('form');
     let submitted = 0;

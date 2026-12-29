@@ -700,6 +700,7 @@ export class UInput extends UFormControlElement<string> {
         && !this.readonly && !this.effectivelyDisabled) {
       e.preventDefault();
       this.stepBy(e.key === 'ArrowUp' ? 1 : -1, e.shiftKey ? 10 : 1);
+      this.selectStepped();
       return;
     }
     if (this.options.length === 0) return;
@@ -861,7 +862,18 @@ export class UInput extends UFormControlElement<string> {
     const stay = this.pointerType === 'touch' || (this.stepper === 'sides' && e.detail === 0);
     this.stepBy(delta);
     if (stay) this.steppedText = this.displayNumber(this.value ?? '');
-    else this.focus();
+    else {
+      this.focus();
+      this.selectStepped();
+    }
+  }
+
+  /** 양옆 단추의 칸은 한 걸음 옮긴 뒤에도 숫자 전체를 골라 둔다 — 아니면 이어서 친 수가 바뀐 수의 뒤에 붙는다(389 → 389300). */
+  private selectStepped(): void {
+    if (this.stepper !== 'sides') return;
+    void this.updateComplete.then(() => {
+      if (this.shadowRoot?.activeElement === this.inputEl) this.inputEl?.select();
+    });
   }
 
   /**

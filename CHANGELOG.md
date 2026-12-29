@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- **`u-input type="number" stepper="sides"` keeps the whole number selected after a step** by ↑ ↓ or by a click on − or +. The
+  number typed next was added to the end of the stepped one (400, ↓, `300` gave 399300); it replaces it now.
+
 ## [4.2.0] - 2026-12-30
 
 ### Added
