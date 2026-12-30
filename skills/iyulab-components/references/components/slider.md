@@ -45,7 +45,7 @@ Range slider. Single-thumb or dual-thumb (range) mode. Supports marks, value dis
 | `showTooltip` | `boolean` | `false` | Show value tooltip while dragging |
 | `formatter` | `(v: number) => string` | — | Custom value formatter |
 | `marks` | `SliderMark[]` | — | Tick marks (`{ value, label? }`) |
-| `marksOnly` (`marks-only`) | `boolean` | `false` | The thumb stops only at the values of `marks`; `step` is not used. An arrow key goes to the next mark, however far, Home and End to the first and last |
+| `marksOnly` | `boolean` | `false` | Attribute `marks-only`. The thumb stops only at the values of `marks`; `step` is not used. An arrow key goes to the next mark, however far, Home and End to the first and last |
 | `offset` | `number` | — | Start value offset (single mode) |
 | `disabled` | `boolean` | `false` | Disable |
 | `readonly` | `boolean` | `false` | Read-only |
