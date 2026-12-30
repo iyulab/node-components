@@ -47,7 +47,7 @@ Inherits all `UFloatingElement` properties (see [floating.md](../extensions/floa
 | `trigger` | `'click'\|'contextmenu'\|'hover'\|'focus'\|'manual'` | `'click'` | ✓ | Open trigger |
 | `dismiss` | `string[]` | `['click','escape','scroll','resize']` | ✓ | Close triggers — see note below |
 | `dismissEvent` | `string[]` | `[]` | ✓ | Events from the content that close the popover (attribute `dismiss-event`, e.g. `pick`) |
-| `autofocus` | `boolean` | `false` | ✓ | Focus first focusable element on open |
+| `autofocus` | `boolean` | `false` | ✓ | Focus the first focusable element on open — in a list, the selected option |
 
 > **Placement fallback**: whenever `placement` is set, floating-ui's `flip` middleware is
 > always applied — if the placed side has no room, the element switches to another side.

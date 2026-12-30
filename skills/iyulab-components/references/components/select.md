@@ -99,7 +99,7 @@ select.addEventListener('query-change', async (e) => {
 ## Keyboard & accessibility
 
 Without `searchable` the trigger is a `role="combobox"` (APG *select-only combobox*) whose dropdown holds a
-`role="listbox"`; opening it focuses the first option. Typing on the closed trigger is **type-ahead**: a letter picks
+`role="listbox"`; opening it focuses the chosen option (the first one when nothing is chosen). Typing on the closed trigger is **type-ahead**: a letter picks
 the next option whose text starts with it (repeat the letter to cycle), and letters typed within half a second form a
 word (`ch` → *cherry*); on an open list the same keys move the focus instead of picking.
 

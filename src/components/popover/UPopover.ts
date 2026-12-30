@@ -119,7 +119,7 @@ export class UPopover extends UFloatingElement {
       else if (UPopover.shown.delete(this)) this.hideNested();
     }
     if (changedProperties.has('open') && this.open && this.autofocus) {
-      this.focusTo(0);
+      this.focusInitial();
     }
 
     // 열린 팝오버는 층이다 — Escape 는 층 스택이 «가장 위 층 하나» 에만 준다. 팝오버 안에서 연
@@ -153,12 +153,25 @@ export class UPopover extends UFloatingElement {
     }
   }
 
-  public focusTo(index: number): void {
+  /**
+   * 열릴 때의 초점 — 목록 안에 고른 것이 있으면 거기서(네이티브 select · APG «select-only combobox»), 없으면 첫 자리.
+   * 첫 옵션에서 시작하면 화살표가 지금 값의 이웃이 아니라 목록의 처음부터 센다.
+   */
+  private focusInitial(): void {
+    this.focusTo(Math.max(0, this.focusables.findIndex((el) => el.getAttribute('aria-selected') === 'true')));
+  }
+
+  private get focusables(): HTMLElement[] {
     const slot = this.renderRoot.querySelector('slot') as HTMLSlotElement | null;
     const focusables: HTMLElement[] = [];
     if (slot) collectFocusables(slot.assignedElements({ flatten: true }), focusables);
+    return focusables;
+  }
 
-    if (!focusables || focusables.length === 0) {
+  public focusTo(index: number): void {
+    const focusables = this.focusables;
+
+    if (focusables.length === 0) {
       this.focus();
       return;
     }

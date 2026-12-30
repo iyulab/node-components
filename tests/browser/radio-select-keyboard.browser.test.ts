@@ -149,6 +149,16 @@ describe('u-select — 키보드', () => {
     expect(focusedValue()).toBe('a');
   });
 
+  it('고른 것이 있으면 그 옵션에서 열린다 — 화살표는 지금 값의 이웃으로 간다', async () => {
+    const { select, before, popover } = await mountSelect(['a', 'b', 'c'], { value: 'b' });
+    await openWithKey(before);
+    expect(popover.open).toBe(true);
+    expect(focusedValue()).toBe('b');
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    await settle(select);
+    expect(select.value).toBe('c');
+  });
+
   it('옵션 위 ArrowDown·ArrowUp 은 감으며 이동하고 Home·End 는 양 끝으로 간다 — 값은 바뀌지 않는다', async () => {
     const { select, before, changes } = await mountSelect(['a', 'b', 'c']);
     await openWithKey(before);

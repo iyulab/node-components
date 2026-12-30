@@ -18,6 +18,8 @@
 
 - **`u-input type="number" stepper="sides"` keeps the whole number selected after a step** by ↑ ↓ or by a click on − or +. The
   number typed next was added to the end of the stepped one (400, ↓, `300` gave 399300); it replaces it now.
+- **`u-select` opens on the chosen option**, as a native select does. It opened on the first one, so the arrow keys counted from the
+  top of the list and not from the current value. A `u-popover` with `autofocus` starts at the selected option of a list in it.
 - **`u-slider`: a drag the browser cancels** (a touch it takes over for scrolling) ends there and fires `change`. The next move of
   the pointer went on dragging the thumb.
 - **`u-slider`: a press on the track puts focus on the thumb it moved**, so the arrow keys go on from there, as with a native range input.
