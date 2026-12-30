@@ -162,9 +162,9 @@ describe('u-steps cells', () => {
 
   it('stack-below turns the cells into a list when the element is narrower than it, and back', async () => {
     const el = await mount((e) => { e.stackBelow = 480; });
-    await new Promise((r) => setTimeout(r, 60));
-    let boxes = steps(el).map((s) => s.getBoundingClientRect());
-    expect(new Set(boxes.map((b) => Math.round(b.left))).size).toBe(1);
+    const spread = (edge: 'left' | 'top') => new Set(steps(el).map((s) => Math.round(s.getBoundingClientRect()[edge]))).size;
+    await expect.poll(() => spread('left')).toBe(1);
+    const boxes = steps(el).map((s) => s.getBoundingClientRect());
     expect(boxes.every((b, i) => i === 0 || b.top >= boxes[i - 1].bottom - 1)).toBe(true);
     // The name and its lines share a row: the first line starts beside the name, not under it.
     const title = steps(el)[0].querySelector('.title')!.getBoundingClientRect();
@@ -173,9 +173,7 @@ describe('u-steps cells', () => {
     expect(Math.abs(line.top - title.top)).toBeLessThan(6);
 
     el.style.width = '700px';
-    await new Promise((r) => setTimeout(r, 60));
-    boxes = steps(el).map((s) => s.getBoundingClientRect());
-    expect(new Set(boxes.map((b) => Math.round(b.top))).size).toBe(1);
+    await expect.poll(() => spread('top')).toBe(1);
   });
 
   it('NEGATIVE — without stack-below a narrow element keeps one row', async () => {
