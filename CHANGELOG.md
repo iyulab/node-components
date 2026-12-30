@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- **Runtime dependency ranges follow the current releases** (`@floating-ui/dom` `^1.8.1`). No behaviour change.
+
 ### Fixed
 
 - **`u-input type="number" stepper="sides"` keeps the whole number selected after a step** by ↑ ↓ or by a click on − or +. The
