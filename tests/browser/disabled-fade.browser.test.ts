@@ -57,8 +57,14 @@ describe('a disabled control fades once', () => {
     expect(off(await show('<u-field label="L" disabled><u-input value="x" disabled></u-input></u-field>'), 0.6)).toEqual([]);
   });
 
+  it('leaves the words of a disabled option that say why at full strength', async () => {
+    const el = await show('<u-radio label="L" type="card"><u-option value="a">A</u-option><u-option value="b" disabled>B<span slot="description">Approved it</span><i slot="suffix">Records</i></u-option></u-radio>');
+    const by = [...fades(el.querySelector('u-option[disabled]')!)].map(([path, fade]) => [path.split('>').pop(), fade]);
+    expect(Object.fromEntries(by)).toMatchObject({ span: 1, i: 1, slot: 0.5, 'span.radio-marker': 0.5 });
+  });
+
   it('NEGATIVE: one option disabled in a live group still fades, and only it', async () => {
     const el = await show('<u-radio label="L"><u-option value="a">A</u-option><u-option value="b" disabled>B</u-option></u-radio>');
-    expect([...el.querySelectorAll('u-option')].map((o) => getComputedStyle(o).opacity)).toEqual(['1', '0.5']);
+    expect([...el.querySelectorAll('u-option')].map((o) => [...new Set(fades(o).values())])).toEqual([[1], [0.5]]);
   });
 });

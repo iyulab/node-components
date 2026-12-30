@@ -54,9 +54,15 @@ export const styles = css`
   :host(:focus-visible) {
     outline: none;
   }
+  /* 꺼진 것은 표식과 라벨이 흐려진다. 설명과 끝의 글은 «왜 못 고르는가» 를 말하는 자리라 흐리지 않는다. */
   :host([disabled]) {
-    opacity: var(--_disabled-opacity, 0.5);
     pointer-events: none;
+  }
+  :host([disabled]) :is(.radio-marker, .check-marker, .affix-prefix, .content > bdi) {
+    opacity: var(--_disabled-opacity, 0.5);
+  }
+  :host([disabled]) .affix-suffix {
+    color: var(--u-txt-color-weak, #616161);
   }
 
   :host(:not([disabled]):hover),
