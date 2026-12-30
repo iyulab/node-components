@@ -10,7 +10,13 @@
   changed, the edges of price bands). An arrow key goes to the next mark, Home and End to the first and last.
 - **`u-slider` fires `input`** at each new value while it is dragged, and on each key before `change`. In React: `onInput`.
 
+- **`u-unit-chart` takes `selectable`** — a mark can be picked by click or arrow keys, and `unit-select` says which; `names` on a group
+  names its items. A way from the picture of twelve boxes to the row of one of them.
+- **`u-unit-chart`: `hollow: 'dashed'`** draws a group as dashed outlines, beside one drawn with solid ones.
+
 ### Changed
+
+- **`u-unit-chart` reads a label once** when several groups carry the same one, with their counts added up.
 
 - **Runtime dependency ranges follow the current releases** (`@floating-ui/dom` `^1.8.1`). No behaviour change.
 

@@ -21,7 +21,7 @@ import { UDialog } from '@iyulab/components/react';
 
 `detail` 열이 `unknown` 이면: 표준 DOM 이벤트 이름(`change`·`input`·`copy` …)은 그 DOM 타입(`HTMLElementEventMap[이름]` — `Event`·`ClipboardEvent` 등, `detail` 없음), 그 밖의 이름은 `CustomEvent`(detail 타입 미지정)로 노출된다.
 
-**컴포넌트 42개 · 이벤트 102개**
+**컴포넌트 43개 · 이벤트 103개**
 
 ## `<u-alert>`
 
@@ -334,3 +334,9 @@ import { UDialog } from '@iyulab/components/react';
 | `onCollapse` | `collapse` | `CollapseEventDetail` | 노드 접힐 시 발생 |
 | `onPick` | `pick` | `PickEventDetail` | 선택 시 발생 |
 | `onCheck` | `check` | `CheckEventDetail` | 체크 시 발생 |
+
+## `<u-unit-chart>`
+
+| React prop | 이벤트 | detail | 설명 |
+|---|---|---|---|
+| `onUnitSelect` | `unit-select` | `UnitChartSelectDetail` | `selectable` 에서 고른 표가 바뀌었다(`{ index, name }`, 고른 것을 다시 누르면 `index` 가 `-1`) |

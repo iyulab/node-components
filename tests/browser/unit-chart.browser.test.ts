@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import '../../src/components/unit-chart/UUnitChart.js';
 import type { UUnitChart, UnitChartGroup } from '../../src/components/unit-chart/UUnitChart.js';
 import { Locale } from '../../src/utilities/Locale.js';
@@ -88,5 +89,68 @@ describe('u-unit-chart', () => {
     await el.updateComplete;
     expect(el.getAttribute('aria-label')).toBe('Orders waiting to ship');
     expect(marks(el)).toHaveLength(0);
+  });
+
+  describe('selectable', () => {
+    const NAMED: UnitChartGroup[] = [
+      { count: 2, label: 'Ready', names: ['A1', 'A2'] },
+      { count: 1, tone: 'warning', label: 'To look at', names: ['A3'] },
+      { count: 3, label: 'Ready', names: ['A4', 'A5', 'A6'] },
+    ];
+    // 18 + 6 = 24 — 78px holds three to a row
+    const pickable = async (more: Partial<UUnitChart> = {}) => {
+      const el = await mount({ groups: NAMED, selectable: true, ...more }, 'width: 72px; --unit-chart-mark-size: 18px; --unit-chart-gap: 6px');
+      const log: Array<[number, string | undefined]> = [];
+      el.addEventListener('unit-select', (e) => log.push([e.detail.index, e.detail.name]));
+      return { el, log };
+    };
+
+    it('picks by click and lets go on the second one; set from outside it stays silent', async () => {
+      const { el, log } = await pickable();
+      await userEvent.click(marks(el)[2]);
+      expect(log).toEqual([[2, 'A3']]);
+      await el.updateComplete;
+      expect(marks(el).map((m) => m.getAttribute('aria-selected'))).toEqual(['false', 'false', 'true', 'false', 'false', 'false']);
+      await userEvent.click(marks(el)[2]);
+      expect(log.at(-1)).toEqual([-1, undefined]);
+      el.selected = 4;
+      await el.updateComplete;
+      expect(log).toHaveLength(2);
+    });
+
+    it('is one Tab stop, and the arrows go by mark and by row', async () => {
+      const { el, log } = await pickable();
+      expect(marks(el).map((m) => m.tabIndex)).toEqual([0, -1, -1, -1, -1, -1]);
+      marks(el)[0].focus();
+      await userEvent.keyboard('{ArrowRight}{ArrowDown}');
+      expect(log).toEqual([[1, 'A2'], [4, 'A5']]);
+      expect(el.shadowRoot!.activeElement).toBe(marks(el)[4]);
+      await userEvent.keyboard('{ArrowDown}{End}{ArrowRight}{Home}{Enter}');
+      expect(log.slice(2)).toEqual([[5, 'A6'], [0, 'A1'], [-1, undefined]]);
+    });
+
+    it('is a named listbox instead of an image, and reads a label once', async () => {
+      const { el } = await pickable();
+      expect(el.hasAttribute('role')).toBe(false);
+      const list = el.shadowRoot!.querySelector('[role="listbox"]')!;
+      expect(list.getAttribute('aria-label')).toBe('6, Ready 5, To look at 1');
+      expect(marks(el)[2].getAttribute('aria-label')).toBe('A3, To look at');
+      el.selectable = false;
+      await el.updateComplete;
+      expect([el.getAttribute('role'), el.getAttribute('aria-label')]).toEqual(['img', '6, Ready 5, To look at 1']);
+      expect(marks(el)[0].hasAttribute('tabindex')).toBe(false);
+    });
+
+    it('has nothing to pick when a mark stands for several items', async () => {
+      const { el, log } = await pickable({ per: 2 });
+      expect(el.getAttribute('role')).toBe('img');
+      await userEvent.click(marks(el)[0]);
+      expect(log).toEqual([]);
+    });
+  });
+
+  it('tells two hollow groups apart by their line', async () => {
+    const el = await mount({ groups: [{ count: 1, hollow: true }, { count: 1, hollow: 'dashed' }, { count: 1 }] });
+    expect(marks(el).map((m) => getComputedStyle(m).borderTopStyle)).toEqual(['solid', 'dashed', 'none']);
   });
 });

@@ -41,6 +41,19 @@ export const styles = css`
     background-color: transparent;
   }
 
+  .mark[data-hollow="dashed"] { border-style: dashed; }
+
+  /* 고를 수 있는 표 — 고른 것은 색이 아니라 둘레로 말한다(색은 묶음의 뜻이다). */
+  .mark[role="option"] { cursor: pointer; }
+  .mark[aria-selected="true"] {
+    outline: 2px solid var(--u-primary-color, #1976D2);
+    outline-offset: 1px;
+  }
+  .mark:focus-visible {
+    outline: 2px solid var(--u-focus-ring-color, #1565C0);
+    outline-offset: 2px;
+  }
+
   .more {
     margin-inline-start: 2px;
     font-size: var(--u-text-overline-size, 11px);
