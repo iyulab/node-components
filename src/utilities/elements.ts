@@ -1,3 +1,4 @@
+
 /**
  * 엘리먼트의 부모 엘리먼트를 반환합니다.
  * - Shadow DOM을 지원하는 경우, Shadow DOM의 호스트 엘리먼트를 반환합니다.
@@ -76,6 +77,12 @@ export function isCoarsePointer(event: PointerEvent): boolean {
 }
 
 /**
+ * 안쪽으로 넘기지 않는 `focus()` 재정의들 — `UElement` 가 자기 것을 넣는다(대기 중인 렌더를 끝낼 뿐이다). 이 모듈은 가벼운 길이라
+ * 요소를 가져오지 않고, 표시하는 쪽이 온다. 재정의로 세면 이 라이브러리의 모든 요소가 초점 후보가 된다.
+ */
+export const plainFocus = new WeakSet<HTMLElement['focus']>();
+
+/**
  * 포커스를 «받을 수 있는» 요소인가 — 초기 포커스 후보를 고를 때 쓴다.
  * 네이티브 포커스 요소 · `focus()` 를 재정의한(안쪽으로 넘겨 주는) 컴포넌트 · 섀도 루트가 `delegatesFocus` 인
  * 호스트(`u-button` · `u-icon-button` — `focus()` 를 플랫폼이 안쪽으로 넘긴다) · `tabindex` 를 가진 요소이고,
@@ -87,7 +94,7 @@ export function isFocusCandidate(el: Element): el is HTMLElement {
   if (!(el instanceof HTMLElement)) return false;
   const native = el.matches('input:not([type="hidden"]), select, textarea, button, a[href], [contenteditable=""], [contenteditable="true"]');
   // `focus()` 를 재정의한 컴포넌트(`u-input`·`u-select` …)는 안쪽 컨트롤로 넘겨 준다 — 호스트 자체가 후보다.
-  const forwards = el.focus !== HTMLElement.prototype.focus || el.shadowRoot?.delegatesFocus === true;
+  const forwards = (el.focus !== HTMLElement.prototype.focus && !plainFocus.has(el.focus)) || el.shadowRoot?.delegatesFocus === true;
   if (!native && !forwards && !el.hasAttribute('tabindex')) return false;
   if (el.matches(':disabled') || el.hasAttribute('disabled') || el.closest('[inert]')) return false;
   return typeof el.checkVisibility === 'function' ? el.checkVisibility() : true;

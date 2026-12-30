@@ -12,7 +12,7 @@ import type { BrowserCommand } from 'vitest/node';
 //   (jsdom은 overflow clipping, floating-ui의 실제 position 계산을 재현하지 못함)
 /** WebKit 표본의 대상 — 포커스 위임 · 키보드 · 초점 고리 · 스크롤 축. */
 const WEBKIT_AXIS = [
-  'copy-button-label', 'focus-delegation', 'button-focus-delegation', 'control-wrapper-focus-delegation', 'field-plain-focus',
+  'copy-button-label', 'focus-before-render', 'focus-delegation', 'button-focus-delegation', 'control-wrapper-focus-delegation', 'field-plain-focus',
   'focus-ring-clipped', 'overlay-initial-focus', 'popover-autofocus-descendant', 'group-tab-stop', 'chip-tab-remove-keyboard',
   'chip-selectable-keyboard', 'date-picker-focus-hold', 'date-picker-keyboard', 'popover-scroll-dismiss', 'radio-select-keyboard',
   'select-change-semantics', 'auto-scroll', 'popover-contextmenu-key',

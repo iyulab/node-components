@@ -130,7 +130,11 @@ export class URadio extends UFormControlElement<string> {
   /** 그룹의 탭 정지점으로 위임한다 — 선택된 옵션, 없으면 첫 활성 옵션(`updateRoving` 과 같은
    *  대상). Tab 으로 들어올 때와 프로그램으로 포커스할 때 같은 옵션에 닿는다(네이티브 라디오와 같다).
    *  옵션 자신이 host 에 실제 tabindex 를 갖는 커스텀 엘리먼트라 `UOption.focus()` 가 이미 동작한다. */
-  public focus(options?: FocusOptions): void {
+  public override focus(options?: FocusOptions): void {
+    this.renderForFocus();
+    // 방금 그렸으면 `slotchange` 가 아직 오지 않았다 — 옵션을 지금 센다.
+    const slot = this.shadowRoot?.querySelector('slot');
+    if (!this.options.length && slot) this.collect(slot);
     this.tabStop()?.focus(options);
   }
 
@@ -187,14 +191,15 @@ export class URadio extends UFormControlElement<string> {
     }));
   }
 
-  private handleSlotChange = (e: Event) => {
+  private handleSlotChange = (e: Event) => this.collect(e.target as HTMLSlotElement);
+
+  private collect(slot: HTMLSlotElement): void {
     this.cleanup(this.options);
-    const slot = e.target as HTMLSlotElement;
     this.options = slot.assignedElements({ flatten: true }).filter(
       (el): el is UOption => el instanceof UOption
     );
     this.setup(this.options);
-  };
+  }
 
   private handleOptionClick = (e: PointerEvent) => {
     if (this.readonly || this.effectivelyDisabled) return;

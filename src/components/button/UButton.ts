@@ -236,6 +236,12 @@ export class UButton extends UElement {
     if ((FORWARDED_ARIA as readonly string[]).includes(name)) this.syncHostRole();
   }
 
+  protected override willUpdate(changed: PropertyValues): void {
+    super.willUpdate(changed);
+    // Lit 은 그린 «뒤» 에 속성을 반영하는데 `formDisabled` 는 속성이 걷혀야 풀린다 — 먼저 반영해 이번 렌더가 켜진 상태를 그린다.
+    if (this.isConnected && changed.has('disabled')) this.toggleAttribute('disabled', this.disabled);
+  }
+
   protected override updated(changed: PropertyValues): void {
     super.updated(changed);
     this.forwardControls();

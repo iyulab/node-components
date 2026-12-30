@@ -167,9 +167,10 @@ export class URating extends UFormControlElement<number> {
     return Math.min(this.max, Math.max(1, Math.round(this.value || 0) || 1));
   }
 
-  public focus(options?: FocusOptions): void {
+  public override focus(options?: FocusOptions): void {
+    this.renderForFocus();
     if (!this.interactive) return;
-    const stop = this.renderRoot.querySelector<HTMLElement>(`.symbol[data-score="${this.tabStopScore}"]`);
+    const stop = this.shadowRoot?.querySelector<HTMLElement>(`.symbol[data-score="${this.tabStopScore}"]`);
     stop?.focus(options);
   }
 

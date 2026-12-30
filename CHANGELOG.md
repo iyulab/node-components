@@ -24,6 +24,9 @@
 
 - **`u-input type="number" stepper="sides"` keeps the whole number selected after a step** by ↑ ↓ or by a click on − or +. The
   number typed next was added to the end of the stepped one (400, ↓, `300` gave 399300); it replaces it now.
+- **`focus()` works on an element that was just added or just enabled**, as it does on a native one. The control inside is made by
+  the first render, a moment later, so `append(button); button.focus()` and `input.disabled = false; input.focus()` did nothing, without
+  an error. Every element that takes focus now finishes its pending render first; `await el.updateComplete` is no longer needed before it.
 - **A disabled `u-option` keeps its description and suffix readable.** They are where a list says why the option is not to be had
   («approved this batch»), and they faded with the label. The label and the marker fade as before.
 - **`u-select` opens on the chosen option**, as a native select does. It opened on the first one, so the arrow keys counted from the

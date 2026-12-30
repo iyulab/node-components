@@ -246,7 +246,8 @@ export class UFileBrowser extends UElement {
 
   /** Focuses the list. */
   public override focus(options?: FocusOptions): void {
-    const row = this.renderRoot.querySelector<HTMLElement>('.item[tabindex="0"]') ?? this.scrollEl;
+    this.renderForFocus();
+    const row = this.shadowRoot?.querySelector<HTMLElement>('.item[tabindex="0"]') ?? this.scrollEl;
     row?.focus(options);
   }
 

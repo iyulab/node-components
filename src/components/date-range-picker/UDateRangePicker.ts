@@ -585,7 +585,7 @@ export class UDateRangePicker extends UFormControlElement<string> {
   }
 
   private get textInputEl(): HTMLInputElement | null {
-    return this.renderRoot.querySelector('.text-input');
+    return this.shadowRoot?.querySelector<HTMLInputElement>('.text-input') ?? null;
   }
 
   /** Escape that reaches the picker closes the calendar — the calendar keeps the first Escape
@@ -687,7 +687,8 @@ export class UDateRangePicker extends UFormControlElement<string> {
     this.invalid = false;
   }
 
-  public focus(options?: FocusOptions): void {
+  public override focus(options?: FocusOptions): void {
+    this.renderForFocus();
     if (this.effectivelyDisabled) return;
     this.textInputEl?.focus(options);
   }

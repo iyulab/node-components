@@ -465,7 +465,7 @@ export class UDatePicker extends UFormControlElement<string> {
   };
 
   private get textInputEl(): HTMLInputElement | null {
-    return this.renderRoot.querySelector('.text-input');
+    return this.shadowRoot?.querySelector<HTMLInputElement>('.text-input') ?? null;
   }
 
   /** The typed text as a date (ISO) and, in `mode="datetime"`, a time — or `null` when it is not one.
@@ -603,7 +603,8 @@ export class UDatePicker extends UFormControlElement<string> {
   /** `.container`는 div라 네이티브 `disabled`가 없다 — disabled일 때 `tabindex="-1"`로만
    *  Tab 순서에서 빠지고 프로그램적 `.focus()`는 여전히 통과하므로, `UInput.focus()`가
    *  네이티브 `disabled` `<input>`에서 얻는 것과 같은 no-op을 여기서 직접 재현한다. */
-  public focus(options?: FocusOptions): void {
+  public override focus(options?: FocusOptions): void {
+    this.renderForFocus();
     if (this.effectivelyDisabled) return;
     (this.textInputEl ?? this.containerEl)?.focus(options);
   }

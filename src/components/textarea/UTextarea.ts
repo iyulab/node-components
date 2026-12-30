@@ -273,7 +273,8 @@ export class UTextarea extends UFormControlElement<string> {
     this.invalid = false;
   }
 
-  public focus(options?: FocusOptions): void {
+  public override focus(options?: FocusOptions): void {
+    this.renderForFocus();
     this.textareaEl?.focus(options);
   }
 

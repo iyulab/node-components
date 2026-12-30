@@ -142,7 +142,8 @@ export class UCheckbox extends UFormControlElement<string> {
     this.invalid = false;
   }
 
-  public focus(options?: FocusOptions): void {
+  public override focus(options?: FocusOptions): void {
+    this.renderForFocus();
     this.inputEl?.focus(options);
   }
 

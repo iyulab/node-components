@@ -2,6 +2,7 @@ import { LitElement, CSSResultGroup, render, RenderOptions } from 'lit';
 import { styles } from './UElement.styles.js';
 import { Locale } from '../utilities/Locale.js';
 import { devWarnOnce } from '../utilities/devWarning.js';
+import { plainFocus } from '../utilities/elements.js';
 
 /**
  * 모든 UI 컴포넌트의 기반 클래스.
@@ -40,6 +41,10 @@ function warnIfTokensMissing(): void {
 
 export class UElement extends LitElement {
   static styles: CSSResultGroup = styles;
+
+  static {
+    plainFocus.add(this.prototype.focus);
+  }
 
   /**
    * 호스트에 단 속성(대개 `aria-*`)을 **안쪽 요소로 옮겨 그리는** 컴포넌트가 «이 속성이 바뀌면 다시 그린다» 를 선언하는 자리.
@@ -124,6 +129,25 @@ export class UElement extends LitElement {
    */
   protected flushUpdate(): void {
     if (this.hasUpdated && this.isUpdatePending && !this.updating) this.performUpdate();
+  }
+
+  /**
+   * 초점을 주기 전에 대기 중인 렌더(**첫 렌더 포함**)를 끝낸다 — 초점을 받을 안쪽 컨트롤은 렌더가 만들고 켠다. 이것이 없으면
+   * 방금 붙인 요소의 `focus()` 와 `el.disabled = false; el.focus()` 가 오류 없이 아무 일도 하지 않는다. 미루지 않고 지금
+   * 끝내는 까닭: 네이티브처럼 다음 줄에서 이미 초점이 있고, 늦게 온 초점이 그 사이 옮겨 간 초점을 빼앗지 않는다.
+   * `focus()` 를 재정의해 안쪽으로 넘기는 하위 클래스는 안쪽 컨트롤을 찾기 전에 부른다. 문서 밖이거나 렌더 도중이면 아무것도 하지 않는다.
+   */
+  protected renderForFocus(): void {
+    if (!this.isConnected || !this.isUpdatePending || this.updating) return;
+    this.performUpdate();
+    // 폼 컨트롤의 안쪽 입력은 `u-field` 의 슬롯에 있다 — 그 필드도 그려져야 입력이 화면에 있고 초점을 받는다.
+    for (const inner of this.renderRoot.querySelectorAll('*')) if (inner instanceof UElement) inner.renderForFocus();
+  }
+
+  /** 네이티브 요소처럼 부른 그 자리에서 초점을 준다 — 첫 렌더 전이어도(`renderForFocus`). */
+  public override focus(options?: FocusOptions): void {
+    this.renderForFocus();
+    super.focus(options);
   }
 
   /**

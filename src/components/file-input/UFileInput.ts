@@ -247,7 +247,8 @@ export class UFileInput extends UFormControlElement<File[] | null> {
     if (this.inputEl) this.inputEl.value = '';
   }
 
-  public focus(options?: FocusOptions): void {
+  public override focus(options?: FocusOptions): void {
+    this.renderForFocus();
     this.triggerEl?.focus(options);
   }
 

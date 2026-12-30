@@ -201,6 +201,8 @@ export abstract class UFormControlElement<T> extends UElement {
 
   protected willUpdate(changedProperties: PropertyValues): void {
     super.willUpdate(changedProperties);
+    // Lit 은 그린 «뒤» 에 속성을 반영하는데 `formDisabled` 는 속성이 걷혀야 풀린다 — 먼저 반영해 이번 렌더가 켜진 상태를 그린다.
+    if (this.isConnected && changedProperties.has('disabled')) this.toggleAttribute('disabled', this.disabled);
     this.drawnOuterLabel = this.outerLabel;
   }
 

@@ -129,7 +129,14 @@ export class UChipGroup extends UFormControlElement<string | string[]> {
   }
 
   /** Tab 이 닿는 조각에 초점을 준다. */
-  public focus(options?: FocusOptions): void {
+  public override focus(options?: FocusOptions): void {
+    this.renderForFocus();
+    // 방금 그렸으면 `slotchange` 가 아직 오지 않았다 — 칩을 지금 세고 탭 정지를 정한다.
+    const slot = this.shadowRoot?.querySelector('slot');
+    if (!this.chips.length && slot) {
+      this.collect(slot);
+      this.renderForFocus();
+    }
     this.tabStop()?.focus(options);
   }
 
@@ -144,11 +151,12 @@ export class UChipGroup extends UFormControlElement<string | string[]> {
     for (const chip of this.chips) chip.setAttribute('tabindex', chip === stop ? '0' : '-1');
   }
 
-  private handleSlotChange = (e: Event): void => {
-    const slot = e.target as HTMLSlotElement;
+  private handleSlotChange = (e: Event): void => this.collect(e.target as HTMLSlotElement);
+
+  private collect(slot: HTMLSlotElement): void {
     this.chips = slot.assignedElements({ flatten: true }).filter((el): el is UChip => el instanceof UChip);
     for (const chip of this.chips) chip.selectable = true;
-  };
+  }
 
   private handleFocusIn = (e: FocusEvent): void => {
     const chip = this.chips.find((c) => c === e.target);
