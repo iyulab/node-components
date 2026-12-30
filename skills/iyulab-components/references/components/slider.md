@@ -17,6 +17,10 @@ Range slider. Single-thumb or dual-thumb (range) mode. Supports marks, value dis
 <!-- With marks and tooltip -->
 <u-slider name="steps" min="0" max="100" step="25" show-tooltip>
 </u-slider>
+
+<!-- The thumb stops only at the marks, however unevenly they lie -->
+<u-slider label="As of" marks-only min="0" max="365" .marks=${changeDays.map((value) => ({ value }))}
+  .formatter=${dayText} @input=${(e) => preview(e.target.value)}></u-slider>
 ```
 
 ---
@@ -41,6 +45,7 @@ Range slider. Single-thumb or dual-thumb (range) mode. Supports marks, value dis
 | `showTooltip` | `boolean` | `false` | Show value tooltip while dragging |
 | `formatter` | `(v: number) => string` | — | Custom value formatter |
 | `marks` | `SliderMark[]` | — | Tick marks (`{ value, label? }`) |
+| `marksOnly` (`marks-only`) | `boolean` | `false` | The thumb stops only at the values of `marks`; `step` is not used. An arrow key goes to the next mark, however far, Home and End to the first and last |
 | `offset` | `number` | — | Start value offset (single mode) |
 | `disabled` | `boolean` | `false` | Disable |
 | `readonly` | `boolean` | `false` | Read-only |
@@ -52,7 +57,8 @@ Range slider. Single-thumb or dual-thumb (range) mode. Supports marks, value dis
 
 | Event | Description |
 |-------|-------------|
-| `change` | Fires when value changes |
+| `input` | The user changed the value — at each new value during a drag, and on each key |
+| `change` | The user settled on a value — at the end of a drag, and on each key (after `input`) |
 
 ## Methods
 

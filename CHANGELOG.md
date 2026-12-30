@@ -6,6 +6,9 @@
 
 - **`u-meter`: a segment can be `hatched`** — drawn in stripes of its colour, for a share that is not settled yet (rows waiting for a
   decision, a booking not confirmed). It is told apart without its colour.
+- **`u-slider` takes `marks-only`** — the thumb stops only at the values of `marks`, for places that lie unevenly (the days a value
+  changed, the edges of price bands). An arrow key goes to the next mark, Home and End to the first and last.
+- **`u-slider` fires `input`** at each new value while it is dragged, and on each key before `change`. In React: `onInput`.
 
 ### Changed
 
@@ -15,6 +18,9 @@
 
 - **`u-input type="number" stepper="sides"` keeps the whole number selected after a step** by ↑ ↓ or by a click on − or +. The
   number typed next was added to the end of the stepped one (400, ↓, `300` gave 399300); it replaces it now.
+- **`u-slider`: a drag the browser cancels** (a touch it takes over for scrolling) ends there and fires `change`. The next move of
+  the pointer went on dragging the thumb.
+- **`u-slider`: a press on the track puts focus on the thumb it moved**, so the arrow keys go on from there, as with a native range input.
 
 ## [4.2.0] - 2026-12-30
 

@@ -52,7 +52,7 @@ A native `change` from an inner `<input>` does not cross the shadow root on its 
 | `after-show` | `null` | ✗ | `u-dialog`, `u-drawer`, `u-command-palette`, `u-popover`, `u-tooltip` — open, and the transition has ended |
 | `after-hide` | `null` | ✗ | the same — closed, and the transition has ended |
 | `change` | `unknown` | ✗ | `u-checkbox`, `u-radio`, `u-select`, `u-slider`, `u-switch`, `u-rating`, `u-menu`, `u-tree`, `u-form` |
-| `input` | `unknown` | ✗ | `u-input`, `u-textarea` |
+| `input` | `unknown` | ✗ | `u-input`, `u-textarea`, `u-slider` (each new value during a drag, and each key) |
 | `query-change` | `{ query: string }` | ✗ | `u-select` (when `searchable`) — the text that filters the options changed. Not fired during an IME composition: it fires once with the finished text when the composition ends |
 | `pick` | `PickEventDetail` | ✗ | `u-chip`, `u-menu-item`, `u-tree-item` |
 | `check` | `unknown` | ✗ | `u-tree-item` |
@@ -64,7 +64,7 @@ A native `change` from an inner `<input>` does not cross the shadow root on its 
 | `shift-start` | `ShiftEventDetail` | ✗ | `u-split-panel` (drag start) |
 | `shift-end` | `ShiftEventDetail` | ✗ | `u-split-panel` (drag end) |
 
-> **`change` semantics** — `change` follows the native form-control convention: it fires only as a result of **user interaction** (option click, keyboard, drag commit, clear). Programmatic `value` assignment and option/slot registration never fire `change`, so controlled wrappers (React state binding etc.) can write values without echo loops or state pollution. `u-slider` fires on drag commit (`pointerup`), not on every move.
+> **`change` semantics** — `change` follows the native form-control convention: it fires only as a result of **user interaction** (option click, keyboard, drag commit, clear). Programmatic `value` assignment and option/slot registration never fire `change`, so controlled wrappers (React state binding etc.) can write values without echo loops or state pollution. `u-slider` fires on drag commit (`pointerup`), not on every move; `input` is the event for every move.
 
 ---
 

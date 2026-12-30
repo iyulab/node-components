@@ -46,6 +46,8 @@ type ThumbId = 'min' | 'max';
  * @cssprop --slider-mark-color - 마크 색상
  * @cssprop --slider-mark-border-color - 마크 테두리 색상
  *
+ * @event input - 사용자 상호작용으로 값이 바뀔 때마다 발생 — 드래그하는 동안 값이 바뀔 때마다, 키보드는 조작마다
+ *   (`change` 바로 앞). 프로그램적 value 세팅으로는 발화하지 않는다.
  * @event change - 사용자 상호작용으로 값이 확정됐을 때 발생 — 드래그는 완료(pointerup) 시,
  *   키보드는 조작마다. 프로그램적 value 세팅으로는 발화하지 않는다.
  */
@@ -63,6 +65,8 @@ export class USlider extends UFormControlElement<number | number[]> {
   @property({ attribute: false }) formatter?: SliderFormatter;
   /** 마크 설정 */
   @property({ attribute: false }) marks?: SliderMark[];
+  /** 손잡이가 `marks` 의 값에만 선다 — 간격이 고르지 않은 자리(값이 바뀐 날 · 요금 구간의 경계). `step` 은 쓰지 않는다. */
+  @property({ type: Boolean, reflect: true, attribute: 'marks-only' }) marksOnly: boolean = false;
   /** 시작값 오프셋 (single value only) */
   @property({ type: Number }) offset?: number;
   /** 최솟값 */
@@ -138,7 +142,7 @@ export class USlider extends UFormControlElement<number | number[]> {
   protected willUpdate(changedProperties: PropertyValues) {
     super.willUpdate(changedProperties);
 
-    if (changedProperties.has('value')) {
+    if (changedProperties.has('value') || changedProperties.has('marksOnly') || (this.marksOnly && changedProperties.has('marks'))) {
       this.onChangeValue();
     }
   }
@@ -250,6 +254,14 @@ export class USlider extends UFormControlElement<number | number[]> {
     }));
   }
 
+  /** 드래그 중간을 포함해 사용자가 값을 바꾼 때마다 — 네이티브 `<input type="range">` 의 `input`. */
+  private emitInput(): void {
+    this.dispatchEvent(new Event('input', {
+      bubbles: true,
+      composed: true
+    }));
+  }
+
   private renderThumb(thumb: ThumbId): TemplateResult {
     const isEnd = thumb === 'max';
     const val = this.getThumbValue(thumb);
@@ -306,7 +318,16 @@ export class USlider extends UFormControlElement<number | number[]> {
     return this.snap(this.min + (pct / 100) * (this.max - this.min));
   }
 
+  /** `marks-only` 일 때 손잡이가 설 수 있는 값(작은 것부터). 아니면 `null` — `step` 의 격자를 쓴다. */
+  private get stops(): number[] | null {
+    if (!this.marksOnly || !this.marks) return null;
+    const stops = this.marks.map(m => m.value).filter(v => v >= this.min && v <= this.max).sort((a, b) => a - b);
+    return stops.length > 0 ? stops : null;
+  }
+
   private snap(val: number): number {
+    const stops = this.stops;
+    if (stops) return stops.reduce((near, v) => Math.abs(v - val) < Math.abs(near - val) ? v : near);
     const stepped = Math.round((val - this.min) / this.step) * this.step + this.min;
     return Math.min(this.max, Math.max(this.min, parseFloat(stepped.toFixed(10))));
   }
@@ -330,6 +351,13 @@ export class USlider extends UFormControlElement<number | number[]> {
 
     // 드래그 시작 시점 값을 기억해 pointerup에서 실제로 바뀐 경우에만 change를 발화한다.
     const before = JSON.stringify(this.value);
+    let last = before;
+    const emitMoved = () => {
+      const now = JSON.stringify(this.value);
+      if (now === last) return;
+      last = now;
+      this.emitInput();
+    };
 
     const val = getPointerValue(e);
     if (this.range) {
@@ -341,6 +369,9 @@ export class USlider extends UFormControlElement<number | number[]> {
       this.dragging = 'min';
       this.value = val;
     }
+    // 네이티브 range 처럼 트랙 어디를 눌러도 초점은 손잡이에 — 누른 뒤 곧바로 화살표로 다듬는다.
+    this.renderRoot.querySelector<HTMLElement>(`.thumb[data-thumb="${this.dragging}"]`)?.focus({ preventScroll: true });
+    emitMoved();
 
     const handleDocumentMove = (ev: PointerEvent) => {
       ev.preventDefault();
@@ -351,17 +382,27 @@ export class USlider extends UFormControlElement<number | number[]> {
       } else if (this.dragging === 'max') {
         this.maxVal = Math.max(val, this.minVal);
       }
+      emitMoved();
     };
 
+    // 트랙은 초점을 받지 않으므로 mousedown 의 기본 동작이 방금 준 초점을 거둔다. 요소에 달면 낭독기가 트랙을 «누를 수 있음» 으로
+    // 읽는다 — 끄는 동안만 document 에 단다.
+    const keepThumbFocus = (ev: MouseEvent) => ev.preventDefault();
+
     const handleDocumentUp = () => {
+      document.removeEventListener('mousedown', keepThumbFocus);
       document.removeEventListener('pointermove', handleDocumentMove);
       document.removeEventListener('pointerup', handleDocumentUp);
+      document.removeEventListener('pointercancel', handleDocumentUp);
       this.dragging = null;
       if (JSON.stringify(this.value) !== before) this.emitChange();
     };
 
+    document.addEventListener('mousedown', keepThumbFocus);
     document.addEventListener('pointermove', handleDocumentMove);
     document.addEventListener('pointerup', handleDocumentUp);
+    // 브라우저가 터치를 가져가면(스크롤 · 시스템 제스처) pointerup 은 오지 않는다 — 여기서 끝내지 않으면 다음 손짓이 손잡이를 끈다.
+    document.addEventListener('pointercancel', handleDocumentUp);
   };
 
   private handleThumbKeyDown = (e: KeyboardEvent) => {
@@ -403,7 +444,7 @@ export class USlider extends UFormControlElement<number | number[]> {
     }
 
     e.preventDefault();
-    const newVal = this.snap(currentVal + delta);
+    const newVal = this.stops ? this.nextStop(this.stops, currentVal, delta) : this.snap(currentVal + delta);
     const before = JSON.stringify(this.value);
 
     if (thumb === 'min') {
@@ -412,8 +453,18 @@ export class USlider extends UFormControlElement<number | number[]> {
     } else {
       this.maxVal = Math.max(newVal, this.minVal);
     }
-    if (JSON.stringify(this.value) !== before) this.emitChange();
+    if (JSON.stringify(this.value) !== before) {
+      this.emitInput();
+      this.emitChange();
+    }
   };
+
+  /** 눌린 키가 데려갈 자리 — 한 번에 적어도 한 자리는 가고(간격이 `step` 보다 넓어도), Page 키는 그 폭에 가까운 자리까지 간다. */
+  private nextStop(stops: number[], from: number, delta: number): number {
+    const ahead = delta > 0 ? stops.filter(v => v > from) : stops.filter(v => v < from).reverse();
+    if (ahead.length === 0 || delta === 0) return from;
+    return ahead.reduce((near, v) => Math.abs(v - from) <= Math.abs(delta) ? v : near);
+  }
 }
 
 declare global {

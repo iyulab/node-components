@@ -21,7 +21,7 @@ import { UDialog } from '@iyulab/components/react';
 
 `detail` 열이 `unknown` 이면: 표준 DOM 이벤트 이름(`change`·`input`·`copy` …)은 그 DOM 타입(`HTMLElementEventMap[이름]` — `Event`·`ClipboardEvent` 등, `detail` 없음), 그 밖의 이름은 `CustomEvent`(detail 타입 미지정)로 노출된다.
 
-**컴포넌트 42개 · 이벤트 101개**
+**컴포넌트 42개 · 이벤트 102개**
 
 ## `<u-alert>`
 
@@ -259,6 +259,7 @@ import { UDialog } from '@iyulab/components/react';
 
 | React prop | 이벤트 | detail | 설명 |
 |---|---|---|---|
+| `onInput` | `input` | `unknown` | 사용자 상호작용으로 값이 바뀔 때마다 발생 — 드래그하는 동안 값이 바뀔 때마다, 키보드는 조작마다 (`change` 바로 앞). 프로그램적 value 세팅으로는 발화하지 않는다. |
 | `onChange` | `change` | `unknown` | 사용자 상호작용으로 값이 확정됐을 때 발생 — 드래그는 완료(pointerup) 시, 키보드는 조작마다. 프로그램적 value 세팅으로는 발화하지 않는다. |
 
 ## `<u-split-panel>`
