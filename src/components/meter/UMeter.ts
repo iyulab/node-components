@@ -27,6 +27,8 @@ export interface MeterSegment {
   label?: string;
   /** 조각의 색 — 비우면 막대의 색, `muted` 는 옅은 중립색 */
   status?: MeterStatus | 'muted';
+  /** 빗금으로 칠한다 — 아직 정해지지 않은 몫(결정을 기다리는 건, 확정 전 예약). 색에 기대지 않고 갈린다. */
+  hatched?: boolean;
 }
 
 /** 나란한 두 이름표 사이의 최소 간격(px) */
@@ -128,7 +130,7 @@ export class UMeter extends UElement {
     return html`
       <div class="scale">
         <div class="track" part="track">
-          ${segments ? segments.map((s) => html`<div class="segment" part="segment" data-status=${s.status ?? nothing}
+          ${segments ? segments.map((s) => html`<div class="segment" part="segment" data-status=${s.status ?? nothing} ?data-hatched=${s.hatched}
             .style=${`flex-basis: ${this.segmentPercent(s.value)}%`}></div>`)
           : range ? nothing : html`<div class="fill" part="fill" .style=${`width: ${this.percent(this.value)}%`}></div>`}
         </div>

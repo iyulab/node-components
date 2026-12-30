@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- **`u-meter`: a segment can be `hatched`** — drawn in stripes of its colour, for a share that is not settled yet (rows waiting for a
+  decision, a booking not confirmed). It is told apart without its colour.
+
 ### Changed
 
 - **Runtime dependency ranges follow the current releases** (`@floating-ui/dom` `^1.8.1`). No behaviour change.

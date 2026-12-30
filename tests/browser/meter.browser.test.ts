@@ -145,6 +145,14 @@ describe('u-meter', () => {
     expect(none.getAttribute('aria-valuenow')).toBe('0');
   });
 
+  it('draws a hatched segment in stripes of its own colour', async () => {
+    const el = await mount({ max: 100, segments: [{ value: 40, status: 'warning' }, { value: 60, status: 'warning', hatched: true }] });
+    const [plain, hatched] = part(el, 'segment').map((s) => getComputedStyle(s));
+    expect(plain.backgroundImage).toBe('none');
+    expect(hatched.backgroundImage).toContain('repeating-linear-gradient');
+    expect(hatched.backgroundColor).toBe(plain.backgroundColor);
+  });
+
   it('stays visible in forced colours', async () => {
     await forcedColors(true);
     try {

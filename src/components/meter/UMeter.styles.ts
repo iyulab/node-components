@@ -58,6 +58,10 @@ export const styles = css`
   .segment[data-status="warning"] { background-color: var(--u-warning-color-strong, #8A4A00); }
   .segment[data-status="error"] { background-color: var(--u-danger-color-strong, #C62828); }
   .segment[data-status="info"] { background-color: var(--u-info-color-strong, #1565C0); }
+  /* 아직 정해지지 않은 몫 — 제 색과 바탕을 번갈아 긋는다. */
+  .segment[data-hatched] {
+    background-image: repeating-linear-gradient(135deg, transparent 0 3px, var(--u-bg-color, #FFFFFF) 3px 6px);
+  }
 
   /* 구간의 두 끝이 읽히는 자리다 — 옅은 띠만으로는 어디서 끝나는지 안 보여 끝마다 진한 선을 둔다. */
   .range {

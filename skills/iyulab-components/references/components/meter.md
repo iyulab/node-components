@@ -47,7 +47,7 @@ Exposed as a **`meter`** with `aria-valuenow`/`min`/`max`. `aria-valuetext` says
 | `max` | `number` | `100` | End of the scale |
 | `lower` | `number` | — | Lower end of the range |
 | `upper` | `number` | — | Upper end of the range |
-| `segments` | `MeterSegment[]` | — | Pieces that add up to the value: `{ value, label?, status? }`, `status` as below or `'muted'`. Replaces `value`, `lower` and `upper`. JSON as an attribute |
+| `segments` | `MeterSegment[]` | — | Pieces that add up to the value: `{ value, label?, status?, hatched? }`, `status` as below or `'muted'`; `hatched` draws the piece in stripes — a share not settled yet. Replaces `value`, `lower` and `upper`. JSON as an attribute |
 | `marks` | `MeterMark[]` | — | Lines on the scale: `{ value, label? }`. JSON as an attribute |
 | `numberFormat` | `Intl.NumberFormatOptions` | — | How the labels and the text write numbers, e.g. `{ style: 'percent' }` (property only) |
 | `status` | `'default'\|'success'\|'warning'\|'error'\|'info'` | `'default'` | Color preset |
