@@ -177,6 +177,11 @@ export class Toast {
       const from = e.relatedTarget;
       if (from instanceof HTMLElement && !el.contains(from)) cameFrom = from;
     });
+    // Safari 는 누른 단추에 초점을 주지 않고 원래 초점만 푼다 — `focusin` 이 오지 않으니 누르는 순간의 자리를 적어 둔다.
+    el.addEventListener('pointerdown', () => {
+      const at = document.activeElement;
+      if (at instanceof HTMLElement && at !== document.body && !el.contains(at)) cameFrom = at;
+    });
 
     await el.updateComplete;
     el.show();
@@ -188,8 +193,11 @@ export class Toast {
     // content가 임의의 HTML이라 내부에 자체 hide를 쏘는 엘리먼트가 섞여있을 수 있어 target을 확인한다.
     el.addEventListener('hide', async (e) => {
       if (e.target !== el) return;
-      settle(picked ? 'action' : (e as CustomEvent<AlertHideDetail>).detail.reason);
-      if (el.matches(':focus-within') && cameFrom?.isConnected) cameFrom.focus();
+      const { reason } = (e as CustomEvent<AlertHideDetail>).detail;
+      settle(picked ? 'action' : reason);
+      // 시간이 다 되어 닫힐 때 문서 맨 앞에 있는 초점은 사용자가 푼 것이다 — 그때는 옮기지 않는다.
+      const lost = el.matches(':focus-within') || (reason === 'closed' && document.activeElement === document.body);
+      if (lost && cameFrom?.isConnected) cameFrom.focus();
       await new Promise((resolve) => setTimeout(resolve, 200));
       el.remove();
 

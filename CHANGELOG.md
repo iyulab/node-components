@@ -22,6 +22,10 @@
 
 ### Fixed
 
+- **A toast closed with the mouse gives focus back in Safari too.** Safari does not focus a pressed button, so after «Undo» focus was at
+  the top of the page and the next Tab started over.
+- **Stripes of `u-meter` and the dotted line of `u-steps` keep their shape in Firefox** when a theme gives their colours with
+  `color-mix()` or `oklch()`; most stripes were missing.
 - **`u-input type="number" stepper="sides"` keeps the whole number selected after a step** by ↑ ↓ or by a click on − or +. The
   number typed next was added to the end of the stepped one (400, ↓, `300` gave 399300); it replaces it now.
 - **`focus()` works on an element that was just added or just enabled**, as it does on a native one. The control inside is made by

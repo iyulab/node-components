@@ -217,7 +217,7 @@ export const styles = css`
   }
   :host([appearance="compact"]) .step[data-status="skipped"] .marker {
     border: 0;
-    background: repeating-linear-gradient(90deg, var(--u-border-color, #E0E0E0) 0 0.125rem, transparent 0.125rem 0.25rem);
+    background: repeating-linear-gradient(90deg in srgb, var(--u-border-color, #E0E0E0) 0 0.125rem, transparent 0.125rem 0.25rem);
   }
   .summary {
     min-width: 0;
