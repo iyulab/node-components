@@ -18,7 +18,7 @@ const WEBKIT_AXIS = [
   'chip-selectable-keyboard', 'date-picker-focus-hold', 'date-picker-keyboard', 'popover-scroll-dismiss', 'radio-select-keyboard',
   'select-change-semantics', 'auto-scroll', 'popover-contextmenu-key',
   'calendar-week-start', 'calendar-range-focus-ring',
-  'tour', 'menu-button',
+  'tour', 'menu-button', 'hidden-control-in-scroller',
   'input-combobox-keyboard', 'date-text-live-value', 'scan-field', 'file-browser',
   'input-stepper-sides', 'chip-group',
 ];

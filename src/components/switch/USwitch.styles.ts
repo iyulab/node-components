@@ -52,6 +52,8 @@ export const styles = css`
   }
 
   .wrapper {
+    /* 숨긴 input 의 기준 상자 — 밖에 있으면 스크롤 칸이 input 을 제 내용으로 보지 않아, 초점이 가도 따라 구르지 않는다. */
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 0.6em;

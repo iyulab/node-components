@@ -22,6 +22,9 @@
 
 ### Fixed
 
+- **A scroller follows focus to `u-checkbox` and `u-switch`** reached below its fold by Tab or `focus()`. Their native input was placed
+  against a box outside the element, so a scrolling panel did not count it as its content: focus stayed out of sight, and Space changed a
+  value nobody saw. `position: relative` put on them for this can go.
 - **A toast closed with the mouse gives focus back in Safari too.** Safari does not focus a pressed button, so after «Undo» focus was at
   the top of the page and the next Tab started over.
 - **Stripes of `u-meter` and the dotted line of `u-steps` keep their shape in Firefox** when a theme gives their colours with
