@@ -48,6 +48,8 @@ export interface FileBrowserItem {
   iconLib?: string;
   /** A short remark beside the name. */
   note?: string;
+  /** Where it is, for an item that is not in the folder on screen (what was found in others). Stands under the name. */
+  location?: string;
   /** Picture address for the tile view. */
   thumbnail?: string;
   /** Actions the app adds. With several items selected only the ones every item has are offered. */
@@ -134,5 +136,7 @@ export interface UFileBrowserEventMap {
   /** Reading the folder again was asked for on the error screen. */
   'reload': CustomEvent<void>;
   'sort-change': CustomEvent<FileBrowserSort>;
+  /** What is looked for changed; empty when it was cleared. Not told while a letter is being composed. */
+  'query-change': CustomEvent<{ query: string }>;
   'view-change': CustomEvent<{ view: FileBrowserView }>;
 }

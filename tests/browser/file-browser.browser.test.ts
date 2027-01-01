@@ -16,7 +16,7 @@ const ITEMS: FileBrowserItem[] = [
   { id: 'l', name: 'locked.docx', can: ['open', 'download'] },
 ];
 const EVENTS = ['navigate', 'open', 'selection-change', 'rename', 'move', 'delete', 'download', 'action', 'upload', 'upload-refuse', 'upload-cancel',
-  'upload-retry', 'upload-dismiss', 'folder-create', 'folder-expand', 'load-more', 'reload', 'sort-change', 'view-change', 'change', 'input', 'pick'];
+  'upload-retry', 'upload-dismiss', 'folder-create', 'folder-expand', 'load-more', 'reload', 'sort-change', 'view-change', 'query-change', 'change', 'input', 'pick'];
 
 let el: UFileBrowser;
 let heard: [string, unknown][];
@@ -440,6 +440,113 @@ describe('u-file-browser — menu, find, states, narrow', () => {
     await click(button('.blank', 'Clear'));
     expect(order().length).toBe(5);
     expect(count('input') + count('change')).toBe(0);
+  });
+
+  describe('host-found', () => {
+    const FOUND: FileBrowserItem[] = [
+      { id: 'r1', name: 'Roof.pdf', location: 'Shared › Plans › Structure', size: 10 },
+      { id: 'r2', name: 'Details', folder: true },
+    ];
+    const type = async (text: string) => { await click($('.find')!); await keys(text); };
+
+    it('tells what is looked for and draws what the app found, without narrowing it', async () => {
+      await mount({ hostFound: true });
+      expect($('.find')!.getAttribute('placeholder')).toBe('Find files');
+      await type('ro');
+      expect(heard.filter(([t]) => t === 'query-change').map(([, d]) => d)).toEqual([{ query: 'r' }, { query: 'ro' }]);
+      expect(order().length, 'the items of the folder stay until the answer comes').toBe(5);
+      el.items = FOUND;
+      await settle();
+      expect(order()).toEqual(['r2', 'r1']);
+      expect(row('r1').querySelector('.location')!.textContent).toBe('Shared › Plans › Structure');
+      expect(row('r1').getAttribute('aria-label')).toContain('Shared › Plans › Structure');
+      expect(row('r1').offsetHeight, 'rows keep one height').toBe(row('r2').offsetHeight);
+      expect($('.sr[role="status"]')!.textContent).toBe('2 items');
+      expect($('[role="grid"]')!.getAttribute('aria-label')).toBe('Find files: ro');
+    });
+
+    it('nothing found is not an empty folder; the next word does not inherit that answer; clearing is told', async () => {
+      await mount({ hostFound: true });
+      await type('x');
+      el.items = [];
+      await settle();
+      expect($('.blank')!.textContent).toContain('Nothing found for “x”');
+      expect($('.blank.dashed')).toBeNull();
+      expect($('.sr[role="status"]')!.textContent).toBe('Nothing found for “x”');
+      await keys('y');
+      expect($('.blank'), 'waiting for the answer to “xy”').toBeNull();
+      expect($('[role="grid"]')!.getAttribute('aria-busy')).toBe('true');
+      el.items = [];
+      await settle();
+      await click(button('.blank', 'Clear'));
+      expect(last('query-change')).toEqual({ query: '' });
+      expect($('.blank'), 'the folder is not empty, its items are on the way').toBeNull();
+      el.items = [...ITEMS];
+      await settle();
+      expect(order().length).toBe(5);
+    });
+
+    it('a word given by the app is not told back, and clearing it is; another folder clears it without a word', async () => {
+      await mount({ hostFound: true, query: 'roof', items: FOUND });
+      expect(el.query).toBe('roof');
+      expect(order().length).toBe(2);
+      expect(count('query-change')).toBe(0);
+      await click($('.find')!);
+      await keys('{Escape}');
+      expect(heard.filter(([t]) => t === 'query-change').map(([, d]) => d)).toEqual([{ query: '' }]);
+      el.query = 'roof';
+      await settle();
+      el.path = [...PATH, { id: 'r2', name: 'Details' }];
+      el.items = [];
+      await settle();
+      expect(el.query).toBe('');
+      expect(count('query-change')).toBe(1);
+      expect($('.blank.dashed')!.textContent).toContain('Details');
+    });
+
+    it('reads on in what was found, and renames there without leaving it', async () => {
+      await mount({ hostFound: true });
+      await type('ro');
+      const before = count('load-more');
+      el.items = FOUND;
+      el.more = true;
+      await settle();
+      expect(count('load-more')).toBe(before + 1);
+      el.startRename('r1');
+      await settle();
+      expect(el.query).toBe('ro');
+      expect($('.rename input')).not.toBeNull();
+    });
+
+    it('what was found elsewhere can be moved to the folder on screen', async () => {
+      await mount({ hostFound: true, query: 'roof', items: FOUND });
+      await stand('r1');
+      await click(button('.picked', 'Move'));
+      const nodes = $$('.picker u-tree-item');
+      expect(nodes.map((n) => (n as HTMLElement & { value: string }).value), 'a folder that was found is not known to be in this one').toEqual(['root', 'plans']);
+      expect(nodes[1].getAttribute('aria-disabled')).toBeNull();
+    });
+
+    it('NEGATIVE — without it the element narrows the folder itself, and tells', async () => {
+      await mount();
+      await type('zeb');
+      expect(order()).toEqual(['z']);
+      expect(last('query-change')).toEqual({ query: 'zeb' });
+      expect($('.blank')).toBeNull();
+    });
+  });
+
+  it('the box of the drag picture is never seen on the page, whatever stands above the element', async () => {
+    await mount();
+    const above = document.createElement('div');
+    above.style.height = '400px';
+    el.before(above);
+    await settle();
+    const ghost = $('.ghost')!;
+    expect(ghost.getBoundingClientRect().height, 'nothing to show while nothing is dragged').toBe(0);
+    ghost.textContent = 'Report.pdf'; // what a drag puts in it
+    expect(ghost.getBoundingClientRect().bottom + window.scrollY).toBeLessThan(0);
+    above.remove();
   });
 
   it('empty, loading and error each have their own screen', async () => {

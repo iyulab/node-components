@@ -1,6 +1,7 @@
 {
   "up": "Remonter à « {name} »",
   "find": "Rechercher dans ce dossier",
+  "findFiles": "Rechercher des fichiers",
   "view": "Affichage",
   "listView": "Liste",
   "tileView": "Mosaïque",
@@ -33,6 +34,7 @@
   "noMatchTitle": "Aucun nom de ce dossier ne contient « {query} »",
   "noMatchHint": "Les sous-dossiers ne sont pas parcourus.",
   "noMatchLoaded": "Seuls les éléments déjà chargés ont été parcourus.",
+  "foundNone": "Aucun résultat pour « {query} »",
   "clearFind": "Effacer la recherche",
   "loadMore": "Charger la suite",
   "errorTitle": "Impossible de lire « {name} »",

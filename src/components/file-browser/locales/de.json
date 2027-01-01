@@ -1,6 +1,7 @@
 {
   "up": "Nach oben zu „{name}“",
   "find": "In diesem Ordner suchen",
+  "findFiles": "Dateien suchen",
   "view": "Ansicht",
   "listView": "Liste",
   "tileView": "Kacheln",
@@ -33,6 +34,7 @@
   "noMatchTitle": "Kein Name in diesem Ordner enthält „{query}“",
   "noMatchHint": "Unterordner werden nicht durchsucht.",
   "noMatchLoaded": "Nur die bisher geladenen Elemente wurden durchsucht.",
+  "foundNone": "Nichts gefunden für „{query}“",
   "clearFind": "Suche löschen",
   "loadMore": "Mehr laden",
   "errorTitle": "„{name}“ konnte nicht gelesen werden",

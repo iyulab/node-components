@@ -1,6 +1,7 @@
 {
   "up": "Subir para “{name}”",
   "find": "Buscar nesta pasta",
+  "findFiles": "Buscar arquivos",
   "view": "Exibição",
   "listView": "Lista",
   "tileView": "Blocos",
@@ -33,6 +34,7 @@
   "noMatchTitle": "Nenhum nome nesta pasta contém “{query}”",
   "noMatchHint": "As subpastas não são pesquisadas.",
   "noMatchLoaded": "Só os itens já carregados foram pesquisados.",
+  "foundNone": "Nada encontrado para “{query}”",
   "clearFind": "Limpar busca",
   "loadMore": "Carregar mais",
   "errorTitle": "Não foi possível ler “{name}”",

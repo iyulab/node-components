@@ -1,6 +1,7 @@
 {
   "up": "「{name}」へ上がる",
   "find": "このフォルダー内を検索",
+  "findFiles": "ファイルを検索",
   "view": "表示",
   "listView": "リスト",
   "tileView": "タイル",
@@ -33,6 +34,7 @@
   "noMatchTitle": "名前に「{query}」を含む項目はこのフォルダーにありません",
   "noMatchHint": "サブフォルダーは検索しません。",
   "noMatchLoaded": "読み込み済みの項目だけを検索しました。",
+  "foundNone": "「{query}」に一致する項目はありません",
   "clearFind": "検索を消す",
   "loadMore": "さらに読み込む",
   "errorTitle": "「{name}」を読み込めませんでした",

@@ -99,6 +99,7 @@ let nextId = 0;
  * @event load-more - `more` 인 동안 목록의 끝이 보일 때
  * @event reload - 오류 화면에서 다시 읽기를 눌렀을 때
  * @event sort-change - 정렬을 바꾸려 할 때(취소하면 바뀌지 않는다)
+ * @event query-change - 찾는 글이 바뀌었을 때(지웠을 때는 빈 글) — 글자를 조합하는 동안에는 알리지 않는다
  * @event view-change - 목록 · 바둑판을 바꾸려 할 때(취소하면 바뀌지 않는다)
  */
 @customElement('u-file-browser')
@@ -134,6 +135,10 @@ export class UFileBrowser extends UElement {
   @property({ attribute: false }) sort: FileBrowserSort = { column: 'name', direction: 'ascending' };
   /** 항목이 호스트가 정렬한 차례로 온다 — 요소는 그대로 두고 `sort-change` 만 알린다. 이어 읽는 폴더에서 쓴다. */
   @property({ type: Boolean, reflect: true, attribute: 'host-sorted' }) hostSorted: boolean = false;
+  /** 찾는 글 — 사람이 적으면 바뀌고, 다른 폴더를 열면 비워진다. */
+  @property({ type: String }) query: string = '';
+  /** 항목이 호스트가 찾은 것으로 온다 — 요소는 거르지 않고 `query-change` 만 알린다. 하위 폴더까지 찾거나 이어 읽는 폴더에서 쓴다. */
+  @property({ type: Boolean, reflect: true, attribute: 'host-found' }) hostFound: boolean = false;
   /** 목록 또는 바둑판. */
   @property({ type: String, reflect: true }) view: FileBrowserView = 'list';
   /** 더 읽을 항목이 있다 — 끝이 보이면 `load-more` 를 알린다. */
@@ -153,7 +158,6 @@ export class UFileBrowser extends UElement {
   /** 파일 하나의 최대 크기(바이트). */
   @property({ type: Number, attribute: 'max-size' }) maxSize?: number;
 
-  @state() private query = '';
   @state() private composing = false;
   @state() private findShown = false;
   @state() private activeId?: string;
@@ -176,6 +180,8 @@ export class UFileBrowser extends UElement {
 
   /** 거르고 줄 세운 항목. */
   private shown: FileBrowserItem[] = [];
+  /** 있는 자리(`location`)를 가진 항목이 있다. */
+  private located = false;
   private byId = new Map<string, FileBrowserItem>();
   /** 범위 고르기(Shift)의 시작. */
   private anchorId?: string;
@@ -184,6 +190,12 @@ export class UFileBrowser extends UElement {
   private readonly opened = new Set<string>();
   private readonly openedInDialog = new Set<string>();
   private asked = false;
+  /** 마지막으로 알린 찾는 글 — 조합 끝의 이벤트와 그 뒤의 `input` 이 같은 글을 두 번 알리지 않는다. */
+  private toldQuery = '';
+  /** 찾는 글을 사람이 바꿨다 — 호스트가 바꾼 것은 다시 알리지 않는다. */
+  private typed = false;
+  /** 찾는 글을 알렸고 그 답(새 항목)이 아직 오지 않았다. */
+  private seeking = false;
   private lineHeight = 44;
   private frame = 0;
   private observer?: ResizeObserver;
@@ -231,7 +243,11 @@ export class UFileBrowser extends UElement {
   public startRename(id: string): void {
     const item = this.byId.get(id) ?? this.items.find((it) => it.id === id);
     if (!item || !this.may(item, 'rename')) return;
-    this.query = '';
+    if (!this.hostFound && this.query) {
+      this.query = '';
+      this.typed = true;
+      this.tellQuery();
+    }
     this.setSelected([id]);
     this.activeId = this.anchorId = id;
     this.renaming = { id, from: item.name, value: item.name };
@@ -253,6 +269,11 @@ export class UFileBrowser extends UElement {
 
   private get here(): FileBrowserFolder {
     return this.path[this.path.length - 1] ?? { id: '', name: '' };
+  }
+
+  /** 화면의 항목이 호스트가 찾아 준 것이다 — 지금 폴더 밖의 것이 섞여 있다. */
+  private get finding(): boolean {
+    return this.hostFound && !!this.query.trim();
   }
 
   private get renameInput(): HTMLInputElement | null {
@@ -299,23 +320,36 @@ export class UFileBrowser extends UElement {
     const active = this.shadowRoot?.activeElement;
     this.holdsFocus = !!active && !!this.scrollEl?.contains(active);
 
-    if (changed.has('path')) this.followPath((changed.get('path') as FileBrowserFolder[] | undefined) ?? []);
+    if (changed.has('query') && !this.typed) this.toldQuery = this.query.trim();
+    this.typed = false;
+    if (changed.has('path')) this.followPath((changed.get('path') as FileBrowserFolder[] | undefined) ?? [], changed.has('query'));
+    if (['path', 'items', 'loading', 'error'].some((k) => changed.has(k))) {
+      // 찾은 것이 왔다 — 눈으로 보는 사람에게는 목록이 바뀌고, 듣는 사람에게는 여기서 말한다.
+      if (this.seeking && this.finding && !this.loading && !this.error) {
+        this.spoken = this.items.length ? countItems(this.items.length) : this.t('foundNone', { query: this.query.trim() });
+      }
+      if (this.seeking && changed.has('items')) this.toTop = true;
+      if (!this.loading) this.seeking = false;
+    }
     if (changed.has('items')) {
       this.byId = new Map(this.items.map((it) => [it.id, it]));
+      this.located = this.items.some((it) => it.location);
       this.asked = false;
     }
     if (changed.has('more')) this.asked = false;
-    if (['items', 'query', 'composing', 'sort', 'hostSorted', 'columns'].some((k) => changed.has(k)) || !this.hasUpdated) this.arrange();
+    if (['items', 'query', 'composing', 'hostFound', 'sort', 'hostSorted', 'columns'].some((k) => changed.has(k)) || !this.hasUpdated) this.arrange();
     if (changed.has('items')) this.settle();
     if (changed.has('uploads')) this.trackUploads();
   }
 
   /** 폴더가 바뀌면 그 폴더의 것(고르기 · 찾기 · 이름 바꾸기 · 알림)을 걷고, 올라왔으면 방금 있던 폴더에 선다. */
-  private followPath(before: FileBrowserFolder[]): void {
+  private followPath(before: FileBrowserFolder[], queryGiven: boolean): void {
     for (const folder of this.path) this.opened.add(folder.id);
     if (before[before.length - 1]?.id === this.here.id) return;
     this.setSelected([]);
-    this.query = '';
+    // 호스트가 길과 함께 준 찾는 글은 그대로 둔다(주소에서 되살린 찾기).
+    if (!queryGiven) this.query = '';
+    this.toldQuery = this.query.trim();
     this.findShown = false;
     this.renaming = undefined;
     this.asking = false;
@@ -330,7 +364,7 @@ export class UFileBrowser extends UElement {
   private arrange(): void {
     const activeAt = this.shown.findIndex((it) => it.id === this.activeId);
     const query = this.query.trim();
-    const list = query
+    const list = query && !this.hostFound
       ? this.items.filter((it) => Locale.matchesSearch(it.name, query, { composing: this.composing }))
       : [...this.items];
     this.shown = this.hostSorted ? list : list.sort(this.comparator());
@@ -477,7 +511,7 @@ export class UFileBrowser extends UElement {
     const to = Math.max(from + 2 * OVERSCAN, Math.ceil(bottom / this.lineHeight) + OVERSCAN);
     if (lines > WINDOWED_FROM && (from !== this.window[0] || to !== this.window[1])) this.window = [from, to];
 
-    if (this.more && !this.asked && !this.loading && !this.error && !this.query && bottom / this.lineHeight >= lines - 1) this.loadMore();
+    if (this.more && !this.asked && !this.loading && !this.error && (!this.query || this.hostFound) && bottom / this.lineHeight >= lines - 1) this.loadMore();
   }
 
   private loadMore(): void {
@@ -549,8 +583,8 @@ export class UFileBrowser extends UElement {
           </ol>
         </nav>
         <span class="space"></span>
-        <u-input class=${classMap({ find: true, shown: this.findShown })} type="search" clearable size="sm"
-          aria-label=${this.t('find')} placeholder=${this.t('find')} .value=${live(this.query)}
+        <u-input class=${classMap({ find: true, shown: this.findShown || !!this.query })} type="search" clearable size="sm"
+          aria-label=${this.t(this.findLabel)} placeholder=${this.t(this.findLabel)} .value=${live(this.query)}
           @input=${this.handleFind} @change=${stop} @compositionend=${this.handleFind} @keydown=${this.handleFindKeydown}>${glyph('search', 'prefix')}</u-input>
         <div class="view" role="group" aria-label=${this.t('view')}>
           ${(['list', 'tile'] as const).map((view) => html`<button type="button" aria-pressed=${this.view === view ? 'true' : 'false'}
@@ -564,13 +598,17 @@ export class UFileBrowser extends UElement {
       </div>`;
   }
 
+  private get findLabel(): FileBrowserText {
+    return this.hostFound ? 'findFiles' : 'find';
+  }
+
   /** 좁은 자리에서 접힌 도구 — 찾기 · 새 폴더 · 보기 · 정렬. */
   private renderOverflow() {
     const sortBy = (id: string, label: string) => html`<u-menu-item value=${`sort:${id}`} .selected=${live(this.sort.column === id)}>${
       this.t('sortBy', { column: label })}</u-menu-item>`;
     return html`<u-menu-button class="overflow" indicator="check" placement="bottom-end" @pick=${this.handleOverflowPick}>
       <u-button slot="trigger" size="sm" appearance="plain" aria-label=${this.t('moreActions')}>${glyph('dots')}</u-button>
-      <u-menu-item value="find">${glyph('search', 'prefix')}${this.t('find')}</u-menu-item>
+      <u-menu-item value="find">${glyph('search', 'prefix')}${this.t(this.findLabel)}</u-menu-item>
       ${this.mayHere('create-folder') ? html`<u-menu-item value="folder">${glyph('folder-plus', 'prefix')}${this.t('newFolder')}</u-menu-item>` : nothing}
       <u-divider></u-divider>
       <u-menu-item value="view:list" .selected=${live(this.view === 'list')}>${this.t('listView')}</u-menu-item>
@@ -606,7 +644,7 @@ export class UFileBrowser extends UElement {
   /** 나무가 없으면 아는 폴더 — 지나온 길과 이 폴더의 폴더 — 로 짓는다(«옮기기…» 대화상자). */
   private get knownTree(): FileBrowserTreeNode[] {
     if (this.tree?.length) return this.tree;
-    let children: FileBrowserTreeNode[] = this.items.filter((it) => it.folder).map(({ id, name }) => ({ id, name }));
+    let children: FileBrowserTreeNode[] = this.finding ? [] : this.items.filter((it) => it.folder).map(({ id, name }) => ({ id, name }));
     for (const { id, name } of [...this.path].reverse()) children = [{ id, name, children }];
     return children;
   }
@@ -632,7 +670,7 @@ export class UFileBrowser extends UElement {
       const children = node.children ?? [];
       return html`<u-tree-item class=${classMap({ 'drop-on': how.dropId === node.id, leaf: !children.length && !node.lazy })} value=${node.id} data-drop=${node.id}
         aria-current=${isHere ? 'true' : nothing} title=${isHere && how.closed ? this.t('here') : node.name}
-        aria-disabled=${closed || (isHere && !!how.closed) ? 'true' : nothing}
+        aria-disabled=${closed || (isHere && !!how.closed && !this.finding) ? 'true' : nothing}
         .expanded=${live(open)} .selected=${live(node.id === how.selected)}
         @expand=${(e: Event) => this.handleBranch(e, node, how.opened, true)}
         @collapse=${(e: Event) => this.handleBranch(e, node, how.opened, false)}>
@@ -645,17 +683,23 @@ export class UFileBrowser extends UElement {
 
   private renderBody() {
     if (this.error) {
-      return this.renderBlank('failed', 'warning', this.t('errorTitle', { name: this.here.name }), this.error,
+      return this.renderBlank('failed', 'warning', this.finding ? this.error : this.t('errorTitle', { name: this.here.name }), this.finding ? '' : this.error,
         html`<u-button size="sm" appearance="outlined" color="neutral" ${delegate('click', () => this.tell('reload', undefined, false))}>
           ${glyph('reload', 'prefix')}${this.t('reload')}</u-button>`);
     }
     const uploading = this.uploads.length + this.refused.length > 0;
-    if (!this.loading && !this.items.length && !uploading) {
+    // 찾는 글이 바뀌었는데 답이 아직 없다 — 앞의 «없음» 을 새 글의 답처럼 두지 않는다.
+    const loading = this.loading || (this.seeking && !this.items.length);
+    if (!loading && this.finding && !this.items.length && !uploading) {
+      return this.renderBlank('', 'search', this.t('foundNone', { query: this.query.trim() }), '', html`
+        <u-button size="sm" appearance="outlined" color="neutral" ${delegate('click', this.clearFind)}>${this.t('clearFind')}</u-button>`);
+    }
+    if (!loading && !this.items.length && !uploading) {
       return this.renderBlank('dashed', 'folder', this.t('emptyTitle', { name: this.here.name }), this.mayHere('upload') ? this.t('emptyHint') : '', html`
         ${this.mayHere('upload') ? html`<u-button size="sm" ${delegate('click', this.chooseFiles)}>${glyph('upload', 'prefix')}${this.t('upload')}</u-button>` : nothing}
         ${this.mayHere('create-folder') ? this.button('', 'folder-plus', 'newFolder', this.createFolder) : nothing}`);
     }
-    if (!this.loading && this.items.length && !this.shown.length && !uploading) {
+    if (!loading && this.items.length && !this.shown.length && !uploading) {
       return this.renderBlank('', 'search', this.t('noMatchTitle', { query: this.query.trim() }), this.t(this.more ? 'noMatchLoaded' : 'noMatchHint'), html`
         <u-button size="sm" appearance="outlined" color="neutral" ${delegate('click', this.clearFind)}>${this.t('clearFind')}</u-button>
         ${this.more ? html`<u-button size="sm" appearance="outlined" color="neutral" ?loading=${this.asked} ${delegate('click', () => this.loadMore())}>${this.t('loadMore')}</u-button>` : nothing}`);
@@ -664,14 +708,14 @@ export class UFileBrowser extends UElement {
     const per = this.perLine;
     const lines = Math.ceil(this.shown.length / per);
     return html`
-      <div role="grid" aria-label=${this.t('itemsOf', { name: this.here.name })} aria-multiselectable="true" aria-busy=${this.loading ? 'true' : nothing}
+      <div role="grid" aria-label=${this.finding ? `${this.t('findFiles')}: ${this.query.trim()}` : this.t('itemsOf', { name: this.here.name })} aria-multiselectable="true" aria-busy=${loading ? 'true' : nothing}
         aria-rowcount=${this.more ? -1 : lines + (tile ? 0 : 1)} .style=${`--_columns: ${this.gridColumns}; --_tiles: ${per}`}>
         ${tile ? nothing : this.renderHead()}
-        ${this.loading ? this.renderSkeleton() : html`
+        ${loading ? this.renderSkeleton() : html`
           ${uploading ? html`<div role="rowgroup">${this.renderUploads()}</div>` : nothing}
           <div class="rows" role="rowgroup">${this.renderLines(lines, per)}</div>`}
       </div>
-      ${this.more && this.asked && !this.loading ? html`<div class="rest"><u-spinner aria-label=${Locale.getValue('loading')}></u-spinner></div>` : nothing}`;
+      ${this.more && this.asked && !loading ? html`<div class="rest"><u-spinner aria-label=${Locale.getValue('loading')}></u-spinner></div>` : nothing}`;
   }
 
   private renderBlank(cls: string, icon: FileBrowserGlyph, title: string, text: string, acts: TemplateResult) {
@@ -771,7 +815,7 @@ export class UFileBrowser extends UElement {
   /** 줄의 이름 — 안의 단추 글자까지 섞지 않고 사람이 견주는 것만. */
   private describe(item: FileBrowserItem): string {
     return [
-      item.name, item.note, ...this.metaColumns.map((c) => c.value(item)),
+      item.name, item.location, item.note, ...this.metaColumns.map((c) => c.value(item)),
       item.pinned && this.t('pinned'), this.locked(item) && this.t('readOnly'),
     ].filter(Boolean).join(', ');
   }
@@ -791,7 +835,7 @@ export class UFileBrowser extends UElement {
       ${renaming ? html`<div class="cell name" role="gridcell">${this.renderBadge(item)}${this.renderRename()}</div>` : html`
         <div class="cell name" role="gridcell">${this.renderBadge(item)}
           <div class="text"><div class="title">${this.renderName(item)}${item.note ? html`<span class="remark" title=${item.note}>${item.note}</span>` : nothing}${this.renderMarks(item)}</div>
-          <div class="sub" title=${brief}>${brief}</div></div></div>
+          ${this.renderLocation(item)}<div class="sub" title=${brief}>${brief}</div></div></div>
         ${columns.map((c) => {
           const text = c.value(item);
           const full = c.id === 'modified' ? fullModified(item.modified) : text;
@@ -814,10 +858,16 @@ export class UFileBrowser extends UElement {
       ${renaming ? this.renderRename() : html`
         <div class="title">${this.renderName(item)}${this.renderMarks(item)}</div>
         ${item.note ? html`<span class="remark" title=${item.note}>${item.note}</span>` : nothing}
-        <div class="sub" title=${brief}>${brief}</div>
+        ${this.renderLocation(item)}<div class="sub" title=${brief}>${brief}</div>
         ${this.renderMenuButton(item)}`}
       ${this.renderCheck(item, on, false)}
     </div>`;
+  }
+
+  /** 항목이 있는 자리. 하나라도 가졌으면 모든 줄이 그 자리를 둔다 — 창 그리기는 줄의 높이가 같다고 본다. */
+  private renderLocation(item: FileBrowserItem) {
+    if (!this.located) return nothing;
+    return html`<div class="location" title=${ifDefined(item.location)}><bdi>${item.location || '\u00a0'}</bdi></div>`;
   }
 
   private renderCheck(item: FileBrowserItem, on: boolean, cell = true) {
@@ -1203,7 +1253,7 @@ export class UFileBrowser extends UElement {
     } else if (command && e.key.toLowerCase() === 'x') {
       if (!this.mayAll('move')) return;
       e.preventDefault();
-      this.cut = { ids: [...this.selected], from: this.here.id };
+      this.cut = { ids: [...this.selected], from: this.finding ? '' : this.here.id };
       this.spoken = this.t('cutReady', { count: this.cut.ids.length });
     }
   };
@@ -1240,8 +1290,19 @@ export class UFileBrowser extends UElement {
     e.stopPropagation();
     this.query = (e.currentTarget as HTMLElement & { value?: string }).value ?? '';
     this.composing = e.type === 'input' && !!(e as InputEvent).isComposing;
+    this.typed = true;
     this.toTop = true;
+    if (!this.composing) this.tellQuery();
   };
+
+  private tellQuery(): void {
+    const query = this.query.trim();
+    if (query === this.toldQuery) return;
+    this.toldQuery = query;
+    this.spoken = '';
+    this.seeking = this.hostFound;
+    this.tell('query-change', { query }, false);
+  }
 
   private handleFindKeydown = (e: KeyboardEvent) => {
     if (isImeComposing(e)) return;
@@ -1256,6 +1317,8 @@ export class UFileBrowser extends UElement {
 
   private clearFind = () => {
     this.query = '';
+    this.typed = true;
+    this.tellQuery();
     this.renderRoot.querySelector<HTMLElement>('.find')?.focus();
   };
 
@@ -1409,10 +1472,11 @@ export class UFileBrowser extends UElement {
   private handleDragEnd = () => {
     this.dragged = [];
     this.dropId = undefined;
+    if (this.ghostEl) this.ghostEl.textContent = '';
   };
 
   private mayDropOn(id: string | undefined): id is string {
-    if (id === undefined || id === this.here.id || this.dragged.includes(id)) return false;
+    if (id === undefined || (id === this.here.id && !this.finding) || this.dragged.includes(id)) return false;
     // 옮기는 폴더의 안으로는 옮길 수 없다.
     return !this.dragged.some((d) => { const node = findNode(this.tree ?? [], d); return !!node && !!findNode(node.children ?? [], id); });
   }

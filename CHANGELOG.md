@@ -10,6 +10,10 @@
   changed, the edges of price bands). An arrow key goes to the next mark, Home and End to the first and last.
 - **`u-slider` fires `input`** at each new value while it is dragged, and on each key before `change`. In React: `onInput`.
 
+- **`u-file-browser` finds beyond the folder on screen.** With `host-found` the element no longer narrows the items itself: it fires
+  `query-change { query }` and draws what the app answers with, from the folders below or from a server. An item takes a `location`, shown
+  under its name. «Nothing found» is told apart from an empty folder and from an answer still on its way, and `query` can be set from
+  outside. `query-change` also fires without `host-found`.
 - **`u-unit-chart` takes `selectable`** — a mark can be picked by click or arrow keys, and `unit-select` says which; `names` on a group
   names its items. A way from the picture of twelve boxes to the row of one of them.
 - **`u-unit-chart`: `hollow: 'dashed'`** draws a group as dashed outlines, beside one drawn with solid ones.
@@ -22,6 +26,7 @@
 
 ### Fixed
 
+- **`u-file-browser` showed a small black pill 100px above itself** when something stood above it on the page.
 - **A scroller follows focus to `u-checkbox` and `u-switch`** reached below its fold by Tab or `focus()`. Their native input was placed
   against a box outside the element, so a scrolling panel did not count it as its content: focus stayed out of sight, and Space changed a
   value nobody saw. `position: relative` put on them for this can go.

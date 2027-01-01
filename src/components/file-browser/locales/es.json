@@ -1,6 +1,7 @@
 {
   "up": "Subir a «{name}»",
   "find": "Buscar en esta carpeta",
+  "findFiles": "Buscar archivos",
   "view": "Vista",
   "listView": "Lista",
   "tileView": "Mosaico",
@@ -33,6 +34,7 @@
   "noMatchTitle": "Ningún nombre de esta carpeta contiene «{query}»",
   "noMatchHint": "No se busca en las subcarpetas.",
   "noMatchLoaded": "Solo se buscó en los elementos ya cargados.",
+  "foundNone": "No se encontró nada para «{query}»",
   "clearFind": "Borrar búsqueda",
   "loadMore": "Cargar más",
   "errorTitle": "No se pudo leer «{name}»",

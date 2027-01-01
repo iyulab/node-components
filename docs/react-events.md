@@ -21,7 +21,7 @@ import { UDialog } from '@iyulab/components/react';
 
 `detail` 열이 `unknown` 이면: 표준 DOM 이벤트 이름(`change`·`input`·`copy` …)은 그 DOM 타입(`HTMLElementEventMap[이름]` — `Event`·`ClipboardEvent` 등, `detail` 없음), 그 밖의 이름은 `CustomEvent`(detail 타입 미지정)로 노출된다.
 
-**컴포넌트 43개 · 이벤트 103개**
+**컴포넌트 43개 · 이벤트 104개**
 
 ## `<u-alert>`
 
@@ -156,6 +156,7 @@ import { UDialog } from '@iyulab/components/react';
 | `onLoadMore` | `load-more` | `unknown` | `more` 인 동안 목록의 끝이 보일 때 |
 | `onReload` | `reload` | `unknown` | 오류 화면에서 다시 읽기를 눌렀을 때 |
 | `onSortChange` | `sort-change` | `unknown` | 정렬을 바꾸려 할 때(취소하면 바뀌지 않는다) |
+| `onQueryChange` | `query-change` | `unknown` | 찾는 글이 바뀌었을 때(지웠을 때는 빈 글) — 글자를 조합하는 동안에는 알리지 않는다 |
 | `onViewChange` | `view-change` | `unknown` | 목록 · 바둑판을 바꾸려 할 때(취소하면 바뀌지 않는다) |
 
 ## `<u-file-input>`

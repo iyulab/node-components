@@ -1,6 +1,7 @@
 {
   "up": "回到上層「{name}」",
   "find": "在此資料夾中尋找",
+  "findFiles": "尋找檔案",
   "view": "檢視",
   "listView": "清單",
   "tileView": "並排",
@@ -33,6 +34,7 @@
   "noMatchTitle": "此資料夾中沒有名稱含「{query}」的項目",
   "noMatchHint": "不會搜尋子資料夾。",
   "noMatchLoaded": "只搜尋了已載入的項目。",
+  "foundNone": "找不到符合「{query}」的項目",
   "clearFind": "清除尋找",
   "loadMore": "載入更多",
   "errorTitle": "無法讀取「{name}」",

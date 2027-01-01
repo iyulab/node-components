@@ -1,6 +1,7 @@
 {
   "up": "Naik ke “{name}”",
   "find": "Cari di folder ini",
+  "findFiles": "Cari file",
   "view": "Tampilan",
   "listView": "Daftar",
   "tileView": "Petak",
@@ -33,6 +34,7 @@
   "noMatchTitle": "Tidak ada nama di folder ini yang memuat “{query}”",
   "noMatchHint": "Subfolder tidak dicari.",
   "noMatchLoaded": "Hanya item yang sudah dimuat yang dicari.",
+  "foundNone": "Tidak ada hasil untuk “{query}”",
   "clearFind": "Hapus pencarian",
   "loadMore": "Muat lagi",
   "errorTitle": "Tidak dapat membaca “{name}”",

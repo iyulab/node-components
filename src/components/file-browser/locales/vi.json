@@ -1,6 +1,7 @@
 {
   "up": "Lên “{name}”",
   "find": "Tìm trong thư mục này",
+  "findFiles": "Tìm tệp",
   "view": "Chế độ xem",
   "listView": "Danh sách",
   "tileView": "Ô",
@@ -33,6 +34,7 @@
   "noMatchTitle": "Không có tên nào trong thư mục này chứa “{query}”",
   "noMatchHint": "Không tìm trong thư mục con.",
   "noMatchLoaded": "Chỉ tìm trong các mục đã tải.",
+  "foundNone": "Không tìm thấy gì cho “{query}”",
   "clearFind": "Xóa tìm kiếm",
   "loadMore": "Tải thêm",
   "errorTitle": "Không đọc được “{name}”",

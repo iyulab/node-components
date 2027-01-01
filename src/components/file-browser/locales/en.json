@@ -1,6 +1,7 @@
 {
   "up": "Up to {name}",
   "find": "Find in this folder",
+  "findFiles": "Find files",
   "view": "View",
   "listView": "List",
   "tileView": "Tiles",
@@ -33,6 +34,7 @@
   "noMatchTitle": "No name in this folder has “{query}”",
   "noMatchHint": "Subfolders are not searched.",
   "noMatchLoaded": "Only the items loaded so far were searched.",
+  "foundNone": "Nothing found for “{query}”",
   "clearFind": "Clear search",
   "loadMore": "Load more",
   "errorTitle": "Couldn’t read “{name}”",

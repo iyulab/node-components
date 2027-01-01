@@ -390,6 +390,14 @@ export const styles = css`
     text-overflow: ellipsis; /* ellipsis-ok: title carries the full text */
     white-space: nowrap;
   }
+  .location {
+    color: var(--u-txt-color-weak, #616161);
+    font-size: 0.86em;
+    line-height: 1.35;
+    overflow: hidden;
+    text-overflow: ellipsis; /* ellipsis-ok: title carries the full text */
+    white-space: nowrap;
+  }
   .remark {
     flex: 0 99999 auto;
     min-inline-size: 3em;
@@ -769,7 +777,7 @@ export const styles = css`
   }
   .ghost {
     position: absolute;
-    inset-block-start: -100px;
+    inset-block-start: -9999px; /* -100px 는 요소 위에 내용이 있는 화면에서 그 내용 위에 보인다 */
     inset-inline-start: 0;
     padding: 6px 10px;
     border-radius: var(--u-radius-xl, 8px);
@@ -777,6 +785,9 @@ export const styles = css`
     color: var(--u-txt-color-inverse, #FFFFFF);
     font-weight: 600;
     white-space: nowrap;
+  }
+  .ghost:empty {
+    display: none;
   }
   .sr {
     position: absolute;

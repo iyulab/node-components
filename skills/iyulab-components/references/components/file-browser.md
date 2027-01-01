@@ -65,6 +65,7 @@ opening and downloading.
 | `kind` | Badge colour: `'pdf' \| 'sheet' \| 'document' \| 'slides' \| 'image' \| 'media' \| 'archive' \| 'other'`. Read from the extension when left out |
 | `icon`, `iconLib` | A `u-icon` instead of the badge |
 | `note` | A short remark beside the name |
+| `location` | Where it is, under the name — for what was found in other folders |
 | `thumbnail` | Picture address for the tile view |
 
 ## Moving without dragging
@@ -94,7 +95,32 @@ A failed upload has `error`; it offers *Retry* (`upload-retry`) and *Dismiss* (`
 ## Folders read in parts
 
 Set `more` while there is more to read; `load-more` fires when the end comes into view. Sorting and finding only know the items
-read so far, so set `host-sorted` and sort where the files are when `sort-change` fires.
+read so far, so set `host-sorted` and sort where the files are when `sort-change` fires, and `host-found` for finding.
+
+## Finding in other folders
+
+The element narrows the items it has. To look further — in the folders below, or on a server — set `host-found` and answer
+`query-change` with new `items`; the element draws them as they come. Give each its `location`, which stands under the name.
+
+```ts
+files.hostFound = true;
+let asked = 0;
+files.addEventListener('query-change', async (e) => {
+  const turn = ++asked;
+  files.loading = true;
+  const items = e.detail.query ? await searchFiles(e.detail.query) : await readFolder(files.path.at(-1)!.id);
+  if (turn !== asked) return; // a later word is on its way
+  files.items = items;
+  files.loading = false;
+});
+```
+
+It fires for every change, so wait a moment before asking a server; not while a letter is being composed. An empty `query` means it was
+cleared: give the items of the folder again. No items means nothing was found, not that the folder is empty. Always answer with a
+new array. The results are sorted like a folder; add `host-sorted` to keep the best match first.
+
+Opening a folder clears the word when its `path` comes, and that is not told. `query` can be set too, to bring back a search from
+an address; give it together with `path`.
 
 ## Keyboard
 
@@ -119,6 +145,8 @@ Backspace goes up · F2 renames · Ctrl/⌘+X, Ctrl/⌘+V move · Delete deletes
 | `selected` | `string[]` | `[]` | — | Ids of the selected items |
 | `sort` | `FileBrowserSort` | `{ column: 'name', direction: 'ascending' }` | — | `{ column, direction }`. Pinned items and folders stay first |
 | `hostSorted` | `boolean` | `false` | ✓ | Attribute `host-sorted`. Keep the order given and only fire `sort-change` |
+| `query` | `string` | `''` | — | What is looked for |
+| `hostFound` | `boolean` | `false` | ✓ | Attribute `host-found`. The items are what the app found: do not narrow them, only fire `query-change` |
 | `view` | `'list' \| 'tile'` | `'list'` | ✓ | Rows with columns, or tiles |
 | `more` | `boolean` | `false` | ✓ | There is more to read |
 | `loading` | `boolean` | `false` | ✓ | The folder is being read |
@@ -156,7 +184,7 @@ Backspace goes up · F2 renames · Ctrl/⌘+X, Ctrl/⌘+V move · Delete deletes
 
 ## Events
 
-All can be canceled except `selection-change`, `upload-refuse`, `folder-expand`, `load-more` and `reload`.
+All can be canceled except `selection-change`, `query-change`, `upload-refuse`, `folder-expand`, `load-more` and `reload`.
 
 | Event | Description |
 |-------|-------------|
@@ -178,4 +206,5 @@ All can be canceled except `selection-change`, `upload-refuse`, `folder-expand`,
 | `load-more` | The end came into view while `more` is set |
 | `reload` | Reading the folder again was asked for |
 | `sort-change` | Another sort was asked for (`detail: { column, direction }`) |
+| `query-change` | What is looked for changed; empty when it was cleared (`detail: { query }`) |
 | `view-change` | Another view was asked for (`detail: { view }`) |
