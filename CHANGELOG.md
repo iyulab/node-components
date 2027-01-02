@@ -26,6 +26,7 @@
 
 ### Fixed
 
+- **`u-input type="password"` shows one eye in Edge and WebView2.** The browser drew its own reveal button beside ours.
 - **`u-file-browser` showed a small black pill 100px above itself** when something stood above it on the page.
 - **A scroller follows focus to `u-checkbox` and `u-switch`** reached below its fold by Tab or `focus()`. Their native input was placed
   against a box outside the element, so a scrolling panel did not count it as its content: focus stayed out of sight, and Space changed a

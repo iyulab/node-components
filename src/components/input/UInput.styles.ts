@@ -88,6 +88,10 @@ export const styles = css`
   input:focus-visible {
     outline: none;
   }
+  /* Edge · WebView2 는 비밀번호 입력에 제 눈 단추를 그린다 — 우리 단추 옆에 눈이 둘 선다. 다른 브라우저는 모르는 선택자라 규칙을 따로 둔다. */
+  input::-ms-reveal {
+    display: none;
+  }
   input[type="search"]::-webkit-search-cancel-button {
     -webkit-appearance: none;
     appearance: none;
